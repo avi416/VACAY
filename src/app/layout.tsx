@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Assistant, Frank_Ruhl_Libre } from "next/font/google";
+import { Assistant, Rubik } from "next/font/google";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
-// Headings: Frank Ruhl Libre, a classic Hebrew serif that echoes the logo. Text: Assistant.
+// Headings: Rubik, a clean modern Hebrew sans. Text: Assistant.
 const body = Assistant({ variable: "--font-body-face", subsets: ["hebrew", "latin"], display: "swap" });
-const display = Frank_Ruhl_Libre({ variable: "--font-display-face", subsets: ["hebrew", "latin"], display: "swap" });
+const display = Rubik({ variable: "--font-display-face", subsets: ["hebrew", "latin"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: siteUrl ? new URL(siteUrl) : undefined,
