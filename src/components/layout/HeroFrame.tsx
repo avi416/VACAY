@@ -90,8 +90,9 @@ export function HeroFrame({ images, logo, brandName, links, searchLabel, tall = 
           </Link>
         </div>
 
-        <nav aria-label="תפריט ראשי" className="absolute inset-x-0 top-0 hidden justify-center pt-8 lg:flex">
-          <ul className="flex items-center gap-1">
+        {/* Above the page content (on the contact page the form block starts under it). Only the links take clicks, so the logo beside them stays clickable. */}
+        <nav aria-label="תפריט ראשי" className="pointer-events-none absolute inset-x-0 top-0 z-10 hidden justify-center pt-8 lg:flex">
+          <ul className="pointer-events-auto flex items-center gap-1">
             {links.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} aria-current={isActive(item.href) ? "page" : undefined}

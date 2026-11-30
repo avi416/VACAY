@@ -137,10 +137,11 @@ noscript ~ * [data-reveal] { opacity: 1; transform: none; }
 
 .porthole { border-radius: 999px; padding: 6px; background: #fff; box-shadow: 0 0 0 1.5px var(--color-navy-800); }
 
-/* The moving strip of services: two identical runs, so it loops without a seam. Stops on hover and when paused. */
+/* The moving strip of services: two identical runs, so it loops without a seam. It moves from right to left
+   (the way Hebrew reads). Stops on hover, while a link in it has keyboard focus, and when paused. */
 .strip-track { animation: strip-run 38s linear infinite; }
-.strip-track:hover, .strip-track[data-paused="true"] { animation-play-state: paused; }
-@keyframes strip-run { to { transform: translateX(50%); } }
+.strip-track:hover, .strip-track:focus-within, .strip-track[data-paused="true"] { animation-play-state: paused; }
+@keyframes strip-run { from { transform: translateX(50%); } to { transform: translateX(0); } }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

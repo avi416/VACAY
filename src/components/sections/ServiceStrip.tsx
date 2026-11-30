@@ -36,17 +36,18 @@ export function ServiceStrip({ items }: { items: Item[] }) {
   return (
     <div className="overflow-hidden py-5 sm:py-7">
       <div className="-mx-4 flex -rotate-[1.2deg] items-center bg-mint-200">
-        <button type="button" onClick={() => setPaused((value) => !value)} aria-controls={id} aria-pressed={paused}
-          aria-label={paused ? "הפעלת התנועה" : "עצירת התנועה"}
-          className="relative z-10 mx-5 my-1.5 grid size-8 shrink-0 place-items-center rounded-full bg-navy-800 text-white transition-colors hover:bg-teal-700">
-          {paused ? <Play className="size-3.5 fill-current" aria-hidden="true" /> : <Pause className="size-3.5 fill-current" aria-hidden="true" />}
-        </button>
         <div className="min-w-0 flex-1 overflow-hidden">
           <div id={id} data-paused={paused} className="strip-track flex w-max">
             {run(0)}
             {run(1)}
           </div>
         </div>
+        {/* The pause button sits at the left end of the band. */}
+        <button type="button" onClick={() => setPaused((value) => !value)} aria-controls={id} aria-pressed={paused}
+          aria-label={paused ? "הפעלת התנועה" : "עצירת התנועה"}
+          className="relative z-10 mx-5 my-1.5 grid size-8 shrink-0 place-items-center rounded-full bg-navy-800 text-white transition-colors hover:bg-teal-700">
+          {paused ? <Play className="size-3.5 fill-current" aria-hidden="true" /> : <Pause className="size-3.5 fill-current" aria-hidden="true" />}
+        </button>
       </div>
     </div>
   );
