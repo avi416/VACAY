@@ -83,7 +83,7 @@ export function Header({ links, logo, logoLight, brandName, whatsappHref, whatsa
       </div>
 
       <div id="mobile-menu" hidden={!open} className="lg:hidden">
-        <nav aria-label="תפריט ראשי בנייד" className="metal flex h-[calc(100dvh-5rem)] flex-col overflow-y-auto px-[var(--gutter)] pb-28 pt-6">
+        <nav aria-label="תפריט ראשי בנייד" className="metal flex h-[calc(100dvh-5rem)] flex-col overflow-y-auto px-[var(--gutter)] pb-10 pt-6">
           <ul>
             {links.map((item, index) => (
               <li key={item.href} className="border-b border-white/15">
@@ -95,6 +95,11 @@ export function Header({ links, logo, logoLight, brandName, whatsappHref, whatsa
               </li>
             ))}
           </ul>
+          {whatsappHref ? (
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp mt-auto">
+              <BrandIcon name="whatsapp" className="size-5" />{whatsappLabel}
+            </a>
+          ) : null}
         </nav>
       </div>
     </header>

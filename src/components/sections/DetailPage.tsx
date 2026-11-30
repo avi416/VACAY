@@ -84,13 +84,15 @@ export function DetailPage({ item, siblings, base, parentLabel, topic, cta, labe
 
       {gallery.length ? (
         <section className="bg-ice pb-16 sm:pb-24 lg:pb-32">
-          <ul className={`shell grid gap-4 ${gallery.length === 1 ? "" : "sm:grid-cols-2"} ${gallery.length >= 3 ? "lg:grid-cols-3" : ""}`}>
+          <div className="shell">
+          <ul className={`grid gap-4 ${gallery.length === 1 ? "" : "swipe lg:grid-cols-2"} ${gallery.length >= 3 ? "lg:grid-cols-3" : ""}`}>
             {gallery.slice(0, 6).map((image, index) => (
-              <li key={index} className={`${gallery.length >= 4 && index === 0 ? "sm:col-span-2" : ""} ${index % 2 ? "lg:mt-12" : ""}`}>
+              <li key={index} className={`${gallery.length >= 4 && index === 0 ? "lg:col-span-2" : ""} ${index % 2 ? "lg:mt-12" : ""}`}>
                 <Reveal kind="wipe" delay={(index % 3) * 120} className="relative h-72 overflow-hidden rounded-sm bg-foam sm:h-96"><Photo image={image} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" /></Reveal>
               </li>
             ))}
           </ul>
+          </div>
         </section>
       ) : null}
 

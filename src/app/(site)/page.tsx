@@ -54,7 +54,7 @@ export default async function HomePage() {
         </div>
 
         {/* A plain GET form: works without JavaScript and hands the answers to the contact page. */}
-        <div className="shell pb-40 sm:pb-12 lg:pb-16">
+        <div className="shell pb-24 lg:pb-16">
           <form action={routes.contact} className="hero-rise grid max-w-4xl grid-cols-[1fr_auto] bg-white text-navy-800 shadow-[0_30px_70px_-30px_rgb(2_20_33/0.7)] sm:grid-cols-[1.3fr_1fr_0.8fr_auto]" style={{ "--delay": "420ms" } as CSSProperties}>
             <label className="px-5 py-3.5 sm:border-e sm:border-navy-800/10 sm:px-6 sm:py-4"><span className="block text-sm font-bold text-teal-700">{form.where}</span><input name="topic" type="text" maxLength={80} placeholder={form.wherePlaceholder} className={field} /></label>
             <label className="hidden border-e border-navy-800/10 px-6 py-4 sm:block"><span className="block text-sm font-bold text-teal-700">{form.when}</span><input name="dates" type="text" maxLength={60} placeholder={form.whenPlaceholder} className={field} /></label>

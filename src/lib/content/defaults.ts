@@ -447,7 +447,7 @@ export const defaultContent: SiteContent = {
 
   ui: {
     detail: { included: "מה כלול אצלנו", bestTime: "מתי כדאי", offerTitle: "נשמע כמו החופשה שלכם?", offerButton: "קבלו הצעה ל", more: "אולי יעניין אתכם גם" },
-    contact: { whatsappButton: "שלחו לנו וואטסאפ", barWhatsapp: "וואטסאפ", barCall: "חיוג", barOffer: "קבלו הצעה" },
+    contact: { whatsappButton: "שלחו לנו וואטסאפ" },
     form: {
       step1: "מי אתם", name: "שם מלא", phone: "טלפון / וואטסאפ", email: "דוא״ל",
       step2: "החופשה", tripType: "מה תרצו לתכנן?", destination: "יעד או סגנון מועדף", destinationPlaceholder: "למשל: יוון, קרוז בים התיכון, חופשת סקי",

@@ -6,7 +6,7 @@ export function Marquee({ words, dark = false }: { words: string[]; dark?: boole
     <span className="flex shrink-0 items-center">
       {list.map((word, index) => (
         <span key={index} className="flex items-center">
-          <span className={`px-8 font-display text-[clamp(3rem,8vw,7.5rem)] leading-none ${index % 2 ? (dark ? "outline-text-light" : "outline-text") : dark ? "text-white" : "text-navy-800"}`}>{word}</span>
+          <span className={`px-5 font-display sm:px-8 text-[clamp(2.25rem,8vw,7.5rem)] leading-none ${index % 2 ? (dark ? "outline-text-light" : "outline-text") : dark ? "text-white" : "text-navy-800"}`}>{word}</span>
           <span className={`size-2.5 rounded-full ${dark ? "bg-teal-300" : "bg-teal-500"}`} />
         </span>
       ))}
