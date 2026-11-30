@@ -19,7 +19,6 @@ export function PreviewList({ rows }: { rows: PreviewRow[] }) {
               <span className="absolute bottom-3 start-3 grid size-11 place-items-center rounded-full bg-white text-navy-800 shadow-card"><Icon name={row.icon} className="size-5" /></span>
             </span>
             <span className="flex flex-1 flex-col justify-center gap-2 p-5 sm:p-7">
-              <span className="text-sm font-semibold tabular-nums text-teal-700 transition-colors duration-500 group-hover:text-teal-300">{String(index + 1).padStart(2, "0")}</span>
               <span className="font-display text-3xl leading-none text-navy-800 transition-colors duration-500 group-hover:text-white sm:text-4xl">{row.title}</span>
               <span className="text-lg leading-snug text-slate transition-colors duration-500 group-hover:text-white/80">{row.text}</span>
             </span>

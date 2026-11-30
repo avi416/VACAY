@@ -26,13 +26,6 @@ export function HeroSlides({ images }: { images: ImageValue[] }) {
           <Image src={image.src} alt={index === active ? image.alt : ""} fill sizes="100vw" priority={index === 0} className={`object-cover ${index === active ? "slide-drift" : ""}`} />
         </div>
       ))}
-      {slides.length > 1 ? (
-        <div aria-hidden="true" className="absolute bottom-16 end-[var(--gutter)] z-10 hidden items-center gap-3 text-sm tabular-nums text-white/80 lg:flex">
-          <span>{String(active + 1).padStart(2, "0")}</span>
-          <span className="relative h-px w-24 bg-white/30"><span key={active} className="slide-progress absolute inset-y-0 start-0 bg-white" /></span>
-          <span>{String(slides.length).padStart(2, "0")}</span>
-        </div>
-      ) : null}
     </>
   );
 }

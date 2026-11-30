@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowLeft, CalendarDays, ChevronLeft } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, ChevronLeft } from "lucide-react";
 import { CtaBand, RailCards } from "@/components/sections/shared";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
@@ -19,7 +19,6 @@ type Props = {
   homeLabel: string;
 };
 
-const two = (index: number) => String(index + 1).padStart(2, "0");
 
 /** The page behind a card: what it is, what is included, and only then the way to ask for an offer. */
 export function DetailPage({ item, siblings, base, parentLabel, topic, cta, labels, homeLabel }: Props) {
@@ -70,7 +69,7 @@ export function DetailPage({ item, siblings, base, parentLabel, topic, cta, labe
                   <ul className="mt-6">
                     {item.highlights.map((highlight, index) => (
                       <li key={index} className="grid grid-cols-[auto_1fr] items-baseline gap-5 border-t border-navy-800/20 py-5">
-                        <span className="text-sm font-semibold tabular-nums text-teal-700">{two(index)}</span>
+                        <Check className="size-5 text-teal-600" strokeWidth={2.5} aria-hidden="true" />
                         <span className="font-display text-2xl leading-snug text-navy-800">{highlight}</span>
                       </li>
                     ))}

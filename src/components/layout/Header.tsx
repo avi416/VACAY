@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
+import { SearchButton } from "@/components/search/SearchDialog";
 import type { ImageValue } from "@/lib/content/fields";
 
 type Props = {
@@ -12,13 +13,15 @@ type Props = {
   logo: ImageValue;
   logoLight: ImageValue;
   brandName: string;
+  searchLabel: string;
 };
 
 /** Clear over a page's opening photograph, white once the page scrolls or where the page opens on a light background. */
-export function Header({ links, logo, logoLight, brandName }: Props) {
+export function Header({ links, logo, logoLight, brandName, searchLabel }: Props) {
   const pathname = usePathname();
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
+  const [heroSearch, setHeroSearch] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -27,6 +30,15 @@ export function Header({ links, logo, logoLight, brandName }: Props) {
     window.addEventListener("scroll", sync, { passive: true });
     return () => window.removeEventListener("scroll", sync);
   }, []);
+
+  // The home page has a large search bar in its opening photograph; the small icon waits until that bar scrolls away.
+  useEffect(() => {
+    const bar = document.getElementById("hero-search");
+    if (!bar) return;
+    const observer = new IntersectionObserver(([entry]) => setHeroSearch(entry.isIntersecting));
+    observer.observe(bar);
+    return () => observer.disconnect();
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -66,6 +78,7 @@ export function Header({ links, logo, logoLight, brandName }: Props) {
         </nav>
 
         <div className="flex items-center gap-3">
+          <SearchButton label={searchLabel} light={light} hidden={pathname === "/" && heroSearch && !open} />
           <button ref={toggle} type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "סגירת התפריט" : "פתיחת התפריט"}
             onClick={() => setOpen((value) => !value)}
             className={`grid size-11 place-items-center rounded-md border lg:hidden ${light ? "border-white/50 text-white" : "border-navy-800/25 text-navy-800"}`}>
@@ -77,11 +90,10 @@ export function Header({ links, logo, logoLight, brandName }: Props) {
       <div id="mobile-menu" hidden={!open} className="lg:hidden">
         <nav aria-label="תפריט ראשי בנייד" className="metal flex h-[calc(100dvh-5rem)] flex-col overflow-y-auto px-[var(--gutter)] pb-10 pt-6">
           <ul>
-            {links.map((item, index) => (
+            {links.map((item) => (
               <li key={item.href} className="border-b border-white/15">
                 <Link href={item.href} onClick={() => setOpen(false)} aria-current={isActive(item.href) ? "page" : undefined}
                   className={`flex items-baseline gap-4 py-5 font-display text-4xl ${isActive(item.href) ? "text-teal-300" : "text-white"}`}>
-                  <span className="text-sm font-semibold tabular-nums text-teal-300">{String(index + 1).padStart(2, "0")}</span>
                   {item.label}
                 </Link>
               </li>

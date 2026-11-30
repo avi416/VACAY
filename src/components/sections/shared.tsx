@@ -11,8 +11,6 @@ import type { SiteContent } from "@/lib/content/model";
 import { detailHref } from "@/lib/details";
 import { routes } from "@/lib/links";
 
-const two = (index: number) => String(index + 1).padStart(2, "0");
-
 export function SectionHeading({ eyebrow, title, intro, dark = false }: { eyebrow?: string; title: string; intro?: string; dark?: boolean }) {
   if (!title && !intro) return null;
   return (
@@ -96,7 +94,6 @@ export function PhotoCards<T extends Card>({ items, columns = 3, href }: { items
           <>
             <span className={`relative block overflow-hidden rounded-sm bg-foam ${columns === 3 && index % 3 === 1 ? "aspect-[4/5] lg:mt-12" : "aspect-[4/5]"}`}><Photo image={item.image} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" /></span>
             <span className="mt-4 flex items-baseline gap-3 border-t border-navy-800/20 pt-4">
-              <span className="text-sm font-bold tabular-nums text-teal-700">{two(index)}</span>
               <span className="flex-1">
                 <span className="block font-display text-2xl font-medium text-navy-800 sm:text-3xl">{item.title}</span>
                 {item.text ? <span className="mt-1 block text-lg leading-snug text-slate">{item.text}</span> : null}
@@ -120,7 +117,7 @@ export function PhotoCards<T extends Card>({ items, columns = 3, href }: { items
 export function Faq({ faq }: { faq: SiteContent["home"]["faq"] }) {
   if (!faq.items.length) return null;
   return (
-    <section className="bg-white py-16 sm:py-24">
+    <section id="faq" className="scroll-mt-24 bg-white py-16 sm:py-24">
       <div className="shell grid gap-12 lg:grid-cols-[1fr_1.6fr]">
         <Reveal>
           {faq.eyebrow ? <p className="eyebrow">{faq.eyebrow}</p> : null}
@@ -179,7 +176,7 @@ export function Statement({ eyebrow, title, text, as: Heading = "h2" }: { eyebro
 /** Photographs in mixed sizes: the first one large, the sixth a wide band. */
 export function Mosaic<T extends Card>({ items, href }: { items: T[]; href: (item: T) => string }) {
   return (
-    <ul className="swipe mt-10 grid gap-4 lg:mt-14 lg:auto-rows-[20rem] lg:grid-cols-4">
+    <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-14 lg:auto-rows-[20rem] lg:grid-cols-4 lg:gap-4">
       {items.map((item, index) => {
         const place = index % 6;
         const large = place === 0;
@@ -187,14 +184,13 @@ export function Mosaic<T extends Card>({ items, href }: { items: T[]; href: (ite
         return (
           <li key={index} className={span}>
             <Reveal delay={(index % 4) * 80} className="h-full">
-              <Link href={href(item)} className="card-zoom group relative isolate flex h-[26rem] flex-col justify-end overflow-hidden rounded-sm bg-navy-800 p-6 text-white lg:h-full">
+              <Link href={href(item)} className="card-zoom group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-sm bg-navy-800 p-4 text-white lg:aspect-auto lg:h-full lg:p-6">
                 <span className="absolute inset-0 -z-10">
                   <Photo image={item.image} sizes={large || place === 5 ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"} />
                   <span className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/15 to-transparent" />
                 </span>
-                <span className="absolute start-6 top-6 text-sm font-semibold tabular-nums">{String(index + 1).padStart(2, "0")}</span>
-                <span className={`block font-display leading-none ${large ? "text-5xl lg:text-7xl" : "text-4xl"}`}>{item.title}</span>
-                {item.text ? <span className={`mt-3 block max-w-md leading-snug text-white/85 ${large ? "text-xl" : "text-lg"}`}>{item.text}</span> : null}
+                <span className={`block font-display text-2xl leading-tight ${large ? "lg:text-7xl lg:leading-none" : "lg:text-4xl lg:leading-none"}`}>{item.title}</span>
+                {item.text ? <span className={`mt-3 hidden max-w-md leading-snug text-white/85 lg:block ${large ? "text-xl" : "text-lg"}`}>{item.text}</span> : null}
                 <ArrowLeft className="absolute end-6 top-6 size-6 opacity-0 transition-[opacity,transform] duration-300 group-hover:-translate-x-1 group-hover:opacity-100" aria-hidden="true" />
               </Link>
             </Reveal>
@@ -206,24 +202,39 @@ export function Mosaic<T extends Card>({ items, href }: { items: T[]; href: (ite
 }
 
 /** Tall numbered cards in a sideways carousel. */
+/** Phones and tablets: two even columns of photo tiles, everything visible at a glance. Desktop: a carousel of tall cards. */
 export function RailCards<T extends Card>({ items, href, label }: { items: T[]; href: (item: T) => string; label: string }) {
   return (
-    <div className="mt-14">
-      <Rail label={label}>
+    <div className="mt-10 lg:mt-14">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:hidden">
         {items.map((item, index) => (
-          <li key={index} className={`w-[78vw] shrink-0 snap-start sm:w-[25rem] ${index % 2 ? "lg:mt-16" : ""}`}>
-            <Link href={href(item)} className="card-zoom group block">
-              <span className="relative block aspect-[3/4] overflow-hidden rounded-sm bg-foam">
-                <Photo image={item.image} sizes="(min-width: 640px) 400px, 78vw" />
-                <span className="absolute inset-0 bg-gradient-to-t from-navy-950/75 via-transparent to-transparent" />
-                <span className="absolute start-5 top-5 text-sm font-semibold tabular-nums text-white">{String(index + 1).padStart(2, "0")}</span>
-                <span className="absolute inset-x-0 bottom-0 p-6 font-display text-4xl text-white sm:text-5xl">{item.title}</span>
+          <li key={index}>
+            <Link href={href(item)} className="card-zoom group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-sm bg-navy-800 p-4 text-white">
+              <span className="absolute inset-0 -z-10">
+                <Photo image={item.image} sizes="(min-width: 640px) 33vw, 50vw" />
+                <span className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-navy-950/10 to-transparent" />
               </span>
-              <span className="mt-4 flex items-center justify-between gap-4 text-lg text-slate">{item.text}<ArrowLeft className="size-5 shrink-0 text-navy-800 opacity-40 transition-[opacity,transform] duration-300 group-hover:-translate-x-1.5 group-hover:opacity-100" aria-hidden="true" /></span>
+              <span className="block font-display text-2xl leading-tight">{item.title}</span>
             </Link>
           </li>
         ))}
-      </Rail>
+      </ul>
+      <div className="hidden lg:block">
+        <Rail label={label}>
+          {items.map((item, index) => (
+            <li key={index} className={`w-[25rem] shrink-0 snap-start ${index % 2 ? "mt-16" : ""}`}>
+              <Link href={href(item)} className="card-zoom group block">
+                <span className="relative block aspect-[3/4] overflow-hidden rounded-sm bg-foam">
+                  <Photo image={item.image} sizes="400px" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-navy-950/75 via-transparent to-transparent" />
+                  <span className="absolute inset-x-0 bottom-0 p-6 font-display text-5xl text-white">{item.title}</span>
+                </span>
+                <span className="mt-4 flex items-center justify-between gap-4 text-lg text-slate">{item.text}<ArrowLeft className="size-5 shrink-0 text-navy-800 opacity-40 transition-[opacity,transform] duration-300 group-hover:-translate-x-1.5 group-hover:opacity-100" aria-hidden="true" /></span>
+              </Link>
+            </li>
+          ))}
+        </Rail>
+      </div>
     </div>
   );
 }

@@ -15,6 +15,7 @@
   --color-gold-500: #b28a3e;
   --color-gold-400: #cda85a;
   --color-gold-300: #e3c88a;
+  --color-gold-700: #7d5f26;
   --color-ice: #f6f3ec;
   --color-foam: #ebe6da;
   --color-ink: #0b2233;
@@ -59,8 +60,11 @@ p { text-wrap: pretty; }
 .btn-whatsapp { background: #128c4b; color: #fff; }
 .btn-whatsapp:hover { background: #0e7740; }
 
-.eyebrow { font-weight: 700; font-size: 0.95rem; letter-spacing: 0.08em; color: var(--color-teal-700); }
-.eyebrow.on-dark { color: var(--color-teal-300); }
+/* Section labels: gold words after a small teal wave, the ribbon from the logo. No letter-spacing: it breaks Hebrew. */
+.eyebrow { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; font-size: 1rem; letter-spacing: 0; color: var(--color-gold-700); }
+.eyebrow::before { content: ""; flex: none; width: 26px; height: 10px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 10'%3E%3Cpath d='M1 7c4-5 8-5 12 0s8 5 12 0' fill='none' stroke='%230a98a0' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain; }
+.eyebrow.on-dark { color: var(--color-gold-300); }
+.eyebrow.on-dark::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 10'%3E%3Cpath d='M1 7c4-5 8-5 12 0s8 5 12 0' fill='none' stroke='%237ddadd' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
 
 /* Text link with a line that grows on hover */
 .text-link { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.1rem; padding-block: 0.4rem; border-bottom: 2px solid currentColor; transition: gap 0.3s var(--ease-out-soft), color 0.25s; }
@@ -76,8 +80,6 @@ p { text-wrap: pretty; }
 @keyframes slide-drift { from { transform: scale(1.1); } to { transform: scale(1); } }
 .slide-progress { width: 0; animation: slide-progress 6.5s linear forwards; }
 @keyframes slide-progress { to { width: 100%; } }
-.spin-slow { animation: spin-slow 28s linear infinite; }
-@keyframes spin-slow { to { transform: rotate(360deg); } }
 .marquee-track { animation: marquee 48s linear infinite; }
 .marquee-track:hover { animation-play-state: paused; }
 @keyframes marquee { to { transform: translateX(-50%); } }

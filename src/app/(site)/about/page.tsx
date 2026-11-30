@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CtaBand, PageHero, ServicesGrid } from "@/components/sections/shared";
+import { Icon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
@@ -11,7 +12,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata(content, content.about.seo, routes.about);
 }
 
-const two = (index: number) => String(index + 1).padStart(2, "0");
 
 export default async function AboutPage() {
   const content = await getContent();
@@ -52,7 +52,7 @@ export default async function AboutPage() {
               {about.values.items.map((item, index) => (
                 <li key={index}>
                   <Reveal className="grid grid-cols-[auto_1fr] gap-x-8 border-t border-white/20 py-10">
-                    <span className="font-display text-5xl leading-none text-teal-300">{two(index)}</span>
+                    <span className="grid size-14 place-items-center rounded-full bg-white/10 text-gold-300 ring-1 ring-white/20"><Icon name={item.icon} className="size-7" /></span>
                     <span>
                       <h3 className="text-4xl text-white">{item.title}</h3>
                       <p className="mt-3 max-w-xl text-xl leading-relaxed text-white/80">{item.text}</p>

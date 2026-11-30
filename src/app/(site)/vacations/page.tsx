@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { AdvisorBand, CtaBand, Mosaic, PageHero, RailCards, SectionHeading, ServicesGrid, Statement } from "@/components/sections/shared";
-import { Marquee } from "@/components/ui/Marquee";
 import { getContent } from "@/lib/content/get";
 import { detailHref } from "@/lib/details";
 import { routes, telHref, whatsappHref } from "@/lib/links";
@@ -28,7 +27,16 @@ export default async function VacationsPage() {
         </section>
       ) : null}
 
-      <Marquee words={vacations.inspiration.tags} dark />
+      {vacations.inspiration.tags.length ? (
+        <section className="bg-navy-900 py-14 text-white">
+          <div className="shell">
+            {vacations.inspiration.title ? <p className="font-display text-2xl text-white sm:text-3xl">{vacations.inspiration.title}</p> : null}
+            <ul className="mt-5 flex flex-wrap gap-2.5">
+              {vacations.inspiration.tags.map((tag, index) => <li key={index} className="rounded-full border border-white/30 px-4 py-2 text-lg">{tag}</li>)}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       {vacations.regions.items.length ? (
         <section className="bg-white py-16 sm:py-24 lg:py-32">

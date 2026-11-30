@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { Anchor, ArrowLeft } from "lucide-react";
 import { AdvisorBand, CtaBand, Mosaic, PageHero, RailCards, SectionHeading, Statement } from "@/components/sections/shared";
-import { Marquee } from "@/components/ui/Marquee";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
@@ -15,7 +14,6 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata(content, content.cruises.seo, routes.cruises);
 }
 
-const two = (index: number) => String(index + 1).padStart(2, "0");
 
 export default async function CruisesPage() {
   const content = await getContent();
@@ -62,7 +60,7 @@ export default async function CruisesPage() {
                   {cruises.combine.ports.map((port, index) => (
                     <li key={index}>
                       <Reveal className="grid grid-cols-[auto_1fr] items-baseline gap-6 border-t border-white/20 py-6">
-                        <span className="text-sm font-semibold tabular-nums text-teal-300">{two(index)}</span>
+                        <Anchor className="size-5 text-gold-300" aria-hidden="true" />
                         <span className="font-display text-4xl leading-none text-white sm:text-5xl">{port}</span>
                       </Reveal>
                     </li>
@@ -76,9 +74,13 @@ export default async function CruisesPage() {
       </section>
 
       {cruises.lines.items.length ? (
-        <section className="bg-white pt-16 sm:pt-24 lg:pt-32">
+        <section id="lines" className="scroll-mt-24 bg-white pt-16 sm:pt-24 lg:pt-32">
           <div className="shell"><SectionHeading eyebrow={cruises.lines.eyebrow} title={cruises.lines.title} intro={cruises.lines.intro} /></div>
-          <div className="mt-6"><Marquee words={cruises.lines.items} /></div>
+          <ul className="shell mt-10 grid grid-cols-2 gap-x-6 sm:grid-cols-3 lg:grid-cols-4">
+            {cruises.lines.items.map((line, index) => (
+              <li key={index} dir="ltr" className="border-t border-navy-800/15 py-4 text-right font-display text-xl text-navy-800 lg:text-2xl">{line}</li>
+            ))}
+          </ul>
         </section>
       ) : null}
 
