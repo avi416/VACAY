@@ -22,6 +22,9 @@
   /* Light aqua: the background of the alternating sections, so the site reads bright and sunny. */
   --color-ice: #eef8fa;
   --color-foam: #d6edf2;
+  /* Pale mint: the panels that group a section (cards, ideas, cruise lines). */
+  --color-mint: #e5f5f4;
+  --color-mint-200: #c8eeeb;
   --color-ink: #0b2233;
   --color-slate: #48606f;
   --font-display: var(--font-display-face), system-ui, sans-serif;
@@ -35,8 +38,10 @@
 html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; text-wrap: balance; }
-/* Headings in a medium weight; the face has the full range, so nothing is faked. */
-#main :is(h1, h2, h3):not(.font-sans), #main .font-display, header .font-display { font-weight: 500; }
+/* Headings in bold; the face has the full range, so nothing is faked. */
+#main :is(h1, h2, h3):not(.font-sans), #main .font-display, header .font-display, footer h2 { font-weight: 700; }
+/* Section headings in deep navy with a quiet steel sheen across the words. */
+.text-metal { background-image: linear-gradient(100deg, #013250 0%, #1f5f86 50%, #013250 100%); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -0.02em; }
 p { text-wrap: pretty; }
 /* Answers that slide open where the browser can animate to an automatic height; elsewhere they simply open. */
 :root { interpolate-size: allow-keywords; }
@@ -75,8 +80,9 @@ p { text-wrap: pretty; }
   border: 1.5px solid transparent;
   transition: background-color 0.25s, color 0.25s, border-color 0.25s;
 }
-.btn-primary, .btn-navy { background: var(--color-navy-800); color: #fff; }
-.btn-primary:hover, .btn-navy:hover { background: var(--color-navy-700); }
+/* The main action: a sea-glass pill with navy words. */
+.btn-primary, .btn-navy { background: linear-gradient(155deg, #c8eeeb, #17b8af 75%, #5fd0c9); color: var(--color-navy-800); border: 1px solid #05979b; box-shadow: 0 3px 12px rgb(1 50 80 / 0.15); font-weight: 700; }
+.btn-primary:hover, .btn-navy:hover { background: linear-gradient(155deg, #dcf5f3, #14aaa1 75%, #4cc9c1); }
 .btn-light { background: #fff; color: var(--color-navy-800); }
 .btn-light:hover { background: var(--color-teal-100); }
 .btn-ghost { border-color: rgb(255 255 255 / 0.6); color: #fff; }
@@ -130,6 +136,11 @@ noscript ~ * [data-reveal] { opacity: 1; transform: none; }
 .card-zoom:hover img, .card-zoom:focus-within img { transform: scale(1.04); }
 
 .porthole { border-radius: 999px; padding: 6px; background: #fff; box-shadow: 0 0 0 1.5px var(--color-navy-800); }
+
+/* The moving strip of services: two identical runs, so it loops without a seam. Stops on hover and when paused. */
+.strip-track { animation: strip-run 38s linear infinite; }
+.strip-track:hover, .strip-track[data-paused="true"] { animation-play-state: paused; }
+@keyframes strip-run { to { transform: translateX(50%); } }
 
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

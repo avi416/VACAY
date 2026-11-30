@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowLeft, Check } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { HeroFrame } from "@/components/layout/HeroFrame";
-import { Faq, PhotoBand, ProcessSteps, RailCards, SectionHeading, ServicesGrid } from "@/components/sections/shared";
+import { ServiceStrip } from "@/components/sections/ServiceStrip";
+import { ProcessSteps, RailCards, SectionHeading, ServicesGrid, ValuesRow, WhyAndFaq } from "@/components/sections/shared";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
-import { hrefByTitle } from "@/lib/details";
+import { detailHref, hrefByTitle } from "@/lib/details";
 import { navLinks, routes, whatsappHref } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
@@ -18,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const content = await getContent();
-  const { home, services, settings } = content;
+  const { home, services, settings, about } = content;
   const { brand } = settings;
   const worlds = [
     { ...home.worlds.vacations, href: routes.vacations, logo: brand.logo },
@@ -52,12 +53,24 @@ export default async function HomePage() {
         {home.hero.subtitle ? <p className="hero-rise mt-3 max-w-xl text-base leading-relaxed text-white/90 sm:mt-5 sm:text-2xl" style={{ "--delay": "260ms" } as CSSProperties}>{home.hero.subtitle}</p> : null}
       </HeroFrame>
 
+      {/* The services, moving slowly along a tilted band. */}
+      <ServiceStrip items={services.items.map((item) => ({ icon: item.icon, title: item.title, href: detailHref(routes.services, item) }))} />
+
+      {home.destinations.items.length ? (
+        <section id="destinations" className="bg-white pb-16 pt-6 sm:pb-24 sm:pt-10">
+          <div className="shell">
+            <SectionHeading eyebrow={home.destinations.eyebrow} title={home.destinations.title} intro={home.destinations.intro} />
+            <RailCards items={home.destinations.items} label={home.destinations.title} href={(item) => hrefByTitle(content, item.title)} />
+          </div>
+        </section>
+      ) : null}
+
       {/* One opening statement beside two photographs. */}
-      <section className="bg-white py-16 sm:py-24 lg:py-32">
+      <section className="bg-mint py-16 sm:py-24 lg:py-28">
         <div className="shell grid items-center gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           <Reveal>
             {home.intro.eyebrow ? <p className="eyebrow">{home.intro.eyebrow}</p> : null}
-            <p className="mt-5 font-display text-[clamp(2rem,4.2vw,3.75rem)] leading-[1.15] text-navy-800">{home.intro.title}</p>
+            <p className="text-metal mt-3 font-display text-[clamp(2rem,4vw,3.4rem)] font-bold leading-[1.15]">{home.intro.title}</p>
             <p className="mt-6 max-w-xl text-xl leading-relaxed text-slate">{home.intro.text}</p>
             {home.intro.link ? <Link href={routes.about} className="text-link mt-8 text-navy-800">{home.intro.link}<ArrowLeft className="size-5" aria-hidden="true" /></Link> : null}
           </Reveal>
@@ -67,37 +80,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      {home.destinations.items.length ? (
-        <section id="destinations" className="bg-ice py-16 sm:py-24 lg:py-32">
-          <div className="shell">
-            <SectionHeading eyebrow={home.destinations.eyebrow} title={home.destinations.title} intro={home.destinations.intro} />
-            <RailCards items={home.destinations.items} label={home.destinations.title} href={(item) => hrefByTitle(content, item.title)} />
-          </div>
-        </section>
-      ) : null}
-
-      {/* Why us: the reasons beside a bright photograph. */}
-      <PhotoBand image={home.why.image}>
-        <Reveal>
-          {home.why.eyebrow ? <p className="eyebrow">{home.why.eyebrow}</p> : null}
-          <h2 className="mt-2 text-[clamp(1.9rem,4vw,3.25rem)] leading-[1.08] text-navy-800 sm:mt-3">{home.why.title}</h2>
-          <p className="mt-3 text-base leading-relaxed text-slate sm:mt-4 sm:text-lg">{home.why.text}</p>
-        </Reveal>
-        {home.why.points.length ? (
-          <ul className="mt-5 grid gap-x-8 gap-y-2.5 sm:mt-7 sm:grid-cols-2 sm:gap-y-3">
-            {home.why.points.map((point, index) => (
-              <li key={index}>
-                <Reveal delay={(index % 2) * 80} className="flex items-start gap-2.5 text-base leading-snug text-ink sm:gap-3 sm:text-lg">
-                  <span className="mt-px grid size-6 shrink-0 place-items-center rounded-full bg-teal-500 text-white sm:mt-0.5 sm:size-7"><Check className="size-3.5 sm:size-4" strokeWidth={3} aria-hidden="true" /></span>
-                  {point}
-                </Reveal>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {home.why.button ? <Link href={routes.about} className="btn btn-primary mt-6 sm:mt-8">{home.why.button}<ArrowLeft className="size-5" aria-hidden="true" /></Link> : null}
-      </PhotoBand>
 
       <ServicesGrid services={services} />
 
@@ -122,7 +104,14 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <Faq faq={home.faq} whatsapp={whatsappHref(settings.contact)} />
+      <WhyAndFaq why={home.why} faq={home.faq} whatsapp={whatsappHref(settings.contact)} />
+
+      {/* What guides us, in one quiet row. */}
+      {about.values.items.length ? (
+        <section className="bg-white pb-6 pt-2 sm:pb-10">
+          <div className="shell"><ValuesRow items={about.values.items} /></div>
+        </section>
+      ) : null}
     </>
   );
 }

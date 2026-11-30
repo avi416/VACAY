@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, Compass, Minus, Plane, Plus, Ship, type LucideIcon } from "lucide-react";
 import { saveLead } from "@/app/(site)/contact/actions";
 import { BrandIcon } from "@/components/ui/Icon";
 import { emptyLead, leadMessage, validateLead, type LeadErrors, type LeadValues } from "@/lib/lead";
 import type { SiteContent } from "@/lib/content/model";
+import { routes } from "@/lib/links";
 import { trackMetaLead } from "@/lib/meta-pixel";
 
 type Props = {
@@ -19,6 +21,8 @@ type Props = {
   presetDestination?: string;
   /** Recorded with the inquiry so the admin shows which page it came from. */
   source?: string;
+  /** `steps`: one question per screen (campaign pages). `sheet`: every field on one screen, in two groups (the contact page). */
+  layout?: "steps" | "sheet";
 };
 
 type Step = "type" | "where" | "when" | "contact";
@@ -31,7 +35,8 @@ const chip = (on: boolean) => `inline-flex min-h-12 items-center gap-2 rounded-f
 const label = "block text-sm font-semibold tracking-wide text-teal-700";
 
 /** The inquiry, one question per screen: a tap to answer, a short form only at the end. */
-export function ContactForm({ tripTypes, button, note, whatsappNumber, t, presetTripType, presetDestination, source }: Props) {
+export function ContactForm({ tripTypes, button, note, whatsappNumber, t, presetTripType, presetDestination, source, layout = "steps" }: Props) {
+  const sheet = layout === "sheet";
   const id = useId();
   const steps: Step[] = [...(tripTypes.length && !presetTripType ? (["type"] as const) : []), "where", "when", "contact"];
   const [step, setStep] = useState(0);
@@ -54,7 +59,7 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, t, preset
     if (!topic && !dates && !travelers) return;
     // The longest answer the topic starts with ("קרוז בשילוב טיול קיים" before "קרוז"); what follows it, after a colon, is the destination.
     const type = [...tripTypes].sort((a, b) => b.length - a.length).find((option) => option && topic.startsWith(option));
-    const destination = type ? topic.slice(type.length).replace(/^\s*[:\-–]\s*/, "") : topic;
+    const destination = type ? topic.slice(type.length).replace(/^\s*[:\-–]?\s*/, "") : topic;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setValues((previous) => ({ ...previous, dates: dates || previous.dates, travelers: travelers || previous.travelers, tripType: type ?? previous.tripType, destination: destination || previous.destination }));
     if (type && steps[0] === "type") setStep(1);
@@ -77,12 +82,12 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, t, preset
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (current !== "contact") { go(step + 1); return; }
+    if (!sheet && current !== "contact") { go(step + 1); return; }
     const result = validateLead(values, { name: t.errorName, phone: t.errorPhone, email: t.errorEmail, travelers: t.errorTravelers, other: t.errorOther });
     if (!result.data) {
       setErrors(result.errors);
       const first = (Object.keys(result.errors) as (keyof LeadValues)[])[0];
-      const where = first ? steps.indexOf(fieldStep[first] ?? "contact") : -1;
+      const where = !sheet && first ? steps.indexOf(fieldStep[first] ?? "contact") : -1;
       if (where >= 0 && where !== step) go(where);
       else requestAnimationFrame(() => document.getElementById(`${id}-${first}`)?.focus());
       return;
@@ -112,9 +117,113 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, t, preset
   }
 
   const field = (key: keyof LeadValues) => ({ id: `${id}-${key}`, name: key, "aria-invalid": Boolean(errors[key]), "aria-describedby": errors[key] ? `${id}-${key}-error` : undefined });
-  const error = (key: keyof LeadValues) => (errors[key] ? <p id={`${id}-${key}-error`} className="mt-1.5 font-semibold text-red-700">{errors[key]}</p> : null);
+  const error = (key: keyof LeadValues) => (errors[key] ? <p id={`${id}-${key}-error`} className={`mt-1.5 font-semibold text-red-700 ${sheet ? "lg:text-red-200" : ""}`}>{errors[key]}</p> : null);
   const titles: Record<Step, string> = { type: t.tripType, where: t.destinationQuestion, when: t.whenQuestion, contact: t.contactQuestion };
   const travelers = Number(values.travelers) || 1;
+  const trapField = (
+    <div aria-hidden="true" className="absolute size-px overflow-hidden opacity-0 [clip-path:inset(50%)]">
+      <label>נא להשאיר ריק<input type="text" tabIndex={-1} autoComplete="off" value={trap} onChange={(event) => setTrap(event.target.value)} /></label>
+    </div>
+  );
+
+  if (sheet) {
+    // Every field at once, in two groups: how to reach you, and the trip.
+    const s = t.sheet;
+    // Phones: navy words on white. Desktop: white words straight on the darkened photograph, light fields with a sea-green rim.
+    const box = "mt-1.5 block h-12 w-full rounded-[0.95rem] border border-[#05979b] bg-white px-4 text-base text-navy-800 placeholder:text-slate/70 transition-shadow focus:outline-none focus:ring-2 focus:ring-teal-400/60 aria-[invalid=true]:border-red-600 lg:rounded-full lg:bg-white/92 lg:px-5";
+    const tag = "block text-base font-bold text-navy-800 lg:text-white";
+    const star = <span aria-hidden="true"> *</span>;
+    const group = "text-xl font-extrabold text-navy-800 lg:text-[1.35rem] lg:text-white";
+    return (
+      <form onSubmit={submit} noValidate className="relative grid gap-7 lg:max-w-[72rem] lg:gap-5">
+        <fieldset>
+          <legend className={group}>{s.contactGroup}</legend>
+          <div className="mt-3 grid gap-4 sm:grid-cols-3 lg:mt-1.5 lg:gap-x-4 lg:gap-y-3">
+            <div>
+              <label htmlFor={`${id}-name`} className={tag}>{s.name}{star}</label>
+              <input {...field("name")} type="text" required autoComplete="name" value={values.name} onChange={(event) => set("name", event.target.value)} placeholder={s.namePlaceholder} className={box} />
+              {error("name")}
+            </div>
+            <div>
+              <label htmlFor={`${id}-phone`} className={tag}>{s.phone}{star}</label>
+              <input {...field("phone")} type="tel" required dir="ltr" inputMode="tel" autoComplete="tel" value={values.phone} onChange={(event) => set("phone", event.target.value)} placeholder={s.phonePlaceholder} className={`${box} text-right`} />
+              {error("phone")}
+            </div>
+            <div>
+              <label htmlFor={`${id}-email`} className={tag}>{s.email}</label>
+              <input {...field("email")} type="email" dir="ltr" autoComplete="email" value={values.email} onChange={(event) => set("email", event.target.value)} placeholder={s.emailPlaceholder} className={`${box} text-right`} />
+              {error("email")}
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className={group}>{s.tripGroup}</legend>
+          <div className="mt-3 grid gap-4 sm:grid-cols-3 lg:mt-1.5 lg:gap-x-4 lg:gap-y-3">
+            {tripTypes.length ? (
+              <div>
+                <label htmlFor={`${id}-tripType`} className={tag}>{s.tripType}</label>
+                <select {...field("tripType")} value={values.tripType} onChange={(event) => set("tripType", event.target.value)} className={box}>
+                  <option value="">{s.chooseType}</option>
+                  {tripTypes.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+                {error("tripType")}
+              </div>
+            ) : null}
+            <div>
+              <label htmlFor={`${id}-destination`} className={tag}>{s.destination}</label>
+              <input {...field("destination")} type="text" value={values.destination} onChange={(event) => set("destination", event.target.value)} placeholder={s.destinationPlaceholder} className={box} />
+              {error("destination")}
+            </div>
+            <div>
+              <label htmlFor={`${id}-travelers`} className={tag}>{s.travelers}</label>
+              <input {...field("travelers")} type="number" min={1} max={99} inputMode="numeric" value={values.travelers} onChange={(event) => set("travelers", event.target.value.replace(/[^0-9]/g, "").slice(0, 2))} className={box} />
+              {error("travelers")}
+            </div>
+            <div>
+              <label htmlFor={`${id}-party`} className={tag}>{s.party}</label>
+              <input {...field("party")} type="text" value={values.party} onChange={(event) => set("party", event.target.value)} placeholder={s.partyPlaceholder} className={box} />
+              {error("party")}
+            </div>
+            <div>
+              <label htmlFor={`${id}-dates`} className={tag}>{s.dates}</label>
+              <input {...field("dates")} type="text" value={values.dates} onChange={(event) => set("dates", event.target.value)} placeholder={s.datesPlaceholder} className={box} />
+              {error("dates")}
+            </div>
+            {t.flexibleOptions.length ? (
+              <div>
+                <label htmlFor={`${id}-flexible`} className={tag}>{s.flexible}</label>
+                <select {...field("flexible")} value={values.flexible} onChange={(event) => set("flexible", event.target.value)} className={box}>
+                  <option value="">{s.choose}</option>
+                  {t.flexibleOptions.map((option) => <option key={option} value={option}>{option}</option>)}
+                </select>
+              </div>
+            ) : null}
+          </div>
+        </fieldset>
+
+        <div>
+          <label htmlFor={`${id}-notes`} className={tag}>{s.notes}</label>
+          <textarea {...field("notes")} rows={2} value={values.notes} onChange={(event) => set("notes", event.target.value)} placeholder={s.notesPlaceholder} className={`${box} !h-auto py-3 lg:!rounded-[1.5rem]`} />
+          {s.notesHint ? <p className="mt-1.5 text-sm text-slate lg:sr-only">{s.notesHint}</p> : null}
+          {error("notes")}
+        </div>
+
+        {trapField}
+
+        <div className="text-center">
+          <button type="submit" disabled={busy} className="btn btn-primary group w-full disabled:opacity-70 sm:w-auto sm:min-w-80">
+            {busy ? t.sending : button}<ArrowLeft className="size-5 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" />
+          </button>
+          {note || s.privacy ? (
+            <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-slate lg:text-white">
+              {note}{note && s.privacy ? " " : ""}{s.privacy ? <Link href={routes.privacy} className="underline underline-offset-2">{s.privacy}</Link> : null}
+            </p>
+          ) : null}
+        </div>
+      </form>
+    );
+  }
 
   return (
     <div ref={root} className="scroll-mt-28">
@@ -229,9 +338,7 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, t, preset
           </div>
         ) : null}
 
-        <div aria-hidden="true" className="absolute size-px overflow-hidden opacity-0 [clip-path:inset(50%)]">
-          <label>נא להשאיר ריק<input type="text" tabIndex={-1} autoComplete="off" value={trap} onChange={(event) => setTrap(event.target.value)} /></label>
-        </div>
+        {trapField}
 
         {current === "type" ? null : current === "contact" ? (
           <>

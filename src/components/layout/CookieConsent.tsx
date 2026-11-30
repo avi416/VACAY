@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CONSENT_OPEN_EVENT, readConsent, saveConsent, subscribeConsent, type ConsentChoice } from "@/lib/consent";
 
 export function CookieSettingsButton({ label }: { label: string }) {
-  return <button type="button" className="inline-block py-2 hover:text-white" onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))}>{label}</button>;
+  return <button type="button" className="inline-block py-1.5 text-navy-800/75 transition-colors hover:text-teal-700" onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))}>{label}</button>;
 }
 
 export type CookieTexts = { title: string; text: string; link: string; accept: string; reject: string };

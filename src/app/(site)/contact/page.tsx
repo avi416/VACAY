@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { ArrowLeft, Check, Clock, Mail, Phone } from "lucide-react";
 import { ContactForm } from "@/components/contact/ContactForm";
-import { PageHero, ProcessSteps } from "@/components/sections/shared";
-import { BrandIcon } from "@/components/ui/Icon";
+import { HeroFrame } from "@/components/layout/HeroFrame";
+import { ProcessSteps } from "@/components/sections/shared";
+import { ArrowLeft } from "lucide-react";
 import { Photo } from "@/components/ui/Photo";
-import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
-import { routes, telHref, whatsappHref } from "@/lib/links";
+import { navLinks, routes, telHref, whatsappHref } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,78 +16,45 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ContactPage() {
   const content = await getContent();
   const { contact: page, settings, home } = content;
-  const { contact } = settings;
+  const { contact, brand } = settings;
   const whatsapp = whatsappHref(contact);
   const tel = telHref(contact);
-  const row = "group -mx-3 flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-white/10";
-  const icon = "grid size-12 shrink-0 place-items-center rounded-full";
-  const card = "rounded-2xl lg:rounded-[1.75rem]";
+
+  // A photo card in the corner of the frame: how to reach us directly.
+  const corner = (
+    <div className="relative isolate flex aspect-[16/9] flex-col items-center justify-end overflow-hidden rounded-[1.1rem] border border-[#05979b] p-4 text-center text-white sm:aspect-[16/7] lg:aspect-[3/4]">
+      <span className="absolute inset-0 -z-10">
+        {page.side.image.src ? <Photo image={page.side.image} sizes="(min-width: 1024px) 18rem, 100vw" /> : null}
+        {/* White mist at the top, deep navy at the foot under the words. */}
+        <span className="absolute inset-0 bg-[linear-gradient(rgb(255_255_255/0.92)_0%,rgb(255_255_255/0.85)_14%,transparent_30%)]" />
+        <span className="absolute inset-0 bg-[linear-gradient(to_top,rgb(1_50_80/0.68)_0%,rgb(1_50_80/0.42)_26%,transparent_50%)]" />
+      </span>
+      {page.side.title ? <h2 className="text-xl font-bold leading-tight sm:text-2xl">{page.side.title}</h2> : null}
+      {tel ? <a href={tel} dir="ltr" className="mt-1 text-sm font-bold underline decoration-white/60 underline-offset-4">{contact.phone}</a> : null}
+      {whatsapp ? (
+        <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="group mt-3 inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-semibold text-navy-800 transition-colors hover:bg-mint">
+          {page.side.whatsappText}<ArrowLeft className="size-4 transition-transform duration-300 group-hover:-translate-x-0.5" aria-hidden="true" />
+        </a>
+      ) : null}
+    </div>
+  );
 
   return (
     <>
-      <PageHero hero={page.hero} compact />
-
-      {/* The form beside the ways to reach us directly; on phones the form comes first. */}
-      <section className="bg-ice py-10 sm:py-16 lg:py-24">
-        <div className="shell grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
-          <div className={`${card} bg-white p-6 sm:p-10 lg:p-12`}>
-            {page.form.eyebrow ? <p className="eyebrow">{page.form.eyebrow}</p> : null}
-            <h2 className="mt-3 text-3xl leading-tight text-navy-800 sm:text-4xl">{page.form.title}</h2>
-            {page.form.intro ? <p className="mt-3 max-w-xl text-lg leading-relaxed text-slate">{page.form.intro}</p> : null}
-            <div className="mt-8 border-t border-navy-800/10 pt-7">
-              <ContactForm tripTypes={page.form.tripTypes} button={page.form.button} note={page.form.note} whatsappNumber={whatsapp ? contact.whatsapp : ""} t={content.ui.form} />
-            </div>
-          </div>
-
-          {/* Desktop: stays in view while the form moves between questions. */}
-          <div className="grid gap-5 lg:sticky lg:top-28">
-            <div className={`${card} metal p-6 sm:p-8`}>
-              {page.side.directTitle ? <p className="eyebrow on-dark">{page.side.directTitle}</p> : null}
-              <h2 className="mt-3 text-3xl leading-tight sm:text-4xl">{page.side.title}</h2>
-              <ul className="mt-6 grid gap-1">
-                {whatsapp ? (
-                  <li>
-                    <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={row}>
-                      <span className={`${icon} bg-[#128c4b]`}><BrandIcon name="whatsapp" className="size-6" /></span>
-                      <span className="flex-1"><span className="block text-sm font-semibold text-white/70">{page.side.whatsappLabel}</span><span className="block font-display text-2xl leading-tight">{page.side.whatsappText}</span></span>
-                      <ArrowLeft className="size-5 text-white/60 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" />
-                    </a>
-                  </li>
-                ) : null}
-                {tel ? (
-                  <li>
-                    <a href={tel} className={row}>
-                      <span className={`${icon} bg-white/10 text-teal-300`}><Phone className="size-5" aria-hidden="true" /></span>
-                      <span className="flex-1"><span className="block text-sm font-semibold text-white/70">{page.side.phoneLabel}</span><span dir="ltr" className="block text-right font-display text-2xl leading-tight">{contact.phone}</span></span>
-                      <ArrowLeft className="size-5 text-white/60 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" />
-                    </a>
-                  </li>
-                ) : null}
-                {contact.email ? (
-                  <li>
-                    <a href={`mailto:${contact.email}`} className={row}>
-                      <span className={`${icon} bg-white/10 text-teal-300`}><Mail className="size-5" aria-hidden="true" /></span>
-                      <span dir="ltr" className="min-w-0 flex-1 break-all text-right text-lg font-semibold">{contact.email}</span>
-                    </a>
-                  </li>
-                ) : null}
-              </ul>
-              {contact.hours ? <p className="mt-5 flex items-center gap-3 border-t border-white/15 pt-5 text-white/80"><Clock className="size-5 shrink-0 text-teal-300" aria-hidden="true" />{contact.hours}</p> : null}
-            </div>
-
-            {page.side.items.length ? (
-              <Reveal className={`${card} overflow-hidden bg-white`}>
-                {page.side.image.src ? <div className="relative m-2 aspect-[16/7] overflow-hidden rounded-xl bg-foam"><Photo image={page.side.image} sizes="(min-width: 1024px) 30vw, 100vw" /></div> : null}
-                <ul className="grid gap-3 p-6 pt-4 sm:grid-cols-2 lg:grid-cols-1">
-                  {page.side.items.map((item, index) => (
-                    <li key={index} className="flex items-start gap-3 text-lg leading-snug text-ink"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-teal-500 text-white"><Check className="size-3.5" strokeWidth={3} aria-hidden="true" /></span>{item}</li>
-                  ))}
-                </ul>
-              </Reveal>
-            ) : null}
-          </div>
+      {/* The questionnaire on the photograph. On phones the photograph stays at the top and the form follows it. */}
+      <HeroFrame fit images={[page.hero.image]} logo={brand.logo} brandName={brand.name} links={navLinks(content)} searchLabel={content.ui.search.button} corner={corner} cornerWidth="min(24%, 18rem)">
+        <div className="px-2.5 text-white [text-shadow:0_2px_24px_rgb(4_45_66/0.45)] sm:px-0 lg:[text-shadow:none]">
+          <h1 className="hero-rise text-[clamp(2.6rem,4.6vw,4.3rem)] font-extrabold leading-[1.02]">{page.hero.title}</h1>
+          {page.hero.subtitle ? <p className="hero-rise mt-2 max-w-2xl text-lg leading-relaxed text-white/90 sm:text-xl">{page.hero.subtitle}</p> : null}
         </div>
-      </section>
+
+        {/* Every question at once. Phones: on a white card under the photograph. Desktop: straight on the darkened photograph. The form's title and intro are read out, not shown. */}
+        <div className="mt-8 rounded-[1.25rem] bg-white p-5 text-navy-800 shadow-[0_12px_32px_rgb(1_50_80/0.16)] sm:p-8 lg:mt-3 lg:rounded-none lg:bg-transparent lg:p-0 lg:text-white lg:shadow-none">
+          <h2 className="sr-only">{page.form.title}</h2>
+          {page.form.intro ? <p className="sr-only">{page.form.intro}</p> : null}
+          <ContactForm layout="sheet" tripTypes={page.form.tripTypes} button={page.form.button} note={page.form.note} whatsappNumber={whatsapp ? contact.whatsapp : ""} t={content.ui.form} />
+        </div>
+      </HeroFrame>
 
       <ProcessSteps eyebrow={page.after.eyebrow} title={home.process.title} steps={home.process.steps} stepLabel={home.process.stepLabel} image={page.after.image} />
     </>

@@ -22,6 +22,13 @@ type Props = {
   short?: boolean;
   /** Sits in a white notch at the bottom-left corner on a desktop, and under the photograph on phones and tablets. */
   corner?: ReactNode;
+  /** Width of the corner notch on a desktop, as a CSS length. */
+  cornerWidth?: string;
+  /**
+   * The frame grows with its content instead of having a set height (the contact page, where the form sits on the photograph).
+   * On phones the photograph covers only the top, and the content continues below it on white.
+   */
+  fit?: boolean;
   children: ReactNode;
 };
 
@@ -40,7 +47,7 @@ const round = "grid size-11 place-items-center rounded-full bg-white text-navy-8
  * The opening photograph of every page, set in a white frame with rounded corners.
  * The logo sits in a notch cut into the top-right corner; menu, search and pause are round buttons at the top-left.
  */
-export function HeroFrame({ images, logo, brandName, links, searchLabel, tall = false, short = false, corner, children }: Props) {
+export function HeroFrame({ images, logo, brandName, links, searchLabel, tall = false, short = false, corner, cornerWidth = "min(40%, 36rem)", fit = false, children }: Props) {
   const pathname = usePathname();
   const slides = images.filter((image) => image.src);
   const [active, setActive] = useState(0);
@@ -60,10 +67,10 @@ export function HeroFrame({ images, logo, brandName, links, searchLabel, tall = 
   return (
     <section className="bg-white p-2.5 sm:p-4 lg:p-5">
       <div
-        className={`frame relative isolate overflow-hidden bg-lagoon-900 text-white ${tall ? "h-[62svh] min-h-[25rem] sm:h-[70svh] lg:h-[calc(100svh-2.5rem)] lg:min-h-[42rem]" : short ? "h-[52svh] min-h-[24rem] lg:h-[62svh] lg:min-h-[32rem]" : "h-[64svh] min-h-[28rem] lg:h-[78svh] lg:min-h-[38rem]"}`}
-        style={{ "--corner-w": "min(40%, 36rem)" } as CSSProperties}
+        className={`frame relative isolate overflow-hidden ${fit ? "bg-white text-navy-800 lg:min-h-[calc(100svh-2.5rem)] lg:bg-lagoon-900 lg:text-white" : `bg-lagoon-900 text-white ${tall ? "h-[62svh] min-h-[25rem] sm:h-[70svh] lg:h-[calc(100svh-2.5rem)] lg:min-h-[42rem]" : short ? "h-[52svh] min-h-[24rem] lg:h-[62svh] lg:min-h-[32rem]" : "h-[64svh] min-h-[28rem] lg:h-[78svh] lg:min-h-[38rem]"}`}`}
+        style={{ "--corner-w": cornerWidth } as CSSProperties}
       >
-        <div className="absolute inset-0 -z-10">
+        <div className={`absolute -z-10 ${fit ? "inset-x-0 top-0 h-[19rem] overflow-hidden rounded-b-[var(--frame-r)] sm:h-[22rem] lg:inset-0 lg:h-auto lg:rounded-none" : "inset-0"}`}>
           {slides.map((image, index) => (
             <div key={image.src} aria-hidden={index !== active} className={`absolute inset-0 transition-opacity duration-[1800ms] ease-in-out ${index === active ? "opacity-100" : "opacity-0"}`}>
               <Image src={image.src} alt={index === active ? image.alt : ""} fill sizes="100vw" quality={85} priority={index === 0}
@@ -73,6 +80,8 @@ export function HeroFrame({ images, logo, brandName, links, searchLabel, tall = 
           {/* A light lagoon-blue shade only under the text, so the photograph stays bright and sunny. */}
           <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-lagoon-900/40 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-lagoon-800/80 via-lagoon-800/30 via-45% to-transparent" />
+          {/* With a form on the photograph (desktop): deep navy behind the form, fading out toward the far side. */}
+          {fit ? <div className="absolute inset-0 hidden bg-[linear-gradient(to_left,rgb(1_50_80/0.75)_0%,rgb(1_50_80/0.75)_calc(100%-40rem),transparent_100%)] lg:block" /> : null}
         </div>
 
         <div className="notch notch-tr px-4 py-3 sm:px-6 sm:py-4 lg:px-7 lg:py-5">
@@ -106,7 +115,11 @@ export function HeroFrame({ images, logo, brandName, links, searchLabel, tall = 
           ) : null}
         </div>
 
-        <div className={`absolute bottom-0 right-0 w-full p-5 pb-6 [text-shadow:0_2px_24px_rgb(4_45_66/0.45)] [&_.eyebrow]:text-white! sm:p-8 lg:p-12 ${corner ? "lg:w-[calc(100%-var(--corner-w))]" : ""}`}>{children}</div>
+        {fit ? (
+          <div className={`relative px-2.5 pb-2.5 pt-24 sm:px-6 sm:pb-6 sm:pt-28 lg:px-12 lg:pb-12 lg:pt-32 ${corner ? "lg:w-[calc(100%-var(--corner-w))]" : ""}`}>{children}</div>
+        ) : (
+          <div className={`absolute bottom-0 right-0 w-full p-5 pb-6 [text-shadow:0_2px_24px_rgb(4_45_66/0.45)] [&_.eyebrow]:text-white! sm:p-8 lg:p-12 ${corner ? "lg:w-[calc(100%-var(--corner-w))]" : ""}`}>{children}</div>
+        )}
 
         {corner ? <div className="notch notch-bl hidden w-[var(--corner-w)] pr-3 pt-3 lg:block">{corner}</div> : null}
       </div>

@@ -40,6 +40,7 @@ export function buildSearchIndex(content: SiteContent): SearchItem[] {
   const pages: [string, string, string, string][] = [
     [navigation.vacations, content.vacations.hero.subtitle, routes.vacations, content.vacations.hero.image.src],
     [navigation.cruises, content.cruises.hero.subtitle, routes.cruises, content.cruises.hero.image.src],
+    [navigation.destinations, content.destinations.hero.subtitle, routes.destinations, content.destinations.hero.image.src],
     [navigation.services, content.services.intro, routes.services, ""],
     [navigation.about, content.about.hero.subtitle, routes.about, content.about.hero.image.src],
     [navigation.contact, content.contact.hero.subtitle, routes.contact, content.contact.hero.image.src],

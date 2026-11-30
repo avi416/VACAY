@@ -22,8 +22,8 @@ type Props = {
   searchLabel: string;
 };
 
-/** Pages that open on a framed photograph carry their own logo and buttons inside it. */
-const framedPage = (pathname: string) => ["/", "/vacations", "/cruises", "/about", "/contact"].includes(pathname) || /^\/(vacations|cruises|services)\/.+/.test(pathname);
+/** Pages that open on a framed photograph carry their own logo and buttons inside it. The others open on a light panel under this bar. */
+const framedPage = (pathname: string) => ["/", "/vacations", "/cruises", "/destinations", "/about", "/contact"].includes(pathname) || /^\/(vacations|cruises|services)\/.+/.test(pathname);
 
 /** A white bar. On pages that open on a framed photograph it waits until the page scrolls past the top of the frame. */
 export function Header({ links, logo, brandName, searchLabel }: Props) {
