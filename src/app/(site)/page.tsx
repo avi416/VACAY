@@ -131,8 +131,10 @@ export default async function HomePage() {
       {/* Why: the photograph stays in place while the reasons scroll past it. */}
       <section className="metal on-dark">
         <div className="shell grid gap-14 py-24 lg:grid-cols-2 lg:gap-24 lg:py-32">
-          <div className="lg:sticky lg:top-28 lg:self-start">
-            <Reveal kind="wipe" className="relative aspect-[4/5] overflow-hidden rounded-sm bg-navy-900"><Photo image={home.why.image} sizes="(min-width: 1024px) 45vw, 100vw" /></Reveal>
+          <div className="relative pb-16 pe-10 lg:sticky lg:top-28 lg:self-start lg:pe-16">
+            <Reveal kind="wipe" className="relative aspect-[4/5] overflow-hidden rounded-sm bg-navy-900"><Photo image={home.why.image} sizes="(min-width: 1024px) 42vw, 90vw" /></Reveal>
+            <Reveal kind="wipe" delay={250} className="absolute bottom-0 end-0 aspect-[4/3] w-[52%] overflow-hidden rounded-sm bg-navy-900 ring-8 ring-navy-800"><Photo image={home.worlds.cruises.image} sizes="(min-width: 1024px) 22vw, 48vw" /></Reveal>
+            <p aria-hidden="true" className="absolute start-0 top-8 -translate-x-0 font-display text-[clamp(4rem,9vw,8rem)] leading-none text-white/10 [writing-mode:vertical-rl]">VACAY</p>
           </div>
           <div>
             <Reveal>

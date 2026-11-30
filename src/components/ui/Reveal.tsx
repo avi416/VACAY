@@ -15,7 +15,7 @@ export function Reveal({ children, delay = 0, className, kind }: { children: Rea
     node.dataset.reveal = "";
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) { node.dataset.reveal = "in"; observer.disconnect(); }
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    }, { rootMargin: "0px 0px -6% 0px", threshold: 0 });
     observer.observe(node);
     return () => observer.disconnect();
   }, []);

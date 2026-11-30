@@ -8,7 +8,7 @@ import { trackMetaLead } from "@/lib/meta-pixel";
 
 type Props = { tripTypes: string[]; button: string; note: string; whatsappNumber: string; brand: string };
 
-const inputClass = "mt-2 block w-full rounded-md border border-navy-800/20 bg-white px-4 py-3.5 text-lg text-ink placeholder:text-slate/60 focus:border-teal-500 focus:outline-none focus:ring-4 focus:ring-teal-400/25 aria-[invalid=true]:border-red-600";
+const inputClass = "mt-1 block w-full rounded-none border-0 border-b border-navy-800/35 bg-transparent px-0 py-3 text-2xl text-navy-800 placeholder:text-lg placeholder:text-slate/55 transition-colors focus:border-teal-600 focus:outline-none focus:ring-0 aria-[invalid=true]:border-red-600";
 
 export function ContactForm({ tripTypes, button, note, whatsappNumber, brand }: Props) {
   const id = useId();
@@ -60,7 +60,7 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand }: 
 
   if (sent) {
     return (
-      <div ref={done} tabIndex={-1} role="status" className="rounded-md bg-white p-8 text-center shadow-card outline-none ring-1 ring-navy-800/5 sm:p-12">
+      <div ref={done} tabIndex={-1} role="status" className="border-t-2 border-navy-800 py-12 text-center outline-none">
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#128c4b] text-white"><BrandIcon name="whatsapp" className="size-9" /></span>
         <h2 className="mt-6 text-4xl font-medium text-navy-800">הפרטים מוכנים</h2>
         <p className="mx-auto mt-3 max-w-md text-xl leading-relaxed text-slate">ההודעה נפתחה בוואטסאפ. נשאר רק ללחוץ שם על ״שליחה״, ונחזור אליכם בהקדם.</p>
@@ -75,10 +75,16 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand }: 
     id: `${id}-${key}`, name: key, "aria-invalid": Boolean(errors[key]), "aria-describedby": errors[key] ? `${id}-${key}-error` : undefined,
   });
   const error = (key: keyof LeadValues) => errors[key] ? <p id={`${id}-${key}-error`} className="mt-1.5 font-semibold text-red-700">{errors[key]}</p> : null;
-  const label = "block text-lg font-bold text-navy-800";
+  const label = "block text-sm font-semibold tracking-wide text-teal-700";
+  const step = (number: string, title: string) => (
+    <div className="flex items-baseline gap-4 border-t-2 border-navy-800 pt-5 sm:col-span-2">
+      <span className="text-sm font-semibold tabular-nums text-teal-700">{number}</span>
+      <h3 className="font-display text-3xl text-navy-800 sm:text-4xl">{title}</h3>
+    </div>
+  );
 
   return (
-    <form onSubmit={submit} noValidate className="relative rounded-md bg-white p-6 shadow-card ring-1 ring-navy-800/5 sm:p-10">
+    <form onSubmit={submit} noValidate className="relative">
       {failed.length ? (
         <div ref={summary} tabIndex={-1} role="alert" className="mb-6 rounded-md border border-red-600/40 bg-red-50 p-4 text-red-800 outline-none">
           <p className="font-bold">כדי להמשיך צריך לתקן {failed.length === 1 ? "שדה אחד" : `${failed.length} שדות`}:</p>
@@ -86,7 +92,8 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand }: 
         </div>
       ) : null}
 
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+        {step("01", "מי אתם")}
         <div>
           <label htmlFor={`${id}-name`} className={label}>שם מלא <span aria-hidden="true" className="text-teal-600">*</span></label>
           <input {...field("name")} type="text" required autoComplete="name" value={values.name} onChange={(event) => set("name", event.target.value)} className={inputClass} />
@@ -103,6 +110,8 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand }: 
           {error("email")}
         </div>
 
+        <div className="mt-6 sm:col-span-2" />
+        {step("02", "החופשה")}
         {tripTypes.length ? (
           <fieldset className="sm:col-span-2">
             <legend className={label}>מה תרצו לתכנן?</legend>
@@ -110,7 +119,7 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand }: 
               {tripTypes.map((option) => (
                 <label key={option} className="cursor-pointer">
                   <input type="radio" name="tripType" value={option} checked={values.tripType === option} onChange={() => set("tripType", option)} className="peer sr-only" />
-                  <span className="inline-flex min-h-12 items-center rounded border border-navy-800/25 px-5 text-lg font-semibold text-navy-800 transition-colors peer-checked:border-navy-800 peer-checked:bg-navy-800 peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-teal-400/50">{option}</span>
+                  <span className="inline-flex min-h-12 items-center rounded-full border border-navy-800/35 px-6 text-lg font-semibold text-navy-800 transition-colors hover:border-navy-800 peer-checked:border-navy-800 peer-checked:bg-navy-800 peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-teal-400/50">{option}</span>
                 </label>
               ))}
             </div>
@@ -122,6 +131,8 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand }: 
           <input {...field("destination")} type="text" value={values.destination} onChange={(event) => set("destination", event.target.value)} placeholder="למשל: יוון, קרוז בים התיכון, חופשת סקי" className={inputClass} />
           {error("destination")}
         </div>
+        <div className="mt-6 sm:col-span-2" />
+        {step("03", "מי נוסע ומתי")}
         <div>
           <label htmlFor={`${id}-travelers`} className={label}>מספר נוסעים <span aria-hidden="true" className="text-teal-600">*</span></label>
           <input {...field("travelers")} type="text" required inputMode="numeric" value={values.travelers} onChange={(event) => set("travelers", event.target.value.replace(/[^0-9]/g, "").slice(0, 3))} className={inputClass} />
@@ -150,11 +161,11 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand }: 
         </div>
       </div>
 
-      <div aria-hidden="true" className="absolute -left-[9999px] size-px overflow-hidden">
+      <div aria-hidden="true" className="absolute size-px overflow-hidden opacity-0 [clip-path:inset(50%)]">
         <label>נא להשאיר ריק<input type="text" tabIndex={-1} autoComplete="off" value={trap} onChange={(event) => setTrap(event.target.value)} /></label>
       </div>
 
-      <button type="submit" disabled={busy} className="btn btn-whatsapp mt-8 w-full !text-xl disabled:opacity-70">
+      <button type="submit" disabled={busy} className="btn btn-whatsapp mt-12 w-full !min-h-16 !text-xl disabled:opacity-70">
         <BrandIcon name="whatsapp" className="size-6" />{busy ? "רגע…" : button}
       </button>
       {note ? <p className="mt-4 text-center leading-relaxed text-slate">{note}</p> : null}
