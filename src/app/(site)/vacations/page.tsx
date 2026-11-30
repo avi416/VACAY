@@ -58,7 +58,7 @@ export default async function VacationsPage() {
         </section>
       ) : null}
 
-      <CtaBand cta={vacations.cta} />
+      <CtaBand cta={vacations.cta} image={vacations.hero.image} />
     </>
   );
 }

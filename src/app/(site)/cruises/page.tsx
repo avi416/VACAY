@@ -98,7 +98,7 @@ export default async function CruisesPage() {
         </section>
       ) : null}
 
-      <CtaBand cta={cruises.cta} />
+      <CtaBand cta={cruises.cta} image={cruises.combine.image} />
     </>
   );
 }

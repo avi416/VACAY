@@ -28,7 +28,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
 
   return (
     <>
-      <Header links={links} logo={brand.logo} brandName={brand.name} whatsappHref={whatsapp} whatsappLabel={navigation.whatsappLabel} />
+      <Header links={links} logo={brand.logo} logoLight={brand.logoLight} brandName={brand.name} whatsappHref={whatsapp} whatsappLabel={navigation.whatsappLabel} />
       <main id="main" tabIndex={-1} className="outline-none">{children}</main>
       <Footer content={content} year={year} />
       <FloatingActions whatsappHref={whatsapp} />

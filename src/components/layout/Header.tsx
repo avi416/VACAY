@@ -11,13 +11,14 @@ import type { ImageValue } from "@/lib/content/fields";
 type Props = {
   links: { href: string; label: string }[];
   logo: ImageValue;
+  logoLight: ImageValue;
   brandName: string;
   whatsappHref: string;
   whatsappLabel: string;
 };
 
-/** White bar with the brand logo; a hairline appears once the page scrolls. */
-export function Header({ links, logo, brandName, whatsappHref, whatsappLabel }: Props) {
+/** Clear over a page's opening photograph, white once the page scrolls or where the page opens on a light background. */
+export function Header({ links, logo, logoLight, brandName, whatsappHref, whatsappLabel }: Props) {
   const pathname = usePathname();
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
@@ -38,12 +39,14 @@ export function Header({ links, logo, brandName, whatsappHref, whatsappLabel }: 
     return () => { document.body.style.overflow = ""; document.removeEventListener("keydown", onKey); };
   }, [open]);
 
-  const light = false;
-  const current = logo;
+  // Pages that open on a full photograph: the bar starts clear over it.
+  const overPhoto = ["/", "/vacations", "/cruises", "/about", "/contact"].includes(pathname);
+  const light = overPhoto && !solid && !open;
+  const current = light ? logoLight : logo;
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-shadow duration-300 bg-white ${solid || open ? "shadow-[0_1px_0_rgb(2_50_81/0.12)]" : ""}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-500 ${light ? "bg-transparent" : `bg-white ${solid || open ? "shadow-[0_1px_0_rgb(2_50_81/0.12)]" : ""}`}`}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:right-4 focus:top-3 focus:z-50 focus:rounded-full focus:bg-white focus:px-5 focus:py-2 focus:font-bold focus:text-navy-800">דילוג לתוכן</a>
       <div className="shell flex h-20 items-center justify-between gap-6">
         <Link href="/" aria-label={`${brandName}, לעמוד הבית`} className="relative block h-11 w-[11.5rem] shrink-0" onClick={() => setOpen(false)}>

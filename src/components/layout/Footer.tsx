@@ -48,6 +48,12 @@ export function Footer({ content, year }: { content: SiteContent; year: number }
           </ul>
         </div>
       </div>
+      {brand.logoLight.src ? (
+        <div aria-hidden="true" className="shell pb-6 pt-4">
+          {/* eslint-disable-next-line @next/next/no-img-element -- decorative, full-width wordmark */}
+          <img src={brand.logoLight.src} alt="" loading="lazy" className="w-full opacity-[0.14]" />
+        </div>
+      ) : null}
       <div className="relative border-t border-white/15">
         <div className="shell flex flex-col items-center justify-between gap-3 py-5 text-sm text-white/70 md:flex-row">
           <p>© {year} {brand.name}. כל הזכויות שמורות.</p>

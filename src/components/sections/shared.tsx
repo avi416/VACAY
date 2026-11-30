@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowLeft, Plus } from "lucide-react";
-import { BrandIcon, Icon } from "@/components/ui/Icon";
+import { BrandIcon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
+import { PreviewList } from "@/components/ui/PreviewList";
 import { Reveal } from "@/components/ui/Reveal";
 import type { ImageValue } from "@/lib/content/fields";
 import type { SiteContent } from "@/lib/content/model";
@@ -67,29 +68,16 @@ export function AdvisorBand({ title, text, whatsappHref, phone, tel }: { title: 
   );
 }
 
-/** The extra services, as a plain list of rows rather than cards. */
+/** The extra services: large rows, and on a desktop the photograph of the hovered row floats by the pointer. */
 export function ServicesGrid({ services }: { services: SiteContent["services"] }) {
   if (!services.items.length) return null;
   return (
-    <section className="bg-ice py-24">
+    <section className="bg-ice py-24 lg:py-32">
       <div className="shell">
         <SectionHeading eyebrow="מה אפשר לסגור איתנו" title={services.title} intro={services.intro} />
-        <ul className="mt-12 grid border-t border-navy-800/20 md:grid-cols-2 md:gap-x-16">
-          {services.items.map((item, index) => (
-            <li key={index} className="border-b border-navy-800/20">
-              <Reveal delay={(index % 2) * 80}>
-                <Link href={detailHref(routes.services, item)} className="group flex items-center gap-5 py-6">
-                  <Icon name={item.icon} className="size-8 shrink-0 text-teal-600" />
-                  <span className="flex-1">
-                    <span className="block font-display text-2xl font-medium text-navy-800">{item.title}</span>
-                    <span className="mt-0.5 block leading-relaxed text-slate">{item.text}</span>
-                  </span>
-                  <ArrowLeft className="size-6 shrink-0 text-navy-800 opacity-30 transition-[opacity,transform] duration-300 group-hover:-translate-x-2 group-hover:opacity-100" aria-hidden="true" />
-                </Link>
-              </Reveal>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-14">
+          <PreviewList rows={services.items.map((item) => ({ title: item.title, text: item.text, image: item.image, href: detailHref(routes.services, item) }))} />
+        </div>
       </div>
     </section>
   );
@@ -153,16 +141,22 @@ export function Faq({ faq }: { faq: SiteContent["home"]["faq"] }) {
   );
 }
 
-export function CtaBand({ cta }: { cta: { title: string; text: string; button: string } }) {
+export function CtaBand({ cta, image }: { cta: { title: string; text: string; button: string }; image?: ImageValue }) {
   return (
-    <section className="metal">
-      <div className="shell grid items-end gap-10 py-20 lg:grid-cols-[1.5fr_1fr] lg:py-28">
+    <section className="metal relative isolate overflow-hidden">
+      {image?.src ? (
+        <div className="absolute inset-0 -z-10">
+          <Photo image={{ src: image.src, alt: "" }} sizes="100vw" />
+          <div className="absolute inset-0 bg-navy-950/75" />
+        </div>
+      ) : null}
+      <div className="shell py-28 lg:py-40">
         <Reveal>
-          <h2 className="text-[clamp(2.3rem,5.4vw,4.5rem)] font-medium text-white">{cta.title}</h2>
-          {cta.text ? <p className="mt-5 max-w-xl text-xl text-white/80">{cta.text}</p> : null}
-        </Reveal>
-        <Reveal delay={120} className="flex flex-wrap gap-4 lg:justify-end">
-          {cta.button ? <Link href={routes.contact} className="btn btn-light">{cta.button}<ArrowLeft className="size-5" aria-hidden="true" /></Link> : null}
+          <h2 className="max-w-5xl text-[clamp(2.6rem,7vw,6.5rem)] leading-[1.02] text-white">{cta.title}</h2>
+          <div className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">
+            {cta.button ? <Link href={routes.contact} className="btn btn-light">{cta.button}<ArrowLeft className="size-5" aria-hidden="true" /></Link> : null}
+            {cta.text ? <p className="max-w-md text-xl text-white/80">{cta.text}</p> : null}
+          </div>
         </Reveal>
       </div>
     </section>

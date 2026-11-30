@@ -57,7 +57,7 @@ export default async function AboutPage() {
       ) : null}
 
       <ServicesGrid services={services} />
-      <CtaBand cta={about.cta} />
+      <CtaBand cta={about.cta} image={about.hero.image} />
     </>
   );
 }
