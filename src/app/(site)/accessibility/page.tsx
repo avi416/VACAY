@@ -11,5 +11,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AccessibilityPage() {
   const content = await getContent();
-  return <LegalPage doc={content.legal.accessibility} business={content.settings.business} />;
+  return <LegalPage doc={content.legal.accessibility} business={content.settings.business} labels={content.legal.labels} />;
 }

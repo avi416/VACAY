@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AdvisorBand, CtaBand, Mosaic, PageHero, RailCards, SectionHeading, ServicesGrid, Statement } from "@/components/sections/shared";
+import { AdvisorBand, CtaBand, PageHero, RailCards, SectionHeading, ServicesGrid, Statement } from "@/components/sections/shared";
 import { getContent } from "@/lib/content/get";
 import { detailHref } from "@/lib/details";
 import { routes, telHref, whatsappHref } from "@/lib/links";
@@ -22,7 +22,7 @@ export default async function VacationsPage() {
         <section className="bg-ice py-16 sm:py-24 lg:py-32">
           <div className="shell">
             <Statement eyebrow={vacations.types.eyebrow} title={vacations.types.title} text={vacations.types.intro} />
-            <Mosaic items={vacations.types.items} href={(item) => detailHref(routes.vacations, item)} />
+            <RailCards items={vacations.types.items} href={(item) => detailHref(routes.vacations, item)} />
           </div>
         </section>
       ) : null}

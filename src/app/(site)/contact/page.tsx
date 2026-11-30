@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ContactPage() {
   const content = await getContent();
   const { contact: page, settings, home } = content;
-  const { contact, brand } = settings;
+  const { contact } = settings;
   const whatsapp = whatsappHref(contact);
   const tel = telHref(contact);
   const row = "group -mx-3 flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-white/10";
@@ -36,7 +36,7 @@ export default async function ContactPage() {
             <h2 className="mt-3 text-3xl leading-tight text-navy-800 sm:text-4xl">{page.form.title}</h2>
             {page.form.intro ? <p className="mt-3 max-w-xl text-lg leading-relaxed text-slate">{page.form.intro}</p> : null}
             <div className="mt-8 border-t border-navy-800/10 pt-7">
-              <ContactForm tripTypes={page.form.tripTypes} button={page.form.button} note={page.form.note} whatsappNumber={whatsapp ? contact.whatsapp : ""} brand={brand.name} t={content.ui.form} />
+              <ContactForm tripTypes={page.form.tripTypes} button={page.form.button} note={page.form.note} whatsappNumber={whatsapp ? contact.whatsapp : ""} t={content.ui.form} />
             </div>
           </div>
 

@@ -2,14 +2,14 @@ import type { SiteContent } from "@/lib/content/model";
 
 type Doc = SiteContent["legal"]["privacy"];
 
-export function LegalPage({ doc, business }: { doc: Doc; business: SiteContent["settings"]["business"] }) {
-  const details = [business.legalName, business.id ? `ח״פ / עוסק ${business.id}` : "", business.address].filter(Boolean);
+export function LegalPage({ doc, business, labels }: { doc: Doc; business: SiteContent["settings"]["business"]; labels: SiteContent["legal"]["labels"] }) {
+  const details = [business.legalName, business.id ? `${labels.businessId} ${business.id}`.trim() : "", business.address].filter(Boolean);
   return (
     <>
       <section className="bg-ice pt-20">
         <div className="shell py-16">
           <h1 className="text-[clamp(2.4rem,6vw,4.25rem)] font-medium text-navy-800">{doc.title}</h1>
-          {doc.updated ? <p className="mt-3 text-lg text-slate">עודכן: {doc.updated}</p> : null}
+          {doc.updated ? <p className="mt-3 text-lg text-slate">{labels.updated} {doc.updated}</p> : null}
         </div>
       </section>
       <article className="shell max-w-3xl py-16 text-lg leading-relaxed text-ink">

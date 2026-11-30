@@ -37,12 +37,17 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; text-wrap: bal
 /* Headings in a medium weight of the serif; the face has the full range, so nothing is faked. */
 #main :is(h1, h2, h3):not(.font-sans), #main .font-display, header .font-display { font-weight: 500; }
 p { text-wrap: pretty; }
+/* Answers that slide open where the browser can animate to an automatic height; elsewhere they simply open. */
+:root { interpolate-size: allow-keywords; }
+.faq details::details-content { block-size: 0; overflow: hidden; transition: block-size 0.4s var(--ease-out-soft), content-visibility 0.4s allow-discrete; }
+.faq details[open]::details-content { block-size: auto; }
 :focus-visible { outline: 3px solid var(--color-teal-400); outline-offset: 3px; border-radius: 4px; }
 /* Headings and regions focused from code (tabindex=-1) so a screen reader reads them: no ring, they are not controls. */
 [tabindex="-1"]:focus-visible { outline: none; }
 ::selection { background: var(--color-teal-300); color: var(--color-navy-950); }
 
-.shell { width: 100%; max-width: 82rem; margin-inline: auto; padding-inline: var(--gutter); }
+/* As wide as the framed photograph at the top on most screens, so the sections line up with it instead of leaving wide margins. */
+.shell { width: 100%; max-width: 120rem; margin-inline: auto; padding-inline: var(--gutter); }
 
 /* Framed photographs: rounded corners inside a white margin. A notch is a white corner piece cut into the
    photograph (the logo at the top right, the two cards at the bottom left), joined to it by concave curves. */

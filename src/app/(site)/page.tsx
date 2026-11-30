@@ -8,7 +8,7 @@ import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
 import { hrefByTitle } from "@/lib/details";
-import { navLinks, routes } from "@/lib/links";
+import { navLinks, routes, whatsappHref } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -54,7 +54,7 @@ export default async function HomePage() {
 
       {/* One opening statement beside two photographs. */}
       <section className="bg-white py-16 sm:py-24 lg:py-32">
-        <div className="shell grid items-center gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+        <div className="shell grid items-center gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           <Reveal>
             {home.intro.eyebrow ? <p className="eyebrow">{home.intro.eyebrow}</p> : null}
             <p className="mt-5 font-display text-[clamp(2rem,4.2vw,3.75rem)] leading-[1.15] text-navy-800">{home.intro.title}</p>
@@ -62,8 +62,8 @@ export default async function HomePage() {
             {home.intro.link ? <Link href={routes.about} className="text-link mt-8 text-navy-800">{home.intro.link}<ArrowLeft className="size-5" aria-hidden="true" /></Link> : null}
           </Reveal>
           <div className="grid grid-cols-2 gap-3 lg:gap-4">
-            <Reveal kind="wipe" className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-foam lg:rounded-[1.5rem]"><Photo image={home.intro.image} sizes="(min-width: 1024px) 20vw, 45vw" /></Reveal>
-            <Reveal kind="wipe" delay={200} className="relative mt-10 aspect-[3/4] overflow-hidden rounded-2xl bg-foam lg:mt-16 lg:rounded-[1.5rem]"><Photo image={home.intro.image2} sizes="(min-width: 1024px) 20vw, 45vw" /></Reveal>
+            <Reveal kind="wipe" className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-foam lg:rounded-[1.75rem]"><Photo image={home.intro.image} sizes="(min-width: 1024px) 28vw, 45vw" /></Reveal>
+            <Reveal kind="wipe" delay={200} className="relative mt-10 aspect-[3/4] overflow-hidden rounded-2xl bg-foam lg:mt-20 lg:rounded-[1.75rem]"><Photo image={home.intro.image2} sizes="(min-width: 1024px) 28vw, 45vw" /></Reveal>
           </div>
         </div>
       </section>
@@ -77,31 +77,36 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* Why us: the reasons beside one photograph. */}
-      <section className="bg-white py-16 sm:py-24 lg:py-32">
-        <div className="shell grid gap-12 lg:grid-cols-[1.1fr_1fr] lg:items-center lg:gap-20">
-          <div>
-            <Reveal>
-              {home.why.eyebrow ? <p className="eyebrow">{home.why.eyebrow}</p> : null}
-              <h2 className="mt-3 text-[clamp(2.1rem,4.8vw,3.75rem)] leading-[1.08] text-navy-800">{home.why.title}</h2>
-              <p className="mt-6 text-xl leading-relaxed text-slate">{home.why.text}</p>
-            </Reveal>
-            {home.why.points.length ? (
-              <ul className="mt-9 grid gap-x-8 gap-y-4 sm:grid-cols-2">
-                {home.why.points.map((point, index) => (
-                  <li key={index}>
-                    <Reveal delay={(index % 2) * 80} className="flex items-start gap-3 text-lg leading-snug text-ink">
-                      <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full bg-teal-500 text-white"><Check className="size-4" strokeWidth={3} aria-hidden="true" /></span>
-                      {point}
-                    </Reveal>
-                  </li>
-                ))}
-              </ul>
+      {/* Why us: the reasons on a photograph across the whole width, framed like the opening photograph. Darker on the text side. */}
+      <section className="bg-white p-2.5 sm:p-4 lg:p-5">
+          <div className="frame relative isolate overflow-hidden bg-lagoon-900 text-white">
+            {home.why.image.src ? (
+              <div className="absolute inset-0 -z-10">
+                <Photo image={home.why.image} sizes="100vw" />
+                <div className="absolute inset-0 bg-lagoon-900/70 lg:bg-transparent lg:bg-gradient-to-l lg:from-lagoon-900/95 lg:via-lagoon-900/75 lg:via-50% lg:to-lagoon-900/10" />
+              </div>
             ) : null}
-            {home.why.button ? <Link href={routes.about} className="btn btn-primary mt-10">{home.why.button}<ArrowLeft className="size-5" aria-hidden="true" /></Link> : null}
+            <div className="max-w-3xl px-5 py-9 sm:px-12 sm:py-16 lg:px-16 lg:py-20">
+              <Reveal>
+                {home.why.eyebrow ? <p className="eyebrow on-dark">{home.why.eyebrow}</p> : null}
+                <h2 className="mt-2 text-[clamp(1.9rem,4vw,3.25rem)] leading-[1.08] text-white sm:mt-3">{home.why.title}</h2>
+                <p className="mt-3 text-base leading-relaxed text-white/85 sm:mt-4 sm:text-lg lg:text-xl">{home.why.text}</p>
+              </Reveal>
+              {home.why.points.length ? (
+                <ul className="mt-5 grid gap-x-8 gap-y-2.5 sm:mt-7 sm:grid-cols-2 sm:gap-y-3">
+                  {home.why.points.map((point, index) => (
+                    <li key={index}>
+                      <Reveal delay={(index % 2) * 80} className="flex items-start gap-2.5 text-base leading-snug text-white sm:gap-3 sm:text-lg">
+                        <span className="mt-px grid size-6 shrink-0 place-items-center rounded-full bg-teal-400 text-lagoon-900 sm:mt-0.5 sm:size-7"><Check className="size-3.5 sm:size-4" strokeWidth={3} aria-hidden="true" /></span>
+                        {point}
+                      </Reveal>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {home.why.button ? <Link href={routes.about} className="btn btn-light mt-6 sm:mt-8">{home.why.button}<ArrowLeft className="size-5" aria-hidden="true" /></Link> : null}
+            </div>
           </div>
-          {home.why.image.src ? <Reveal kind="wipe" className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-foam lg:aspect-[4/5] lg:rounded-[1.75rem]"><Photo image={home.why.image} sizes="(min-width: 1024px) 42vw, 90vw" /></Reveal> : null}
-        </div>
       </section>
 
       <ServicesGrid services={services} />
@@ -127,7 +132,7 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <Faq faq={home.faq} />
+      <Faq faq={home.faq} whatsapp={whatsappHref(settings.contact)} />
       <CtaBand cta={home.cta} />
     </>
   );

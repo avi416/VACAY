@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Anchor, ArrowLeft } from "lucide-react";
-import { AdvisorBand, CtaBand, Mosaic, PageHero, RailCards, SectionHeading, Statement } from "@/components/sections/shared";
+import { AdvisorBand, CtaBand, PageHero, RailCards, SectionHeading, Statement } from "@/components/sections/shared";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
@@ -27,7 +27,7 @@ export default async function CruisesPage() {
         <section className="bg-ice py-16 sm:py-24 lg:py-32">
           <div className="shell">
             <Statement eyebrow={cruises.types.eyebrow} title={cruises.types.title} text={cruises.types.intro} />
-            <Mosaic items={cruises.types.items} href={(item) => detailHref(routes.cruises, item)} />
+            <RailCards items={cruises.types.items} href={(item) => detailHref(routes.cruises, item)} />
           </div>
         </section>
       ) : null}
@@ -65,7 +65,7 @@ export default async function CruisesPage() {
                 </ul>
               </>
             ) : null}
-            <Link href={contactHref("קרוז בשילוב טיול קיים")} className="btn btn-primary mt-10">{cruises.combine.button}<ArrowLeft className="size-5" aria-hidden="true" /></Link>
+            <Link href={contactHref(cruises.combine.formChoice || cruises.combine.title)} className="btn btn-primary mt-10">{cruises.combine.button}<ArrowLeft className="size-5" aria-hidden="true" /></Link>
           </div>
         </div>
       </section>

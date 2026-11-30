@@ -191,6 +191,9 @@ export const siteModel = group("תוכן האתר", {
       eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       items: list("שאלות", "שאלה", group("שאלה", { question: text("שאלה", { max: 200 }), answer: longText("תשובה", { max: 1200 }) }), { max: 20 }),
+      moreTitle: text("כרטיס ״לא מצאתם תשובה?״: כותרת", { max: 60 }),
+      moreText: longText("כרטיס ״לא מצאתם תשובה?״: טקסט", { max: 200 }),
+      moreButton: text("כרטיס ״לא מצאתם תשובה?״: כפתור וואטסאפ", { max: 30 }),
     }),
     cta: cta(),
     seo: seo(),
@@ -241,6 +244,7 @@ export const siteModel = group("תוכן האתר", {
       portsTitle: text("כותרת רשימת הנמלים", { max: 80 }),
       ports: list("נמלי יציאה", "נמל", text("נמל", { max: 40 }), { max: 12 }),
       button: text("טקסט הכפתור", { max: 40 }),
+      formChoice: text("הבחירה שמסומנת בשאלון", { max: 60, help: "הכפתור פותח את השאלון כשהבחירה הזו כבר מסומנת. צריך להיות זהה לאחת האפשרויות של ״מה מתכננים״ בעמוד צור קשר." }),
     }),
     lines: group("חברות השייט", {
       eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
@@ -317,6 +321,7 @@ export const siteModel = group("תוכן האתר", {
       offerTitle: text("שאלה לפני הכפתור", { max: 80 }),
       offerButton: text("כפתור ההצעה", { max: 40, help: "אחרי הטקסט הזה יופיע שם העמוד, למשל: קבלו הצעה לאירופה." }),
       more: text("כותרת ״עמודים נוספים״", { max: 60 }),
+      cruisePrefix: text("מילה לפני שם של עמוד קרוז", { max: 30, help: "מופיעה בכותרת הלשונית ובשאלון, למשל: קרוז: הים התיכון. כדאי שתהיה זהה לאחת האפשרויות של ״מה מתכננים״ בשאלון." }),
     }),
     contact: group("כפתורי יצירת קשר", {
       whatsappButton: text("כפתור וואטסאפ ברצועת ״דברו איתנו״", { max: 40 }),
@@ -335,6 +340,7 @@ export const siteModel = group("תוכן האתר", {
       dates: text("שאלה 3: מועד", { max: 40 }),
       datesPlaceholder: text("שאלה 3: דוגמה למועד", { max: 80 }),
       flexible: text("שאלה 3: גמישות בתאריכים", { max: 40 }),
+      flexibleOptions: list("שאלה 3: תשובות לגמישות", "תשובה", text("תשובה", { max: 30 }), { max: 5 }),
       contactQuestion: text("שאלה 4: איך נחזור אליכם", { max: 60 }),
       name: text("שאלה 4: שם", { max: 40 }),
       phone: text("שאלה 4: טלפון", { max: 40 }),
@@ -349,6 +355,24 @@ export const siteModel = group("תוכן האתר", {
       successText: longText("טקסט אחרי שליחה", { max: 300 }),
       successButton: text("כפתור ״לא נפתח?״", { max: 40 }),
       again: text("קישור למילוי נוסף", { max: 40 }),
+      errorName: text("הודעת שגיאה: שם", { max: 80 }),
+      errorPhone: text("הודעת שגיאה: טלפון", { max: 80 }),
+      errorEmail: text("הודעת שגיאה: אימייל", { max: 80 }),
+      errorTravelers: text("הודעת שגיאה: מספר נוסעים", { max: 80 }),
+      errorOther: text("הודעת שגיאה: כל שדה אחר", { max: 80 }),
+      whatsapp: group("ההודעה שנפתחת בוואטסאפ", {
+        intro: text("שורת הפתיחה", { max: 120 }),
+        name: text("כותרת: שם", { max: 30 }),
+        phone: text("כותרת: טלפון", { max: 30 }),
+        email: text("כותרת: אימייל", { max: 30 }),
+        tripType: text("כותרת: מה מתכננים", { max: 30 }),
+        destination: text("כותרת: יעד", { max: 30 }),
+        travelers: text("כותרת: מספר נוסעים", { max: 30 }),
+        party: text("כותרת: מי נוסע", { max: 30 }),
+        dates: text("כותרת: מועד", { max: 30 }),
+        flexible: text("כותרת: גמישות", { max: 30 }),
+        notes: text("כותרת: בקשות מיוחדות", { max: 30 }),
+      }, "ההודעה שהלקוח שולח לכם. בכל שורה מופיעה הכותרת, נקודתיים והתשובה. רק מה שמילאו נכנס להודעה."),
     }, "השאלון מוצג שאלה אחרי שאלה. כאן משנים את השאלות, את הכפתורים ואת האפשרויות לבחירה מהירה."),
     search: group("חיפוש באתר", {
       title: text("שם החיפוש (לקוראי מסך)", { max: 40 }),
@@ -385,6 +409,10 @@ export const siteModel = group("תוכן האתר", {
   legal: group("מסמכים משפטיים", {
     privacy: legalDoc("מדיניות פרטיות"),
     accessibility: legalDoc("הצהרת נגישות"),
+    labels: group("מילים קבועות במסמכים", {
+      updated: text("לפני תאריך העדכון", { max: 20 }),
+      businessId: text("לפני מספר העסק", { max: 30 }),
+    }),
   }),
 });
 

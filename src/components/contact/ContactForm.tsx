@@ -13,7 +13,6 @@ type Props = {
   button: string;
   note: string;
   whatsappNumber: string;
-  brand: string;
   t: SiteContent["ui"]["form"];
   /** A campaign page already knows what the visitor wants, so the first question is skipped. */
   presetTripType?: string;
@@ -23,7 +22,6 @@ type Props = {
 };
 
 type Step = "type" | "where" | "when" | "contact";
-const FLEXIBLE = ["כן", "לא", "טרם החלטנו"] as const;
 const typeIcons: LucideIcon[] = [Plane, Ship, Compass];
 /** Which question asks for each field, so a validation problem opens the right screen. */
 const fieldStep: Partial<Record<keyof LeadValues, Step>> = { tripType: "type", destination: "where", travelers: "when", party: "when", dates: "when", flexible: "when", name: "contact", phone: "contact", email: "contact", notes: "contact" };
@@ -33,7 +31,7 @@ const chip = (on: boolean) => `inline-flex min-h-12 items-center gap-2 rounded-f
 const label = "block text-sm font-semibold tracking-wide text-teal-700";
 
 /** The inquiry, one question per screen: a tap to answer, a short form only at the end. */
-export function ContactForm({ tripTypes, button, note, whatsappNumber, brand, t, presetTripType, presetDestination, source }: Props) {
+export function ContactForm({ tripTypes, button, note, whatsappNumber, t, presetTripType, presetDestination, source }: Props) {
   const id = useId();
   const steps: Step[] = [...(tripTypes.length && !presetTripType ? (["type"] as const) : []), "where", "when", "contact"];
   const [step, setStep] = useState(0);
@@ -54,8 +52,9 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand, t,
     const dates = query.get("dates")?.trim().slice(0, 120) ?? "";
     const travelers = (query.get("travelers") ?? "").replace(/[^0-9]/g, "").slice(0, 3);
     if (!topic && !dates && !travelers) return;
-    const type = tripTypes.find((option) => topic.startsWith(option));
-    const destination = type === topic ? "" : topic.replace(/^קרוז: /, "");
+    // The longest answer the topic starts with ("קרוז בשילוב טיול קיים" before "קרוז"); what follows it, after a colon, is the destination.
+    const type = [...tripTypes].sort((a, b) => b.length - a.length).find((option) => option && topic.startsWith(option));
+    const destination = type ? topic.slice(type.length).replace(/^\s*[:\-–]\s*/, "") : topic;
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setValues((previous) => ({ ...previous, dates: dates || previous.dates, travelers: travelers || previous.travelers, tripType: type ?? previous.tripType, destination: destination || previous.destination }));
     if (type && steps[0] === "type") setStep(1);
@@ -79,7 +78,7 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand, t,
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (current !== "contact") { go(step + 1); return; }
-    const result = validateLead(values);
+    const result = validateLead(values, { name: t.errorName, phone: t.errorPhone, email: t.errorEmail, travelers: t.errorTravelers, other: t.errorOther });
     if (!result.data) {
       setErrors(result.errors);
       const first = (Object.keys(result.errors) as (keyof LeadValues)[])[0];
@@ -88,7 +87,7 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand, t,
       else requestAnimationFrame(() => document.getElementById(`${id}-${first}`)?.focus());
       return;
     }
-    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(leadMessage(result.data, brand))}`;
+    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(leadMessage(result.data, t.whatsapp))}`;
     // Open WhatsApp inside the click itself; browsers block windows opened after a wait.
     const opened = whatsappNumber ? window.open(url, "_blank") : null;
     if (opened) opened.opener = null;
@@ -197,7 +196,7 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand, t,
             <fieldset>
               <legend className={label}>{t.flexible}</legend>
               <div className="mt-2 flex flex-wrap gap-2.5">
-                {FLEXIBLE.map((option) => (
+                {t.flexibleOptions.map((option) => (
                   <button key={option} type="button" aria-pressed={values.flexible === option} onClick={() => set("flexible", values.flexible === option ? "" : option)} className={chip(values.flexible === option)}>{option}</button>
                 ))}
               </div>
