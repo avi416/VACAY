@@ -19,8 +19,9 @@
   --color-gold-400: #cda85a;
   --color-gold-300: #e3c88a;
   --color-gold-700: #7d5f26;
-  --color-ice: #f6f3ec;
-  --color-foam: #ebe6da;
+  /* Light aqua: the background of the alternating sections, so the site reads bright and sunny. */
+  --color-ice: #eef8fa;
+  --color-foam: #d6edf2;
   --color-ink: #0b2233;
   --color-slate: #48606f;
   --font-display: var(--font-display-face), system-ui, sans-serif;
@@ -65,7 +66,7 @@ p { text-wrap: pretty; }
 .notch-bl::before, .notch-bl::after { background: radial-gradient(circle at 100% 0, transparent calc(var(--frame-r) - 0.5px), #fff var(--frame-r)); }
 
 /* Brand navy with a quiet steel sheen. */
-.metal { background: linear-gradient(165deg, #06406a 0%, #023251 42%, #031d30 100%); color: #fff; }
+.metal { background: linear-gradient(165deg, #127f9c 0%, #0d6582 45%, #0b4f6c 100%); color: #fff; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;

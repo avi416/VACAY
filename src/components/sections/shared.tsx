@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { ArrowLeft, ClipboardList, Headset, MessageCircle, Phone, Plane, Plus, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ClipboardList, Headset, MessageCircle, Phone, Plane, Plus, type LucideIcon } from "lucide-react";
 import { HeroFrame } from "@/components/layout/HeroFrame";
 import { BrandIcon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
@@ -32,7 +32,7 @@ export async function PageHero({ hero, logo, children, compact = false }: { hero
   const { brand } = content.settings;
   return (
     <HeroFrame images={[hero.image]} logo={brand.logo} brandName={brand.name} links={navLinks(content)} searchLabel={content.ui.search.button} short={compact}>
-      {logo?.src ? <div className="hero-rise relative mb-5 h-14 w-48 sm:h-20 sm:w-64"><Photo image={logo} sizes="256px" className="!object-contain object-right" /></div> : null}
+      {logo?.src ? <div className="hero-rise relative mb-5 h-14 w-48 sm:h-20 sm:w-64"><Photo image={logo} sizes="256px" tone={false} className="!object-contain object-right" /></div> : null}
       {hero.eyebrow && !logo?.src ? <p className="eyebrow on-dark hero-rise">{hero.eyebrow}</p> : null}
       <h1 className="hero-rise mt-3 max-w-4xl text-[clamp(2.6rem,6.2vw,6rem)] leading-[1.02]" style={{ "--delay": "100ms" } as CSSProperties}>{hero.title}</h1>
       {hero.subtitle ? <p className="hero-rise mt-5 max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl" style={{ "--delay": "200ms" } as CSSProperties}>{hero.subtitle}</p> : null}
@@ -139,28 +139,30 @@ export function Statement({ eyebrow, title, text, as: Heading = "h2" }: { eyebro
   );
 }
 
-const tile = "card-zoom group relative isolate flex flex-col justify-end overflow-hidden rounded-2xl bg-lagoon-800 p-4 text-white lg:rounded-[1.5rem]";
-const shade = "absolute inset-0 bg-gradient-to-t from-lagoon-900/85 via-lagoon-900/10 to-transparent";
-
 /**
  * The one card style for every collection on the site (destinations, types, regions, services):
- * a photograph with the name on it, all in one row: columns side by side on a desktop, a swipeable row on phones and tablets.
+ * the photograph bright and uncovered, with the name and a line of text under it, on a white card.
+ * All in one row: columns side by side on a desktop, a swipeable row on phones and tablets.
  */
 export function RailCards<T extends Card>({ items, href }: { items: T[]; href: (item: T) => string; label?: string }) {
   // Desktop: every card in one row of columns (up to six; more wrap to a second row of six).
   const columns = { "--cols": Math.max(1, Math.min(items.length, 6)) } as CSSProperties;
   return (
-    // Phones and tablets: one row moved with a thumb, the next card peeking in.
-    <ul style={columns} className="no-scrollbar -mx-[var(--gutter)] mt-10 flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-3 overflow-x-auto overscroll-x-contain px-[var(--gutter)] pb-2 lg:mx-0 lg:mt-14 lg:grid lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))] lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0">
+    // Phones and tablets: one row moved with a thumb, the next card peeking in. Room underneath for the card shadows.
+    <ul style={columns} className="no-scrollbar -mx-[var(--gutter)] mt-10 flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-3 overflow-x-auto overscroll-x-contain px-[var(--gutter)] pb-5 lg:mx-0 lg:mt-14 lg:grid lg:grid-cols-[repeat(var(--cols),minmax(0,1fr))] lg:gap-4 lg:overflow-visible lg:px-0 lg:pb-0">
       {items.map((item, index) => (
         <li key={index} className="w-[72%] max-w-80 shrink-0 snap-start sm:w-[42%] sm:max-w-none lg:w-auto">
-          <Link href={href(item)} className={`${tile} aspect-[4/5] lg:aspect-auto lg:h-[clamp(20rem,22vw,27rem)] lg:p-6`}>
-            <span className="absolute inset-0 -z-10">
+          <Link href={href(item)} className="card-zoom group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[0_10px_24px_-16px_rgb(2_50_81/0.45)] ring-1 ring-navy-800/[0.06] transition-shadow duration-300 hover:shadow-[0_18px_34px_-18px_rgb(2_50_81/0.5)] lg:rounded-[1.5rem]">
+            <span className="relative block aspect-[4/3] overflow-hidden bg-foam lg:aspect-auto lg:h-[clamp(13rem,16vw,19rem)]">
               <Photo image={item.image} sizes="(min-width: 1024px) 22vw, (min-width: 640px) 42vw, 75vw" />
-              <span className={shade} />
             </span>
-            <span className="block font-display text-3xl leading-tight lg:text-[1.75rem] xl:text-3xl">{item.title}</span>
-            {item.text ? <span className="mt-2 line-clamp-3 block text-base leading-snug text-white/85">{item.text}</span> : null}
+            <span className="flex flex-1 flex-col p-4 lg:p-5">
+              <span className="flex items-start justify-between gap-3">
+                <span className="font-display text-xl leading-tight text-navy-800 xl:text-2xl">{item.title}</span>
+                <ChevronLeft className="mt-0.5 size-5 shrink-0 text-teal-600 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" />
+              </span>
+              {item.text ? <span className="mt-1.5 line-clamp-2 block text-[0.95rem] leading-snug text-slate">{item.text}</span> : null}
+            </span>
           </Link>
         </li>
       ))}
@@ -168,52 +170,60 @@ export function RailCards<T extends Card>({ items, href }: { items: T[]; href: (
   );
 }
 
+/**
+ * A section with a bright, uncovered photograph beside the text, never under it.
+ * Desktop: the text and the photograph side by side. Phones and tablets: a short strip of the photograph above the text.
+ */
+export function PhotoBand({ image, background = "bg-white", children }: { image?: ImageValue; background?: string; children: ReactNode }) {
+  return (
+    <section className={`${background} py-12 sm:py-20 lg:py-28`}>
+      <div className="shell grid grid-cols-[minmax(0,1fr)] gap-6 sm:gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 xl:gap-20">
+        <div className="min-w-0 self-center">{children}</div>
+        {image?.src ? (
+          <Reveal kind="wipe" className="relative order-first h-48 overflow-hidden rounded-2xl bg-foam sm:h-72 lg:order-none lg:h-auto lg:min-h-[30rem] lg:rounded-[1.75rem]">
+            <Photo image={image} sizes="(min-width: 1024px) 45vw, 100vw" />
+          </Reveal>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
 const stepIcons: LucideIcon[] = [MessageCircle, ClipboardList, Plane];
 
-/** How it works: the steps as a path on a photograph across the whole width, framed like the opening photograph. */
+/** How it works: the steps beside a bright photograph. */
 export function ProcessSteps({ eyebrow, title, intro, steps, stepLabel, image }: { eyebrow: string; title: string; intro?: string; steps: { title: string; text: string }[]; stepLabel: string; image?: ImageValue }) {
   if (!steps.length) return null;
   return (
-    <section className="bg-white p-2.5 sm:p-4 lg:p-5">
-      <div className="frame relative isolate overflow-hidden bg-lagoon-900 text-white">
-        {image?.src ? (
-          <div className="absolute inset-0 -z-10">
-            <Photo image={{ src: image.src, alt: "" }} sizes="100vw" />
-            <div className="absolute inset-0 bg-gradient-to-t from-lagoon-900/95 via-lagoon-900/75 to-lagoon-900/45" />
-          </div>
-        ) : null}
-        <div className="px-5 py-9 sm:px-12 sm:py-16 md:text-center lg:px-16 lg:py-20">
-          <Reveal>
-            {eyebrow ? <p className="eyebrow on-dark">{eyebrow}</p> : null}
-            <h2 className="mt-3 text-[clamp(2rem,4vw,3.25rem)] font-medium text-white">{title}</h2>
-            {intro ? <p className="mt-3 text-lg leading-relaxed text-white/85 md:mx-auto md:max-w-xl">{intro}</p> : null}
-          </Reveal>
-          {/* Phones: compact cards in one swipeable row, so the band stays short. Wider screens: the steps on a dashed path. */}
-          <ol className="no-scrollbar relative -mx-5 mt-7 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto overscroll-x-contain px-5 pb-1 sm:-mx-12 sm:scroll-px-12 sm:px-12 md:mx-auto md:mt-14 md:grid md:max-w-6xl md:grid-cols-[repeat(var(--steps-n),minmax(0,1fr))] md:gap-6 md:overflow-visible md:px-0 md:pb-0" style={{ "--steps-n": steps.length } as CSSProperties}>
-            <span aria-hidden="true" className="absolute top-7 hidden border-t border-dashed border-white/40 md:block" style={{ insetInline: `calc(100% / ${steps.length} / 2)` }} />
-            {steps.map((step, index) => {
-              const Glyph = stepIcons[index % stepIcons.length];
-              return (
-                <li key={index} className="relative w-[78%] shrink-0 snap-start sm:w-[55%] md:w-auto">
-                  <Reveal delay={index * 120} className="h-full rounded-2xl bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur-sm md:flex md:flex-col md:items-center md:bg-transparent md:p-0 md:ring-0 md:backdrop-blur-none">
-                    <div className="flex items-center gap-3 md:block">
-                      <span className="relative grid size-11 place-items-center rounded-full bg-white text-lagoon-800 shadow-[0_12px_30px_-10px_rgb(0_0_0/0.6)] ring-[6px] ring-white/10 md:size-14 md:ring-8">
-                        <Glyph className="size-5 md:size-6" strokeWidth={1.8} aria-hidden="true" />
-                      </span>
-                      <p className="text-sm font-semibold text-gold-300 md:hidden">{stepLabel} {index + 1}</p>
-                    </div>
-                    <div className="mt-3 md:mt-6">
-                      <p className="hidden text-sm font-semibold text-gold-300 md:block">{stepLabel} {index + 1}</p>
-                      <h3 className="text-xl text-white md:mt-1 md:text-2xl lg:text-[1.75rem]">{step.title}</h3>
-                      <p className="mt-1.5 text-base leading-relaxed text-white/80 md:mx-auto md:mt-2 md:max-w-xs lg:text-lg">{step.text}</p>
-                    </div>
-                  </Reveal>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-      </div>
-    </section>
+    <PhotoBand image={image?.src ? { src: image.src, alt: "" } : undefined}>
+      <Reveal>
+        {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+        <h2 className="mt-3 text-[clamp(2rem,4vw,3.25rem)] font-medium text-navy-800">{title}</h2>
+        {intro ? <p className="mt-3 text-lg leading-relaxed text-slate">{intro}</p> : null}
+      </Reveal>
+      {/* Phones: compact cards in one swipeable row, so the section stays short. Tablets: side by side. Desktop: a path down the column. */}
+      <ol className="no-scrollbar -mx-[var(--gutter)] mt-6 flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-3 overflow-x-auto overscroll-x-contain px-[var(--gutter)] pb-1 md:mx-0 md:grid md:grid-cols-[repeat(var(--steps-n),minmax(0,1fr))] md:overflow-visible md:px-0 md:pb-0 lg:mt-10 lg:grid-cols-1 lg:gap-0" style={{ "--steps-n": steps.length } as CSSProperties}>
+        {steps.map((step, index) => {
+          const Glyph = stepIcons[index % stepIcons.length];
+          return (
+            <li key={index} className="w-[80%] shrink-0 snap-start sm:w-[55%] md:w-auto">
+              <Reveal delay={index * 120} className="flex h-full gap-4 rounded-xl bg-ice p-4 lg:bg-transparent lg:p-0">
+                <div className="flex shrink-0 flex-col items-center">
+                  <span className="grid size-11 place-items-center rounded-full bg-gradient-to-br from-teal-400 to-teal-600 text-white shadow-[0_10px_24px_-10px_rgb(6_106_114/0.7)] lg:size-14">
+                    <Glyph className="size-5 lg:size-6" strokeWidth={1.8} aria-hidden="true" />
+                  </span>
+                  {index < steps.length - 1 ? <span aria-hidden="true" className="my-2 hidden flex-1 border-s-2 border-dashed border-teal-500/30 lg:block" /> : null}
+                </div>
+                <div className={index < steps.length - 1 ? "lg:pb-8" : ""}>
+                  <p className="text-sm font-semibold text-gold-700">{stepLabel} {index + 1}</p>
+                  <h3 className="mt-0.5 text-xl text-navy-800 lg:text-2xl">{step.title}</h3>
+                  <p className="mt-1 text-base leading-relaxed text-slate lg:text-lg">{step.text}</p>
+                </div>
+              </Reveal>
+            </li>
+          );
+        })}
+      </ol>
+    </PhotoBand>
   );
 }

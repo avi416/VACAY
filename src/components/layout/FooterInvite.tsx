@@ -19,7 +19,7 @@ export function FooterInvite({ title, text, button }: Props) {
       <div className="shell flex flex-col gap-6 py-12 sm:py-14 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:py-16">
         <div>
           <h2 className="text-[clamp(1.9rem,3.6vw,3rem)] leading-tight text-white">{title}</h2>
-          {text ? <p className="mt-2 text-lg leading-relaxed text-white/70">{text}</p> : null}
+          {text ? <p className="mt-2 text-lg leading-relaxed text-white/85">{text}</p> : null}
         </div>
         {button ? (
           <Link href={routes.contact} className="btn btn-light group w-full shrink-0 sm:w-auto">

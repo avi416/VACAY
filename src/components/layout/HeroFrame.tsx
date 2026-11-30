@@ -66,13 +66,13 @@ export function HeroFrame({ images, logo, brandName, links, searchLabel, tall = 
         <div className="absolute inset-0 -z-10">
           {slides.map((image, index) => (
             <div key={image.src} aria-hidden={index !== active} className={`absolute inset-0 transition-opacity duration-[1800ms] ease-in-out ${index === active ? "opacity-100" : "opacity-0"}`}>
-              <Image src={image.src} alt={index === active ? image.alt : ""} fill sizes="100vw" priority={index === 0}
-                className={`object-cover contrast-[1.06] saturate-[1.18] ${index === active ? "slide-drift" : ""}`} style={{ animationPlayState: playing || slides.length < 2 ? "running" : "paused" }} />
+              <Image src={image.src} alt={index === active ? image.alt : ""} fill sizes="100vw" quality={85} priority={index === 0}
+                className={`object-cover brightness-[1.05] contrast-[1.05] saturate-[1.18] ${index === active ? "slide-drift" : ""}`} style={{ animationPlayState: playing || slides.length < 2 ? "running" : "paused" }} />
             </div>
           ))}
-          {/* Lagoon-blue shading rather than black, so the turquoise of the photographs stays bright. */}
-          <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-lagoon-900/35 to-transparent" />
-          <div className="absolute inset-0 bg-gradient-to-t from-lagoon-800/90 via-lagoon-800/15 via-45% to-transparent" />
+          {/* A light lagoon-blue shade only under the text, so the photograph stays bright and sunny. */}
+          <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-lagoon-900/25 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-lagoon-800/75 via-lagoon-800/10 via-40% to-transparent" />
         </div>
 
         <div className="notch notch-tr px-4 py-3 sm:px-6 sm:py-4 lg:px-7 lg:py-5">
@@ -106,7 +106,7 @@ export function HeroFrame({ images, logo, brandName, links, searchLabel, tall = 
           ) : null}
         </div>
 
-        <div className={`absolute bottom-0 right-0 w-full p-5 pb-6 sm:p-8 lg:p-12 ${corner ? "lg:w-[calc(100%-var(--corner-w))]" : ""}`}>{children}</div>
+        <div className={`absolute bottom-0 right-0 w-full p-5 pb-6 [text-shadow:0_2px_24px_rgb(4_45_66/0.45)] sm:p-8 lg:p-12 ${corner ? "lg:w-[calc(100%-var(--corner-w))]" : ""}`}>{children}</div>
 
         {corner ? <div className="notch notch-bl hidden w-[var(--corner-w)] pr-3 pt-3 lg:block">{corner}</div> : null}
       </div>

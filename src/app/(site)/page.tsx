@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ArrowLeft, Check } from "lucide-react";
 import { HeroFrame } from "@/components/layout/HeroFrame";
-import { Faq, ProcessSteps, RailCards, SectionHeading, ServicesGrid } from "@/components/sections/shared";
+import { Faq, PhotoBand, ProcessSteps, RailCards, SectionHeading, ServicesGrid } from "@/components/sections/shared";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
@@ -33,10 +33,10 @@ export default async function HomePage() {
           <Link href={world.href} className="card-zoom group relative isolate flex aspect-square flex-col items-center overflow-hidden rounded-2xl bg-lagoon-800 p-3 text-center text-white ring-2 ring-inset ring-teal-400/70 sm:aspect-[4/3] sm:p-5 lg:aspect-[9/10] lg:rounded-[1.25rem]">
             <span className="absolute inset-0 -z-10">
               <Photo image={world.image} sizes="(min-width: 1024px) 18vw, 50vw" />
-              <span className="absolute inset-0 bg-gradient-to-b from-white/85 via-white/0 via-35% to-lagoon-800/90" />
+              <span className="absolute inset-0 bg-gradient-to-b from-white/85 via-white/0 via-40% to-lagoon-800/75" />
             </span>
-            {world.logo.src ? <span className="relative block h-8 w-full max-w-32 sm:h-11 sm:max-w-44"><Photo image={{ src: world.logo.src, alt: "" }} sizes="176px" className="!object-contain" /></span> : null}
-            <span className="mt-auto block font-display text-xl leading-tight sm:text-3xl">{world.title}</span>
+            {world.logo.src ? <span className="relative block h-8 w-full max-w-32 sm:h-11 sm:max-w-44"><Photo image={{ src: world.logo.src, alt: "" }} sizes="176px" tone={false} className="!object-contain" /></span> : null}
+            <span className="mt-auto block font-display text-xl leading-tight [text-shadow:0_2px_14px_rgb(4_45_66/0.5)] sm:text-3xl">{world.title}</span>
             {world.button ? <span className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-semibold text-navy-800 transition-colors group-hover:bg-teal-100 sm:mt-3 sm:min-h-10 sm:px-4">{world.button}<ArrowLeft className="size-4" aria-hidden="true" /></span> : null}
           </Link>
         </li>
@@ -77,37 +77,27 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      {/* Why us: the reasons on a photograph across the whole width, framed like the opening photograph. Darker on the text side. */}
-      <section className="bg-white p-2.5 sm:p-4 lg:p-5">
-          <div className="frame relative isolate overflow-hidden bg-lagoon-900 text-white">
-            {home.why.image.src ? (
-              <div className="absolute inset-0 -z-10">
-                <Photo image={home.why.image} sizes="100vw" />
-                <div className="absolute inset-0 bg-lagoon-900/70 lg:bg-transparent lg:bg-gradient-to-l lg:from-lagoon-900/95 lg:via-lagoon-900/75 lg:via-50% lg:to-lagoon-900/10" />
-              </div>
-            ) : null}
-            <div className="max-w-3xl px-5 py-9 sm:px-12 sm:py-16 lg:px-16 lg:py-20">
-              <Reveal>
-                {home.why.eyebrow ? <p className="eyebrow on-dark">{home.why.eyebrow}</p> : null}
-                <h2 className="mt-2 text-[clamp(1.9rem,4vw,3.25rem)] leading-[1.08] text-white sm:mt-3">{home.why.title}</h2>
-                <p className="mt-3 text-base leading-relaxed text-white/85 sm:mt-4 sm:text-lg lg:text-xl">{home.why.text}</p>
-              </Reveal>
-              {home.why.points.length ? (
-                <ul className="mt-5 grid gap-x-8 gap-y-2.5 sm:mt-7 sm:grid-cols-2 sm:gap-y-3">
-                  {home.why.points.map((point, index) => (
-                    <li key={index}>
-                      <Reveal delay={(index % 2) * 80} className="flex items-start gap-2.5 text-base leading-snug text-white sm:gap-3 sm:text-lg">
-                        <span className="mt-px grid size-6 shrink-0 place-items-center rounded-full bg-teal-400 text-lagoon-900 sm:mt-0.5 sm:size-7"><Check className="size-3.5 sm:size-4" strokeWidth={3} aria-hidden="true" /></span>
-                        {point}
-                      </Reveal>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-              {home.why.button ? <Link href={routes.about} className="btn btn-light mt-6 sm:mt-8">{home.why.button}<ArrowLeft className="size-5" aria-hidden="true" /></Link> : null}
-            </div>
-          </div>
-      </section>
+      {/* Why us: the reasons beside a bright photograph. */}
+      <PhotoBand image={home.why.image}>
+        <Reveal>
+          {home.why.eyebrow ? <p className="eyebrow">{home.why.eyebrow}</p> : null}
+          <h2 className="mt-2 text-[clamp(1.9rem,4vw,3.25rem)] leading-[1.08] text-navy-800 sm:mt-3">{home.why.title}</h2>
+          <p className="mt-3 text-base leading-relaxed text-slate sm:mt-4 sm:text-lg">{home.why.text}</p>
+        </Reveal>
+        {home.why.points.length ? (
+          <ul className="mt-5 grid gap-x-8 gap-y-2.5 sm:mt-7 sm:grid-cols-2 sm:gap-y-3">
+            {home.why.points.map((point, index) => (
+              <li key={index}>
+                <Reveal delay={(index % 2) * 80} className="flex items-start gap-2.5 text-base leading-snug text-ink sm:gap-3 sm:text-lg">
+                  <span className="mt-px grid size-6 shrink-0 place-items-center rounded-full bg-teal-500 text-white sm:mt-0.5 sm:size-7"><Check className="size-3.5 sm:size-4" strokeWidth={3} aria-hidden="true" /></span>
+                  {point}
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {home.why.button ? <Link href={routes.about} className="btn btn-primary mt-6 sm:mt-8">{home.why.button}<ArrowLeft className="size-5" aria-hidden="true" /></Link> : null}
+      </PhotoBand>
 
       <ServicesGrid services={services} />
 

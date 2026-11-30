@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],
+    // 85 for photographs (see Photo), 75 for everything else.
+    qualities: [75, 85],
     remotePatterns: [
       // Placeholder photography until the client's own photos are uploaded from the admin.
       { protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-**" },

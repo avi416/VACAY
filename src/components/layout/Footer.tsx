@@ -17,7 +17,7 @@ export function Footer({ content, year }: { content: SiteContent; year: number }
   ] as const;
 
   return (
-    <footer className="bg-navy-950 text-white">
+    <footer className="bg-gradient-to-b from-[#0d6582] to-lagoon-800 text-white">
       <FooterInvite title={footer.inviteTitle} text={footer.inviteText} button={footer.inviteButton} />
       <div className="shell relative grid gap-12 pb-12 pt-14 sm:pt-16 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
@@ -57,7 +57,7 @@ export function Footer({ content, year }: { content: SiteContent; year: number }
         </div>
       ) : null}
       <div className="relative border-t border-white/15">
-        <div className="shell flex flex-col items-center justify-between gap-3 pb-24 pt-5 text-sm text-white/70 md:flex-row">
+        <div className="shell flex flex-col items-center justify-between gap-3 pb-24 pt-5 text-sm text-white/80 md:flex-row">
           <p>© {year} {brand.name}. {footer.rights}</p>
           <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
             <li><Link href={routes.privacy} className="inline-block py-2 hover:text-white">{footer.privacyLabel}</Link></li>
