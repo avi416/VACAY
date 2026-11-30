@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ArrowLeft, CalendarDays, ChevronLeft } from "lucide-react";
 import { CtaBand, PhotoCards } from "@/components/sections/shared";
-import { BrandIcon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { detailHref, type Detail, type DetailBase } from "@/lib/details";
@@ -14,14 +13,13 @@ type Props = {
   base: DetailBase;
   parentLabel: string;
   topic: string;
-  whatsappHref: string;
   cta: { title: string; text: string; button: string };
 };
 
 const two = (index: number) => String(index + 1).padStart(2, "0");
 
 /** The page behind a card: what it is, what is included, and only then the way to ask for an offer. */
-export function DetailPage({ item, siblings, base, parentLabel, topic, whatsappHref, cta }: Props) {
+export function DetailPage({ item, siblings, base, parentLabel, topic, cta }: Props) {
   const paragraphs = item.body.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
   const gallery = item.gallery.filter((image) => image.src);
   const offerHref = contactHref(topic);
@@ -43,10 +41,6 @@ export function DetailPage({ item, siblings, base, parentLabel, topic, whatsappH
             <div>
               <h1 className="hero-rise text-[clamp(2.75rem,6.4vw,5.5rem)] font-medium leading-[1.03] text-navy-800">{item.title}</h1>
               {item.lead ? <p className="hero-rise mt-6 max-w-xl text-xl leading-relaxed text-slate sm:text-2xl" style={{ "--delay": "120ms" } as CSSProperties}>{item.lead}</p> : null}
-              <div className="hero-rise mt-9 flex flex-wrap gap-4" style={{ "--delay": "240ms" } as CSSProperties}>
-                <Link href={offerHref} className="btn btn-primary">קבלו הצעה<ArrowLeft className="size-5" aria-hidden="true" /></Link>
-                {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp"><BrandIcon name="whatsapp" className="size-5" />וואטסאפ</a> : null}
-              </div>
             </div>
             <div className="hero-rise relative aspect-[16/11] overflow-hidden rounded-sm bg-foam" style={{ "--delay": "120ms" } as CSSProperties}><Photo image={item.image} sizes="(min-width: 1024px) 50vw, 100vw" priority /></div>
           </div>
@@ -102,7 +96,7 @@ export function DetailPage({ item, siblings, base, parentLabel, topic, whatsappH
         </section>
       ) : null}
 
-      <CtaBand cta={cta} whatsappHref={whatsappHref} />
+      <CtaBand cta={cta} />
     </>
   );
 }

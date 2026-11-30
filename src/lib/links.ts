@@ -1,6 +1,6 @@
 import type { SiteContent } from "@/lib/content/model";
 
-export const routes = { home: "/", vacations: "/vacations", cruises: "/cruises", about: "/about", contact: "/contact", privacy: "/privacy", accessibility: "/accessibility" } as const;
+export const routes = { home: "/", vacations: "/vacations", cruises: "/cruises", about: "/about", services: "/services", contact: "/contact", privacy: "/privacy", accessibility: "/accessibility" } as const;
 
 type Contact = SiteContent["settings"]["contact"];
 

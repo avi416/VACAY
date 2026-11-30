@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
-import { routes, whatsappHref } from "@/lib/links";
+import { routes } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AboutPage() {
   const content = await getContent();
-  const { about, services, settings } = content;
+  const { about, services } = content;
 
   return (
     <>
@@ -57,7 +57,7 @@ export default async function AboutPage() {
       ) : null}
 
       <ServicesGrid services={services} />
-      <div><CtaBand cta={about.cta} whatsappHref={whatsappHref(settings.contact)} /></div>
+      <CtaBand cta={about.cta} />
     </>
   );
 }

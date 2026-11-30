@@ -6,7 +6,8 @@ import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import type { ImageValue } from "@/lib/content/fields";
 import type { SiteContent } from "@/lib/content/model";
-import { contactHref, routes } from "@/lib/links";
+import { detailHref } from "@/lib/details";
+import { routes } from "@/lib/links";
 
 const two = (index: number) => String(index + 1).padStart(2, "0");
 
@@ -77,7 +78,7 @@ export function ServicesGrid({ services }: { services: SiteContent["services"] }
           {services.items.map((item, index) => (
             <li key={index} className="border-b border-navy-800/20">
               <Reveal delay={(index % 2) * 80}>
-                <Link href={contactHref(item.title)} className="group flex items-center gap-5 py-6">
+                <Link href={detailHref(routes.services, item)} className="group flex items-center gap-5 py-6">
                   <Icon name={item.icon} className="size-8 shrink-0 text-teal-600" />
                   <span className="flex-1">
                     <span className="block font-display text-2xl font-medium text-navy-800">{item.title}</span>
@@ -152,7 +153,7 @@ export function Faq({ faq }: { faq: SiteContent["home"]["faq"] }) {
   );
 }
 
-export function CtaBand({ cta, whatsappHref }: { cta: { title: string; text: string; button: string }; whatsappHref: string }) {
+export function CtaBand({ cta }: { cta: { title: string; text: string; button: string } }) {
   return (
     <section className="metal">
       <div className="shell grid items-end gap-10 py-20 lg:grid-cols-[1.5fr_1fr] lg:py-28">
@@ -162,7 +163,6 @@ export function CtaBand({ cta, whatsappHref }: { cta: { title: string; text: str
         </Reveal>
         <Reveal delay={120} className="flex flex-wrap gap-4 lg:justify-end">
           {cta.button ? <Link href={routes.contact} className="btn btn-light">{cta.button}<ArrowLeft className="size-5" aria-hidden="true" /></Link> : null}
-          {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-ghost"><BrandIcon name="whatsapp" className="size-5" />וואטסאפ</a> : null}
         </Reveal>
       </div>
     </section>

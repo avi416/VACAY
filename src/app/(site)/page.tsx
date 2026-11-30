@@ -8,7 +8,7 @@ import { Rail } from "@/components/ui/Rail";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
 import { hrefByTitle } from "@/lib/details";
-import { routes, whatsappHref } from "@/lib/links";
+import { routes } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -136,7 +136,7 @@ export default async function HomePage() {
                 ))}
               </ul>
             ) : null}
-            {home.why.button ? <Link href={routes.contact} className="btn btn-light mt-10">{home.why.button}<ArrowLeft className="size-5" aria-hidden="true" /></Link> : null}
+            {home.why.button ? <Link href={routes.about} className="btn btn-light mt-10">{home.why.button}<ArrowLeft className="size-5" aria-hidden="true" /></Link> : null}
           </div>
         </div>
       </section>
@@ -180,7 +180,7 @@ export default async function HomePage() {
       ) : null}
 
       <Faq faq={home.faq} />
-      <CtaBand cta={home.cta} whatsappHref={whatsappHref(settings.contact)} />
+      <CtaBand cta={home.cta} />
     </>
   );
 }

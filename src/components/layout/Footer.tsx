@@ -12,7 +12,7 @@ export function Footer({ content, year }: { content: SiteContent; year: number }
   const social = ([["instagram", contact.instagram, "אינסטגרם"], ["facebook", contact.facebook, "פייסבוק"], ["tiktok", contact.tiktok, "טיקטוק"]] as const).filter(([, href]) => href);
   const links = [
     [routes.home, navigation.home], [routes.vacations, navigation.vacations], [routes.cruises, navigation.cruises],
-    [routes.about, navigation.about], [routes.contact, navigation.contact],
+    [routes.services, "השירותים שלנו"], [routes.about, navigation.about], [routes.contact, navigation.contact],
   ] as const;
 
   return (

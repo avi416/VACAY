@@ -21,9 +21,7 @@ export default async function CruisesPage() {
 
   return (
     <>
-      <PageHero hero={cruises.hero} logo={settings.brand.logoCruisesLight}>
-        <Link href={contactHref("קרוז")} className="btn btn-light">{cruises.cta.button || "לשאלון ההתאמה"}<ArrowLeft className="size-5" aria-hidden="true" /></Link>
-      </PageHero>
+      <PageHero hero={cruises.hero} logo={settings.brand.logoCruisesLight} />
 
       {cruises.types.items.length ? (
         <section className="bg-white py-24">
@@ -100,7 +98,7 @@ export default async function CruisesPage() {
         </section>
       ) : null}
 
-      <CtaBand cta={cruises.cta} whatsappHref={whatsappHref(settings.contact)} />
+      <CtaBand cta={cruises.cta} />
     </>
   );
 }

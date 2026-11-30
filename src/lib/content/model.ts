@@ -118,8 +118,9 @@ export const siteModel = group("תוכן האתר", {
   services: group("שירותים נלווים", {
     title: text("כותרת", { max: 120 }),
     intro: longText("פתיח", { max: 300 }),
-    items: list("שירותים", "שירות", iconCard(), { max: 12 }),
-  }, "הרשימה מוצגת בדף הבית, בחופשות בעולם ובמי אנחנו."),
+    items: list("שירותים", "שירות", group("שירות", { icon: icon(), title: text("שם השירות", { max: 80 }), text: longText("תיאור קצר", { max: 300 }), image: image("תמונה"), ...details() }), { max: 12 }),
+    seo: seo(),
+  }, "הרשימה מוצגת בדף הבית, בחופשות בעולם ובמי אנחנו. לכל שירות יש עמוד משלו."),
 
   home: group("דף הבית", {
     hero: group("ראש העמוד", {

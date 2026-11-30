@@ -20,7 +20,7 @@ const guide: Record<SectionKey, { icon: LucideIcon; about: string; page?: string
   cruises: { icon: Anchor, about: "סוגי הקרוזים, אזורי ההפלגה וחברות השייט, כולל עמודי הפירוט.", page: "/cruises" },
   about: { icon: Users, about: "הסיפור של העסק והערכים שלו.", page: "/about" },
   contact: { icon: MessageCircle, about: "הטקסטים שמסביב לשאלון ההתאמה.", page: "/contact" },
-  services: { icon: Sparkles, about: "טיסות, מלונות, רכב ועוד. הרשימה מופיעה בכמה עמודים." },
+  services: { icon: Sparkles, about: "טיסות, מלונות, רכב ועוד, כולל עמוד הפירוט של כל שירות.", page: "/services" },
   settings: { icon: Settings, about: "טלפון, וואטסאפ, רשתות חברתיות, לוגו ושמות התפריט." },
   legal: { icon: FileText, about: "מדיניות הפרטיות והצהרת הנגישות.", page: "/privacy" },
 };

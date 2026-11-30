@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { AdvisorBand, CtaBand, PageHero, PhotoCards, SectionHeading, ServicesGrid } from "@/components/sections/shared";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
 import { detailHref } from "@/lib/details";
-import { contactHref, routes, telHref, whatsappHref } from "@/lib/links";
+import { routes, telHref, whatsappHref } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,9 +17,7 @@ export default async function VacationsPage() {
 
   return (
     <>
-      <PageHero hero={vacations.hero}>
-        <Link href={routes.contact} className="btn btn-light">{vacations.cta.button || "לשאלון ההתאמה"}<ArrowLeft className="size-5" aria-hidden="true" /></Link>
-      </PageHero>
+      <PageHero hero={vacations.hero} />
 
       {vacations.types.items.length ? (
         <section className="bg-white py-24">
@@ -53,7 +49,7 @@ export default async function VacationsPage() {
               {vacations.inspiration.tags.map((tag, index) => (
                 <li key={index}>
                   <Reveal delay={index * 50}>
-                    <Link href={contactHref(tag)} className="inline-flex min-h-12 items-center rounded border border-white/40 px-6 text-lg font-semibold text-white transition-colors hover:bg-white hover:text-navy-800">{tag}</Link>
+                    <span className="inline-flex min-h-12 items-center rounded border border-white/40 px-6 text-lg font-semibold text-white">{tag}</span>
                   </Reveal>
                 </li>
               ))}
@@ -62,7 +58,7 @@ export default async function VacationsPage() {
         </section>
       ) : null}
 
-      <div><CtaBand cta={vacations.cta} whatsappHref={whatsappHref(settings.contact)} /></div>
+      <CtaBand cta={vacations.cta} />
     </>
   );
 }

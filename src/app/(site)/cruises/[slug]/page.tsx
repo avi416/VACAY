@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { DetailPage } from "@/components/sections/DetailPage";
 import { getContent } from "@/lib/content/get";
 import { detailSlugs, findDetail } from "@/lib/details";
-import { routes, whatsappHref } from "@/lib/links";
+import { routes } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
 type Props = PageProps<"/cruises/[slug]">;
@@ -27,7 +27,7 @@ async function Detail({ params }: Pick<Props, "params">) {
   if (!found) notFound();
   return (
     <DetailPage item={found.item} siblings={found.siblings} base={routes.cruises} parentLabel={content.settings.navigation.cruises}
-      topic={`קרוז: ${found.item.title}`} whatsappHref={whatsappHref(content.settings.contact)} cta={content.cruises.cta} />
+      topic={`קרוז: ${found.item.title}`} cta={content.cruises.cta} />
   );
 }
 
