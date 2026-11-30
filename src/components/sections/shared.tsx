@@ -31,7 +31,7 @@ export function PageHero({ hero, logo, children }: { hero: HeroContent; logo?: I
     <section className="relative isolate flex min-h-[86svh] flex-col justify-end bg-navy-900 pt-20 text-white">
       <div className="absolute inset-0 -z-10">
         <Photo image={hero.image} sizes="100vw" priority />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/25 to-navy-950/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-navy-950/95 via-navy-950/55 to-navy-950/10 lg:via-navy-950/30" />
       </div>
       <div className="shell pb-14 pt-24 lg:pb-20">
         {logo?.src ? <div className="hero-rise relative mb-8 h-20 w-64 sm:h-24 sm:w-80"><Photo image={logo} sizes="320px" className="!object-contain object-right" /></div> : null}

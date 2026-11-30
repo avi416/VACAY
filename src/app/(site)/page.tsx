@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ArrowLeft } from "lucide-react";
-import { CtaBand, Faq, PhotoCards, SectionHeading, ServicesGrid } from "@/components/sections/shared";
+import { CtaBand, Faq, SectionHeading, ServicesGrid } from "@/components/sections/shared";
 import { Photo } from "@/components/ui/Photo";
+import { Rail } from "@/components/ui/Rail";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
 import { hrefByTitle } from "@/lib/details";
@@ -96,7 +97,22 @@ export default async function HomePage() {
         <section className="bg-white py-24">
           <div className="shell">
             <SectionHeading eyebrow="יעדים נבחרים" title={home.destinations.title} intro={home.destinations.intro} />
-            <PhotoCards items={home.destinations.items} href={(item) => hrefByTitle(content, item.title)} />
+            <div className="mt-12">
+              <Rail label={home.destinations.title}>
+                {home.destinations.items.map((item, index) => (
+                  <li key={index} className="w-[78vw] shrink-0 snap-start sm:w-[24rem]">
+                    <Link href={hrefByTitle(content, item.title)} className="card-zoom group block">
+                      <span className="relative block aspect-[3/4] overflow-hidden rounded-sm bg-foam">
+                        <Photo image={item.image} sizes="(min-width: 640px) 384px, 78vw" />
+                        <span className="absolute inset-0 bg-gradient-to-t from-navy-950/75 via-transparent to-transparent" />
+                        <span className="absolute inset-x-0 bottom-0 p-6 font-display text-4xl text-white">{item.title}</span>
+                      </span>
+                      <span className="mt-4 flex items-center justify-between gap-4 text-lg text-slate">{item.text}<ArrowLeft className="size-5 shrink-0 text-navy-800 opacity-40 transition-[opacity,transform] duration-300 group-hover:-translate-x-1.5 group-hover:opacity-100" aria-hidden="true" /></span>
+                    </Link>
+                  </li>
+                ))}
+              </Rail>
+            </div>
           </div>
         </section>
       ) : null}

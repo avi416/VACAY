@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Frank_Ruhl_Libre, Heebo } from "next/font/google";
+import { Bellefair, IBM_Plex_Sans_Hebrew } from "next/font/google";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
-const heebo = Heebo({ variable: "--font-heebo", subsets: ["hebrew", "latin"], display: "swap" });
-const frank = Frank_Ruhl_Libre({ variable: "--font-frank", subsets: ["hebrew", "latin"], display: "swap" });
+// Headings: Bellefair, a fine high-contrast serif. Text: IBM Plex Sans Hebrew.
+const body = IBM_Plex_Sans_Hebrew({ variable: "--font-body-face", subsets: ["hebrew", "latin"], weight: ["300", "400", "500", "600", "700"], display: "swap" });
+const display = Bellefair({ variable: "--font-display-face", subsets: ["hebrew", "latin"], weight: "400", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: siteUrl ? new URL(siteUrl) : undefined,
@@ -16,7 +17,7 @@ export const viewport: Viewport = { themeColor: "#023251", width: "device-width"
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="he" dir="rtl" className={`${heebo.variable} ${frank.variable}`}>
+    <html lang="he" dir="rtl" className={`${body.variable} ${display.variable}`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );
