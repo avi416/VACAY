@@ -1,10 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Bellefair, IBM_Plex_Sans_Hebrew } from "next/font/google";
+import { Bellefair, Google_Sans } from "next/font/google";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
-// Headings: Bellefair, a fine high-contrast serif. Text: IBM Plex Sans Hebrew.
-const body = IBM_Plex_Sans_Hebrew({ variable: "--font-body-face", subsets: ["hebrew", "latin"], weight: ["300", "400", "500", "600", "700"], display: "swap" });
+// Headings: Bellefair, a fine high-contrast serif. Text: Google Sans (open licence, loaded through Google Fonts).
+const body = Google_Sans({ variable: "--font-body-face", subsets: ["hebrew", "latin"], display: "swap" });
 const display = Bellefair({ variable: "--font-display-face", subsets: ["hebrew", "latin"], weight: "400", display: "swap" });
 
 export const metadata: Metadata = {
