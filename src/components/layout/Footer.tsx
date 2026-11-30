@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BrandIcon } from "@/components/ui/Icon";
 import { CookieSettingsButton } from "@/components/layout/CookieConsent";
+import { FooterInvite } from "@/components/layout/FooterInvite";
 import type { SiteContent } from "@/lib/content/model";
 import { routes, telHref, whatsappHref } from "@/lib/links";
 
@@ -17,7 +18,8 @@ export function Footer({ content, year }: { content: SiteContent; year: number }
 
   return (
     <footer className="bg-navy-950 text-white">
-      <div className="shell relative grid gap-12 pb-12 pt-20 md:grid-cols-[1.4fr_1fr_1fr]">
+      <FooterInvite title={footer.inviteTitle} text={footer.inviteText} button={footer.inviteButton} />
+      <div className="shell relative grid gap-12 pb-12 pt-14 sm:pt-16 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="relative h-14 w-56">
             {brand.logoLight.src ? <Image src={brand.logoLight.src} alt={brand.logoLight.alt || brand.name} fill sizes="224px" className="object-contain object-right" />

@@ -96,6 +96,9 @@ export const siteModel = group("תוכן האתר", {
       services: text("השירותים שלנו (בתחתית האתר ובעמודי השירותים)", { max: 40 }),
     }),
     footer: group("תחתית האתר", {
+      inviteTitle: text("הזמנה לשאלון: כותרת", { max: 80, help: "שורה עם כפתור בראש התחתית, בכל העמודים חוץ מצור קשר. כותרת ריקה מסתירה אותה." }),
+      inviteText: text("הזמנה לשאלון: טקסט", { max: 160 }),
+      inviteButton: text("הזמנה לשאלון: כפתור", { max: 30 }),
       text: longText("טקסט קצר על העסק", { max: 400 }),
       credit: text("שם הסטודיו (לקוראי מסך)", { max: 80 }),
       creditLabel: text("טקסט הקרדיט", { max: 40 }),

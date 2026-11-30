@@ -99,6 +99,9 @@ export const defaultContent: SiteContent = {
     },
     navigation: { home: "עמוד הבית", vacations: "חופשות בעולם", cruises: "עולם הקרוזים", about: "מי אנחנו", contact: "צור קשר", services: "השירותים שלנו" },
     footer: {
+      inviteTitle: "מוכנים לתכנן את החופשה הבאה?",
+      inviteText: "דקה של שאלון, ונחזור אליכם עם הצעה שמתאימה לכם.",
+      inviteButton: "לשאלון ההתאמה",
       text: "סוכנות תיירות בוטיק לחופשות ולקרוזים בכל העולם. מתכננים איתכם כל פרט, מהטיסה הראשונה ועד הלילה האחרון.",
       credit: "AKD Studio",
       creditLabel: "עיצוב ופיתוח",
