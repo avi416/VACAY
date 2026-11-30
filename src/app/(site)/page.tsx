@@ -6,7 +6,8 @@ import { CtaBand, Faq, PhotoCards, SectionHeading, ServicesGrid } from "@/compon
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
-import { contactHref, routes, whatsappHref } from "@/lib/links";
+import { hrefByTitle } from "@/lib/details";
+import { routes, whatsappHref } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -95,7 +96,7 @@ export default async function HomePage() {
         <section className="bg-white py-24">
           <div className="shell">
             <SectionHeading eyebrow="יעדים נבחרים" title={home.destinations.title} intro={home.destinations.intro} />
-            <PhotoCards items={home.destinations.items} href={(item) => contactHref(item.title)} />
+            <PhotoCards items={home.destinations.items} href={(item) => hrefByTitle(content, item.title)} />
           </div>
         </section>
       ) : null}

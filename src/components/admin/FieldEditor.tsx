@@ -7,9 +7,9 @@ import { emptyValue, type Field, type ImageValue } from "@/lib/content/fields";
 
 type Props = { field: Field; value: unknown; onChange: (value: unknown) => void; label?: string };
 
-const input = "mt-1.5 block w-full rounded-xl border border-navy-800/20 bg-white px-3.5 py-2.5 text-base text-ink focus:border-teal-500 focus:outline-none focus:ring-4 focus:ring-teal-400/25";
+const input = "mt-1.5 block w-full rounded-xl border border-navy-800/25 bg-white px-4 py-3 text-lg text-ink focus:border-teal-500 focus:outline-none focus:ring-4 focus:ring-teal-400/25";
 const help = "mt-1 text-sm leading-snug text-slate";
-const iconButton = "grid size-9 place-items-center rounded-lg border border-navy-800/15 bg-white text-navy-800 hover:bg-foam disabled:opacity-35";
+const iconButton = "grid size-11 place-items-center rounded-lg border border-navy-800/15 bg-white text-navy-800 hover:bg-foam disabled:opacity-35";
 
 /** Draws the right editor for any field of the content model. */
 export function FieldEditor({ field, value, onChange, label = field.label }: Props) {
@@ -21,8 +21,8 @@ export function FieldEditor({ field, value, onChange, label = field.label }: Pro
       return (
         <div>
           <div className="flex items-baseline justify-between gap-3">
-            <label htmlFor={id} className="font-semibold text-navy-800">{label}</label>
-            <span className={`shrink-0 text-xs tabular-nums ${over ? "font-bold text-red-700" : "text-slate/70"}`}>{textValue.length}/{field.max}</span>
+            <label htmlFor={id} className="text-lg font-bold text-navy-800">{label}</label>
+            {textValue.length > field.max * 0.85 ? <span className={`shrink-0 text-sm tabular-nums ${over ? "font-bold text-red-700" : "text-slate"}`}>{over ? `ארוך מדי: ${textValue.length} מתוך ${field.max}` : `${textValue.length} מתוך ${field.max} תווים`}</span> : null}
           </div>
           {field.multiline
             ? <textarea id={id} value={textValue} rows={Math.min(10, Math.max(3, Math.ceil(textValue.length / 70)))} onChange={(event) => onChange(event.target.value)} className={input} />
@@ -72,10 +72,10 @@ export function FieldEditor({ field, value, onChange, label = field.label }: Pro
             const simple = field.item.kind === "text";
             const controls = (
               <div className="flex shrink-0 items-center gap-1.5">
-                <button type="button" className={iconButton} disabled={index === 0} onClick={() => move(index, index - 1)} aria-label={`העברת ${field.itemName} ${index + 1} למעלה`}><ArrowUp className="size-4" aria-hidden="true" /></button>
-                <button type="button" className={iconButton} disabled={index === items.length - 1} onClick={() => move(index, index + 1)} aria-label={`העברת ${field.itemName} ${index + 1} למטה`}><ArrowDown className="size-4" aria-hidden="true" /></button>
-                <button type="button" className={`${iconButton} !text-red-700`} aria-label={`מחיקת ${field.itemName} ${index + 1}`}
-                  onClick={() => { if (window.confirm(`למחוק את ${field.itemName} ${index + 1}?`)) onChange(items.filter((_, at) => at !== index)); }}><Trash2 className="size-4" aria-hidden="true" /></button>
+                <button type="button" className={iconButton} disabled={index === 0} onClick={() => move(index, index - 1)} aria-label={`העברת ${field.itemName} ${index + 1} למעלה`} title="הזזה למעלה"><ArrowUp className="size-5" aria-hidden="true" /></button>
+                <button type="button" className={iconButton} disabled={index === items.length - 1} onClick={() => move(index, index + 1)} aria-label={`העברת ${field.itemName} ${index + 1} למטה`} title="הזזה למטה"><ArrowDown className="size-5" aria-hidden="true" /></button>
+                <button type="button" className={`${iconButton} !text-red-700`} aria-label={`מחיקת ${field.itemName} ${index + 1}`} title="מחיקה"
+                  onClick={() => { if (window.confirm(`למחוק את ${field.itemName} ${index + 1}?`)) onChange(items.filter((_, at) => at !== index)); }}><Trash2 className="size-5" aria-hidden="true" /></button>
               </div>
             );
             const update = (next: unknown) => onChange(items.map((current, at) => (at === index ? next : current)));
@@ -86,7 +86,7 @@ export function FieldEditor({ field, value, onChange, label = field.label }: Pro
               <details key={index} className="group rounded-2xl border border-navy-800/15 bg-white">
                 <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
                   <ChevronDown className="size-5 shrink-0 text-teal-700 transition-transform group-open:rotate-180" aria-hidden="true" />
-                  <span className="min-w-0 flex-1 truncate font-bold text-navy-800">{field.itemName} {index + 1}<span className="font-normal text-slate">{itemTitle(item) ? ` · ${itemTitle(item)}` : ""}</span></span>
+                  <span className="min-w-0 flex-1 truncate text-lg font-bold text-navy-800">{itemTitle(item) || `${field.itemName} ${index + 1}`}</span>
                   {controls}
                 </summary>
                 <div className="border-t border-navy-800/10 p-4"><FieldEditor field={field.item} value={item} onChange={update} /></div>
@@ -94,7 +94,7 @@ export function FieldEditor({ field, value, onChange, label = field.label }: Pro
             );
           })}
           <button type="button" disabled={items.length >= field.max} onClick={() => onChange([...items, emptyValue(field.item)])}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-dashed border-teal-600/50 px-4 font-bold text-teal-700 hover:bg-teal-100 disabled:opacity-40">
+            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border-2 border-dashed border-teal-600/50 px-4 text-lg font-bold text-teal-700 hover:bg-teal-100 disabled:opacity-40">
             <Plus className="size-5" aria-hidden="true" />הוספת {field.itemName}{items.length >= field.max ? ` (מותר עד ${field.max})` : ""}
           </button>
         </div>

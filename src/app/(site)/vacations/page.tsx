@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { CtaBand, PageHero, PhotoCards, SectionHeading, ServicesGrid } from "@/components/sections/shared";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
+import { detailHref } from "@/lib/details";
 import { contactHref, routes, whatsappHref } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
@@ -26,7 +27,7 @@ export default async function VacationsPage() {
         <section className="bg-white py-24">
           <div className="shell">
             <SectionHeading eyebrow="סגנון החופשה" title={vacations.types.title} intro={vacations.types.intro} />
-            <PhotoCards items={vacations.types.items} href={(item) => contactHref(item.title)} />
+            <PhotoCards items={vacations.types.items} href={(item) => detailHref(routes.vacations, item)} />
           </div>
         </section>
       ) : null}
@@ -37,7 +38,7 @@ export default async function VacationsPage() {
         <section className="bg-white py-24">
           <div className="shell">
             <SectionHeading eyebrow="יעדים" title={vacations.regions.title} intro={vacations.regions.intro} />
-            <PhotoCards items={vacations.regions.items} href={(item) => contactHref(item.title)} />
+            <PhotoCards items={vacations.regions.items} href={(item) => detailHref(routes.vacations, item)} />
           </div>
         </section>
       ) : null}

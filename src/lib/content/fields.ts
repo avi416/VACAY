@@ -3,7 +3,7 @@
  * One definition drives three things: the TypeScript type, validation, and the admin editor.
  */
 
-export type TextFormat = "plain" | "href" | "phone" | "email" | "digits";
+export type TextFormat = "plain" | "href" | "phone" | "email" | "digits" | "slug";
 
 export type TextField = { kind: "text"; label: string; max: number; multiline: boolean; format: TextFormat; help?: string };
 export type ImageField = { kind: "image"; label: string; help?: string };
@@ -112,6 +112,7 @@ export function validate(field: Field, value: unknown, path: string[] = []): Iss
         if (field.format === "href" && !isSafeHref(textValue)) issues.push({ path: where(), message: "נדרש קישור שמתחיל ב־https:// או נתיב פנימי שמתחיל ב־/" });
         if (field.format === "phone" && !PHONE.test(textValue)) issues.push({ path: where(), message: "מספר הטלפון אינו תקין" });
         if (field.format === "digits" && !/^[0-9]{1,32}$/.test(textValue)) issues.push({ path: where(), message: "נדרשות ספרות בלבד" });
+        if (field.format === "slug" && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(textValue)) issues.push({ path: where(), message: "מותרות רק אותיות קטנות באנגלית, ספרות ומקף. למשל: greek-islands" });
         if (field.format === "email" && !EMAIL.test(textValue)) issues.push({ path: where(), message: "כתובת האימייל אינה תקינה" });
       }
       return issues;

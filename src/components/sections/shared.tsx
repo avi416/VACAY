@@ -74,7 +74,7 @@ export function ServicesGrid({ services }: { services: SiteContent["services"] }
 type Card = { title: string; text: string; image: ImageValue };
 
 /** Photographs with a caption underneath, like a magazine spread. `href` makes the whole card a link. */
-export function PhotoCards({ items, columns = 3, href }: { items: Card[]; columns?: 2 | 3 | 4; href?: (item: Card) => string }) {
+export function PhotoCards<T extends Card>({ items, columns = 3, href }: { items: T[]; columns?: 2 | 3 | 4; href?: (item: T) => string }) {
   const grid = columns === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : columns === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3";
   return (
     <ul className={`mt-12 grid gap-x-6 gap-y-12 ${grid}`}>

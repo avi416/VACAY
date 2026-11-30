@@ -6,6 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
+import { detailHref } from "@/lib/details";
 import { contactHref, routes, whatsappHref } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
@@ -32,7 +33,7 @@ export default async function CruisesPage() {
               {cruises.types.items.map((item, index) => (
                 <li key={index}>
                   <Reveal delay={(index % 3) * 100}>
-                    <Link href={contactHref(item.title)} className="card-zoom group flex flex-col items-center text-center">
+                    <Link href={detailHref(routes.cruises, item)} className="card-zoom group flex flex-col items-center text-center">
                       <span className="porthole relative block aspect-square w-56">
                         <span className="relative block size-full overflow-hidden rounded-full bg-navy-800"><Photo image={item.image} sizes="224px" /></span>
                         <span className="absolute -bottom-3 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full bg-navy-800 text-white ring-4 ring-white"><Icon name={item.icon} className="size-7" /></span>
@@ -52,7 +53,7 @@ export default async function CruisesPage() {
         <section className="bg-ice py-24">
           <div className="shell">
             <SectionHeading eyebrow="מסלולים" title={cruises.regions.title} intro={cruises.regions.intro} />
-            <PhotoCards items={cruises.regions.items} columns={4} href={(item) => contactHref(`קרוז: ${item.title}`)} />
+            <PhotoCards items={cruises.regions.items} columns={4} href={(item) => detailHref(routes.cruises, item)} />
           </div>
         </section>
       ) : null}

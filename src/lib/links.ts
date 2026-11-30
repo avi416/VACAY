@@ -18,3 +18,8 @@ export function telHref(contact: Contact): string {
 
 /** Contact page with the topic prefilled. */
 export const contactHref = (topic?: string) => (topic ? `${routes.contact}?topic=${encodeURIComponent(topic)}` : routes.contact);
+
+/** Address segment made from a Hebrew or English name: "חופים ואיים" becomes "חופים-ואיים". */
+export function slugify(name: string): string {
+  return name.trim().toLowerCase().replace(/["'״׳`.,:;!?()\[\]{}\/\\#%&+=<>|^~*@$]/g, "").replace(/\s+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 80);
+}

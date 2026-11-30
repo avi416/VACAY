@@ -50,7 +50,15 @@ const cta = () => group("אזור סיום עם כפתור", {
 });
 
 const iconCard = () => group("כרטיס", { icon: icon(), title: text("כותרת", { max: 80 }), text: longText("טקסט", { max: 300 }) });
-const imageCard = (nameLabel = "שם") => group("כרטיס", { title: text(nameLabel, { max: 80 }), text: longText("תיאור קצר", { max: 240 }), image: image("תמונה") });
+/** Fields of the detail page that opens when a card is clicked. Its address is made from the card's name. */
+const details = () => ({
+  lead: longText("עמוד הפירוט: משפט פתיחה", { max: 400, help: "לחיצה על הכרטיס באתר פותחת עמוד פירוט. כאן כותבים את מה שיופיע בו." }),
+  body: longText("עמוד הפירוט: הטקסט המלא", { max: 4000, help: "כדי להתחיל פסקה חדשה משאירים שורה ריקה." }),
+  highlights: list("עמוד הפירוט: דגשים", "דגש", text("דגש", { max: 140 }), { max: 8 }),
+  bestTime: text("עמוד הפירוט: מתי כדאי לנסוע", { max: 160 }),
+  gallery: list("עמוד הפירוט: תמונות נוספות", "תמונה", image("תמונה"), { max: 6 }),
+});
+const detailCard = (nameLabel = "שם") => group("כרטיס", { title: text(nameLabel, { max: 80 }), text: longText("תיאור קצר", { max: 240 }), image: image("תמונה"), ...details() });
 
 const legalDoc = (label: string) => group(label, {
   title: text("כותרת המסמך", { max: 120 }),
@@ -131,7 +139,7 @@ export const siteModel = group("תוכן האתר", {
     destinations: group("יעדים נבחרים", {
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
-      items: list("יעדים", "יעד", imageCard("שם היעד"), { max: 12 }),
+      items: list("יעדים", "יעד", group("כרטיס", { title: text("שם היעד", { max: 80 }), text: longText("תיאור קצר", { max: 240 }), image: image("תמונה") }), { max: 12, help: "כרטיס ששמו זהה לשם של חופשה, אזור או קרוז מהעמודים האחרים יוביל לעמוד הפירוט שלהם. כרטיס אחר יוביל לצור קשר." }),
     }),
     why: group("למה לבחור בנו", {
       title: text("כותרת", { max: 120 }),
@@ -162,12 +170,12 @@ export const siteModel = group("תוכן האתר", {
     types: group("סוגי חופשות", {
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
-      items: list("סוגי חופשות", "חופשה", imageCard("סוג החופשה"), { max: 9 }),
+      items: list("סוגי חופשות", "חופשה", detailCard("סוג החופשה"), { max: 9 }),
     }),
     regions: group("יעדים לפי אזור", {
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
-      items: list("אזורים", "אזור", imageCard("שם האזור"), { max: 9 }),
+      items: list("אזורים", "אזור", detailCard("שם האזור"), { max: 9 }),
     }),
     inspiration: group("השראה", {
       title: text("כותרת", { max: 120 }),
@@ -182,12 +190,12 @@ export const siteModel = group("תוכן האתר", {
     types: group("איזה קרוז מתאים לכם", {
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
-      items: list("סוגי קרוזים", "קרוז", group("קרוז", { icon: icon(), title: text("כותרת", { max: 80 }), text: longText("תיאור קצר", { max: 240 }), image: image("תמונה") }), { max: 9 }),
+      items: list("סוגי קרוזים", "קרוז", group("קרוז", { icon: icon(), title: text("כותרת", { max: 80 }), text: longText("תיאור קצר", { max: 240 }), image: image("תמונה"), ...details() }), { max: 9 }),
     }),
     regions: group("אזורי הפלגה", {
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
-      items: list("אזורים", "אזור", imageCard("שם האזור"), { max: 9 }),
+      items: list("אזורים", "אזור", detailCard("שם האזור"), { max: 9 }),
     }),
     combine: group("שילוב קרוז בטיול קיים", {
       title: text("כותרת", { max: 120 }),
@@ -245,3 +253,4 @@ export const siteModel = group("תוכן האתר", {
 
 export type SiteContent = Infer<typeof siteModel>;
 export type SectionKey = keyof SiteContent;
+export type DetailItem = SiteContent["vacations"]["regions"]["items"][number];
