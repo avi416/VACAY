@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CtaBand, RailCards, Statement } from "@/components/sections/shared";
+import { RailCards, Statement } from "@/components/sections/shared";
 import { getContent } from "@/lib/content/get";
 import { detailHref } from "@/lib/details";
 import { routes } from "@/lib/links";
@@ -21,7 +21,6 @@ export default async function ServicesPage() {
           <RailCards items={services.items} href={(item) => detailHref(routes.services, item)} />
         </div>
       </section>
-      <CtaBand cta={services.cta} />
     </>
   );
 }

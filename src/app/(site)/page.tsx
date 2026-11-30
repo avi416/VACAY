@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ArrowLeft, Check } from "lucide-react";
 import { HeroFrame } from "@/components/layout/HeroFrame";
-import { CtaBand, Faq, ProcessSteps, RailCards, SectionHeading, ServicesGrid } from "@/components/sections/shared";
+import { Faq, ProcessSteps, RailCards, SectionHeading, ServicesGrid } from "@/components/sections/shared";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
@@ -133,7 +133,6 @@ export default async function HomePage() {
       ) : null}
 
       <Faq faq={home.faq} whatsapp={whatsappHref(settings.contact)} />
-      <CtaBand cta={home.cta} />
     </>
   );
 }

@@ -43,13 +43,6 @@ const seo = () => group("קידום בגוגל (SEO)", {
   description: longText("תיאור העמוד בתוצאות החיפוש", { max: 170, help: "משפט או שניים, עד 160 תווים." }),
 }, "הטקסטים האלה מוצגים בגוגל ובשיתוף בוואטסאפ ובפייסבוק, ולא בעמוד עצמו.");
 
-const cta = () => group("אזור סיום עם כפתור", {
-  title: text("כותרת", { max: 120 }),
-  text: longText("טקסט", { max: 400 }),
-  button: text("טקסט הכפתור", { max: 40 }),
-  image: image("תמונת רקע", "מוצגת כהה מאחורי הכותרת."),
-});
-
 const advisor = () => group("רצועת ״דברו איתנו״", {
   title: text("כותרת", { max: 120 }),
   text: longText("טקסט", { max: 300 }),
@@ -136,7 +129,6 @@ export const siteModel = group("תוכן האתר", {
     intro: longText("פתיח", { max: 300 }),
     items: list("שירותים", "שירות", group("שירות", { icon: icon(), title: text("שם השירות", { max: 80 }), text: longText("תיאור קצר", { max: 300 }), image: image("תמונה"), ...details() }), { max: 12 }),
     pageEyebrow: text("כותרת קטנה בעמוד השירותים", { max: 60 }),
-    cta: cta(),
     seo: seo(),
   }, "הרשימה מוצגת בדף הבית, בחופשות בעולם ובמי אנחנו. לכל שירות יש עמוד משלו."),
 
@@ -195,7 +187,6 @@ export const siteModel = group("תוכן האתר", {
       moreText: longText("כרטיס ״לא מצאתם תשובה?״: טקסט", { max: 200 }),
       moreButton: text("כרטיס ״לא מצאתם תשובה?״: כפתור וואטסאפ", { max: 30 }),
     }),
-    cta: cta(),
     seo: seo(),
   }),
 
@@ -215,10 +206,10 @@ export const siteModel = group("תוכן האתר", {
     }),
     inspiration: group("השראה", {
       title: text("כותרת", { max: 120 }),
+      text: text("שורה מתחת לכותרת", { max: 160 }),
       tags: list("רעיונות", "רעיון", text("רעיון", { max: 60 }), { max: 16 }),
-    }, "הרעיונות נעים כפס טקסט לרוחב המסך."),
+    }, "כל רעיון הוא כפתור שפותח את השאלון כשהרעיון כבר כתוב בו."),
     advisor: advisor(),
-    cta: cta(),
     seo: seo(),
   }),
 
@@ -253,7 +244,6 @@ export const siteModel = group("תוכן האתר", {
       items: list("חברות", "חברה", text("שם החברה", { max: 60 }), { max: 20 }),
     }),
     advisor: advisor(),
-    cta: cta(),
     seo: seo(),
   }),
 
@@ -270,7 +260,6 @@ export const siteModel = group("תוכן האתר", {
       title: text("כותרת", { max: 120 }),
       items: list("ערכים", "ערך", iconCard(), { max: 6 }),
     }),
-    cta: cta(),
     seo: seo(),
   }),
 

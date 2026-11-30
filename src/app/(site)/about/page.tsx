@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { CtaBand, PageHero, ServicesGrid } from "@/components/sections/shared";
+import type { CSSProperties } from "react";
+import { PageHero, ServicesGrid } from "@/components/sections/shared";
 import { Icon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
@@ -41,20 +42,24 @@ export default async function AboutPage() {
         </div>
       </section>
 
+      {/* What guides us: a row of values under a centred heading, thin lines between them on a desktop; two by two on a phone. */}
       {about.values.items.length ? (
-        <section className="bg-white py-16 sm:py-24 lg:py-32">
-          <div className="shell grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
-            <Reveal className="lg:sticky lg:top-28 lg:self-start">
+        <section className="bg-white py-14 sm:py-20 lg:py-24">
+          <div className="shell">
+            <Reveal className="text-center">
               {about.values.eyebrow ? <p className="eyebrow">{about.values.eyebrow}</p> : null}
-              <h2 className="mt-3 text-[clamp(2.1rem,4.8vw,3.75rem)] leading-[1.08] text-navy-800">{about.values.title}</h2>
+              <h2 className="mt-3 text-[clamp(2rem,4.4vw,3.5rem)] leading-[1.08] text-navy-800">{about.values.title}</h2>
             </Reveal>
-            <ul className="grid gap-4 sm:grid-cols-2">
+            <ul className="mx-auto mt-10 grid max-w-6xl grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-8 lg:mt-14 lg:grid-cols-[repeat(var(--n),minmax(0,1fr))] lg:gap-x-0 lg:[&>li+li]:border-s lg:[&>li+li]:border-navy-800/10"
+              style={{ "--n": about.values.items.length <= 4 ? about.values.items.length : 3 } as CSSProperties}>
               {about.values.items.map((item, index) => (
-                <li key={index}>
-                  <Reveal delay={(index % 2) * 80} className="h-full rounded-2xl bg-ice p-7 lg:rounded-[1.5rem] lg:p-9">
-                    <span className="grid size-14 place-items-center rounded-full bg-white text-teal-700"><Icon name={item.icon} className="size-7" /></span>
-                    <h3 className="mt-6 text-3xl text-navy-800">{item.title}</h3>
-                    <p className="mt-3 text-lg leading-relaxed text-slate">{item.text}</p>
+                <li key={index} className="lg:px-8">
+                  <Reveal delay={(index % 4) * 80} className="flex h-full flex-col items-center text-center">
+                    <span className="grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-teal-100 to-white text-teal-700 ring-1 ring-teal-500/20 sm:size-16 sm:rounded-[1.25rem]">
+                      <Icon name={item.icon} className="size-6 sm:size-7" />
+                    </span>
+                    <h3 className="mt-4 text-xl leading-tight text-navy-800 sm:mt-5 sm:text-2xl lg:text-[1.75rem]">{item.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate sm:mt-2 sm:text-base lg:text-lg">{item.text}</p>
                   </Reveal>
                 </li>
               ))}
@@ -64,7 +69,6 @@ export default async function AboutPage() {
       ) : null}
 
       <ServicesGrid services={services} />
-      <CtaBand cta={about.cta} />
     </>
   );
 }

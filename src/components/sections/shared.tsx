@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { ArrowLeft, ClipboardList, MessageCircle, Plane, Plus, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ClipboardList, Headset, MessageCircle, Phone, Plane, Plus, type LucideIcon } from "lucide-react";
 import { HeroFrame } from "@/components/layout/HeroFrame";
 import { BrandIcon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
@@ -41,19 +41,27 @@ export async function PageHero({ hero, logo, children, compact = false }: { hero
   );
 }
 
-/** A pause in the middle of a page: a person to talk to, for visitors who are not sure yet. */
+/** A pause in the middle of a page: someone to talk to, for visitors who are not sure yet. Short on a phone, with two large buttons side by side. */
 export function AdvisorBand({ title, text, button, whatsappHref, phone, tel }: { title: string; text: string; button: string; whatsappHref: string; phone: string; tel: string }) {
   return (
-    <section className="bg-white py-10 sm:py-14">
+    <section className="bg-white py-8 sm:py-12">
       <div className="shell">
-        <Reveal className="grid items-center gap-8 rounded-2xl bg-ice p-7 sm:p-10 lg:grid-cols-[1.5fr_1fr] lg:rounded-[1.75rem] lg:p-14">
-          <div>
-            <h2 className="text-[clamp(1.9rem,3.6vw,2.75rem)] font-medium text-navy-800">{title}</h2>
-            <p className="mt-3 max-w-xl text-xl leading-relaxed text-slate">{text}</p>
+        <Reveal className="rounded-2xl bg-gradient-to-l from-teal-100 via-ice to-ice p-5 ring-1 ring-navy-800/5 sm:p-8 lg:flex lg:items-center lg:justify-between lg:gap-10 lg:rounded-[1.75rem] lg:px-12 lg:py-10">
+          <div className="flex items-start gap-4 sm:items-center sm:gap-5">
+            <span className="hidden size-14 shrink-0 place-items-center rounded-full bg-white text-teal-600 shadow-[0_8px_20px_-12px_rgb(2_50_81/0.6)] sm:grid"><Headset className="size-6" strokeWidth={1.8} aria-hidden="true" /></span>
+            <div>
+              <h2 className="text-[1.65rem] font-medium leading-tight text-navy-800 sm:text-3xl lg:text-[2.25rem]">{title}</h2>
+              {text ? <p className="mt-1.5 text-base leading-relaxed text-slate sm:text-lg">{text}</p> : null}
+            </div>
           </div>
-          <div className="flex flex-wrap gap-3 lg:justify-end">
-            {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp"><BrandIcon name="whatsapp" className="size-5" />{button}</a> : null}
-            {tel ? <a href={tel} className="btn btn-outline"><span dir="ltr">{phone}</span></a> : null}
+          {/* Phones: one wide WhatsApp button and a round call button beside it. Wider screens: both as full buttons. */}
+          <div className="mt-5 flex gap-2.5 sm:mt-6 sm:gap-3 lg:mt-0 lg:shrink-0">
+            {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp flex-1 whitespace-nowrap sm:flex-none"><BrandIcon name="whatsapp" className="size-5" />{button}</a> : null}
+            {tel ? (
+              <a href={tel} aria-label={phone} className="btn shrink-0 whitespace-nowrap bg-white !px-0 text-navy-800 ring-1 ring-navy-800/15 hover:bg-navy-800 hover:text-white max-sm:w-[3.25rem] sm:!px-6">
+                <Phone className="size-5 sm:size-4" aria-hidden="true" /><span dir="ltr" className="hidden sm:inline">{phone}</span>
+              </a>
+            ) : null}
           </div>
         </Reveal>
       </div>
@@ -115,27 +123,6 @@ export function Faq({ faq, whatsapp }: { faq: SiteContent["home"]["faq"]; whatsa
             ) : null}
           </Reveal>
         ) : null}
-      </div>
-    </section>
-  );
-}
-
-/** The closing invitation: a framed photograph like the opening one. */
-export function CtaBand({ cta }: { cta: { title: string; text: string; button: string; image: ImageValue } }) {
-  return (
-    <section className="bg-white p-2.5 sm:p-4 lg:p-5">
-      <div className="frame relative isolate overflow-hidden bg-navy-900 text-white">
-        {cta.image.src ? (
-          <div className="absolute inset-0 -z-10">
-            <Photo image={{ src: cta.image.src, alt: "" }} sizes="100vw" />
-            <div className="absolute inset-0 bg-navy-950/60" />
-          </div>
-        ) : null}
-        <Reveal className="px-6 py-20 sm:px-12 sm:py-24 lg:px-20 lg:py-32">
-          <h2 className="max-w-4xl text-[clamp(2.3rem,5.6vw,5rem)] leading-[1.05] text-white">{cta.title}</h2>
-          {cta.text ? <p className="mt-6 max-w-xl text-xl leading-relaxed text-white/85">{cta.text}</p> : null}
-          {cta.button ? <Link href={routes.contact} className="btn btn-light mt-9">{cta.button}<ArrowLeft className="size-5" aria-hidden="true" /></Link> : null}
-        </Reveal>
       </div>
     </section>
   );

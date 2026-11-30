@@ -2,10 +2,9 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ArrowLeft, CalendarDays, Check, ChevronLeft } from "lucide-react";
 import { HeroFrame } from "@/components/layout/HeroFrame";
-import { CtaBand, RailCards } from "@/components/sections/shared";
+import { RailCards } from "@/components/sections/shared";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
-import type { ImageValue } from "@/lib/content/fields";
 import { detailHref, type Detail, type DetailBase } from "@/lib/details";
 import { getContent } from "@/lib/content/get";
 import { contactHref, navLinks } from "@/lib/links";
@@ -16,14 +15,13 @@ type Props = {
   base: DetailBase;
   parentLabel: string;
   topic: string;
-  cta: { title: string; text: string; button: string; image: ImageValue };
   labels: { included: string; bestTime: string; offerTitle: string; offerButton: string; more: string };
   homeLabel: string;
 };
 
 
 /** The page behind a card: what it is, what is included, and only then the way to ask for an offer. */
-export async function DetailPage({ item, siblings, base, parentLabel, topic, cta, labels, homeLabel }: Props) {
+export async function DetailPage({ item, siblings, base, parentLabel, topic, labels, homeLabel }: Props) {
   const content = await getContent();
   const { brand } = content.settings;
   const paragraphs = item.body.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
@@ -112,7 +110,6 @@ export async function DetailPage({ item, siblings, base, parentLabel, topic, cta
         </section>
       ) : null}
 
-      <CtaBand cta={cta} />
     </>
   );
 }
