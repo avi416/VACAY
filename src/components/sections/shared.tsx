@@ -242,7 +242,7 @@ export function ProcessSteps({ eyebrow, title, intro, steps, image }: { eyebrow:
       ) : null}
       <div className="shell">
         <SectionHeading eyebrow={eyebrow} title={title} intro={intro} dark />
-        <ol className="relative mt-16 grid gap-6 lg:grid-cols-3">
+        <ol className="relative mt-16 grid gap-x-6 gap-y-16 lg:grid-cols-3">
           <li aria-hidden="true" className="absolute inset-x-[12%] top-10 hidden border-t-2 border-dashed border-teal-300/50 lg:block" />
           {steps.map((step, index) => {
             const Glyph = stepIcons[index % stepIcons.length];
