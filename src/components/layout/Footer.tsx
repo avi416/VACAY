@@ -63,10 +63,12 @@ export function Footer({ content, year }: { content: SiteContent; year: number }
             <li><CookieSettingsButton /></li>
           </ul>
           {footer.credit ? (
-            <a href="https://akd-web-studio.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 py-2 hover:text-white">
-              <span className="whitespace-nowrap">עיצוב ופיתוח: {footer.credit}</span>
-              <Image src="/brand/akd.png" alt="" width={66} height={24} className="h-6 w-auto opacity-80" />
-            </a>
+            <p className="inline-flex items-center gap-3">
+              <span className="whitespace-nowrap">עיצוב ופיתוח</span>
+              <a href="https://akd-web-studio.com" target="_blank" rel="noopener noreferrer" aria-label={`${footer.credit}, לאתר הסטודיו`} className="inline-flex py-2 opacity-80 transition-opacity hover:opacity-100">
+                <Image src="/brand/akd.png" alt="" width={66} height={24} className="h-6 w-auto" />
+              </a>
+            </p>
           ) : null}
         </div>
       </div>
