@@ -94,7 +94,7 @@ export const defaultContent: SiteContent = {
       facebook: "",
       tiktok: "",
     },
-    navigation: { home: "עמוד הבית", vacations: "חופשות בעולם", cruises: "עולם הקרוזים", about: "מי אנחנו", contact: "צור קשר", whatsappLabel: "דברו איתנו בוואטסאפ", services: "השירותים שלנו" },
+    navigation: { home: "עמוד הבית", vacations: "חופשות בעולם", cruises: "עולם הקרוזים", about: "מי אנחנו", contact: "צור קשר", services: "השירותים שלנו" },
     footer: {
       text: "סוכנות תיירות בוטיק לחופשות ולקרוזים בכל העולם. מתכננים איתכם כל פרט, מהטיסה הראשונה ועד הלילה האחרון.",
       credit: "AKD Studio",

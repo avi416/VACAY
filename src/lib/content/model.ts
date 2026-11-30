@@ -100,7 +100,6 @@ export const siteModel = group("תוכן האתר", {
       cruises: text("עולם הקרוזים", { max: 30 }),
       about: text("מי אנחנו", { max: 30 }),
       contact: text("צור קשר", { max: 30 }),
-      whatsappLabel: text("כפתור וואטסאפ בתפריט", { max: 40 }),
       services: text("השירותים שלנו (בתחתית האתר ובעמודי השירותים)", { max: 40 }),
     }),
     footer: group("תחתית האתר", {

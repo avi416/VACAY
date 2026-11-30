@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { BrandIcon } from "@/components/ui/Icon";
 import type { ImageValue } from "@/lib/content/fields";
 
 type Props = {
@@ -13,12 +12,10 @@ type Props = {
   logo: ImageValue;
   logoLight: ImageValue;
   brandName: string;
-  whatsappHref: string;
-  whatsappLabel: string;
 };
 
 /** Clear over a page's opening photograph, white once the page scrolls or where the page opens on a light background. */
-export function Header({ links, logo, logoLight, brandName, whatsappHref, whatsappLabel }: Props) {
+export function Header({ links, logo, logoLight, brandName }: Props) {
   const pathname = usePathname();
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
@@ -69,11 +66,6 @@ export function Header({ links, logo, logoLight, brandName, whatsappHref, whatsa
         </nav>
 
         <div className="flex items-center gap-3">
-          {whatsappHref ? (
-            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp !min-h-11 !px-5 !py-2 !text-[0.95rem] max-sm:!hidden">
-              <BrandIcon name="whatsapp" className="size-5" />{whatsappLabel}
-            </a>
-          ) : null}
           <button ref={toggle} type="button" aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "סגירת התפריט" : "פתיחת התפריט"}
             onClick={() => setOpen((value) => !value)}
             className={`grid size-11 place-items-center rounded-md border lg:hidden ${light ? "border-white/50 text-white" : "border-navy-800/25 text-navy-800"}`}>
