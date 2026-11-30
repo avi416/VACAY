@@ -67,7 +67,7 @@ export function Header({ links, logo, brandName, whatsappHref, whatsappLabel }: 
 
         <div className="flex items-center gap-3">
           {whatsappHref ? (
-            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp hidden !min-h-11 !px-5 !py-2 !text-[0.95rem] sm:inline-flex">
+            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp !min-h-11 !px-5 !py-2 !text-[0.95rem] max-sm:!hidden">
               <BrandIcon name="whatsapp" className="size-5" />{whatsappLabel}
             </a>
           ) : null}
