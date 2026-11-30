@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { AdvisorBand, CtaBand, PageHero, PhotoCards, SectionHeading, ServicesGrid } from "@/components/sections/shared";
-import { Reveal } from "@/components/ui/Reveal";
+import { AdvisorBand, CtaBand, Mosaic, PageHero, RailCards, SectionHeading, ServicesGrid, Statement } from "@/components/sections/shared";
+import { Marquee } from "@/components/ui/Marquee";
 import { getContent } from "@/lib/content/get";
 import { detailHref } from "@/lib/details";
 import { routes, telHref, whatsappHref } from "@/lib/links";
@@ -20,10 +20,21 @@ export default async function VacationsPage() {
       <PageHero hero={vacations.hero} />
 
       {vacations.types.items.length ? (
-        <section className="bg-white py-24">
+        <section className="bg-ice py-24 lg:py-32">
           <div className="shell">
-            <SectionHeading eyebrow="סגנון החופשה" title={vacations.types.title} intro={vacations.types.intro} />
-            <PhotoCards items={vacations.types.items} href={(item) => detailHref(routes.vacations, item)} />
+            <Statement eyebrow="סגנון החופשה" title={vacations.types.title} text={vacations.types.intro} />
+            <Mosaic items={vacations.types.items} href={(item) => detailHref(routes.vacations, item)} />
+          </div>
+        </section>
+      ) : null}
+
+      <Marquee words={vacations.inspiration.tags} dark />
+
+      {vacations.regions.items.length ? (
+        <section className="bg-white py-24 lg:py-32">
+          <div className="shell">
+            <SectionHeading eyebrow="יעדים" title={vacations.regions.title} intro={vacations.regions.intro} />
+            <RailCards items={vacations.regions.items} label={vacations.regions.title} href={(item) => detailHref(routes.vacations, item)} />
           </div>
         </section>
       ) : null}
@@ -31,33 +42,6 @@ export default async function VacationsPage() {
       <AdvisorBand title="לא בטוחים איזו חופשה מתאימה לכם?" text="ספרו לנו בכמה מילים מי נוסע ומה אתם אוהבים, ונחזור אליכם עם כמה רעיונות." whatsappHref={whatsappHref(settings.contact)} phone={settings.contact.phone} tel={telHref(settings.contact)} />
 
       <ServicesGrid services={services} />
-
-      {vacations.regions.items.length ? (
-        <section className="bg-white py-24">
-          <div className="shell">
-            <SectionHeading eyebrow="יעדים" title={vacations.regions.title} intro={vacations.regions.intro} />
-            <PhotoCards items={vacations.regions.items} href={(item) => detailHref(routes.vacations, item)} />
-          </div>
-        </section>
-      ) : null}
-
-      {vacations.inspiration.tags.length ? (
-        <section className="bg-navy-800 py-20">
-          <div className="shell">
-            <SectionHeading eyebrow="רעיונות" title={vacations.inspiration.title} dark />
-            <ul className="mt-10 flex flex-wrap gap-3">
-              {vacations.inspiration.tags.map((tag, index) => (
-                <li key={index}>
-                  <Reveal delay={index * 50}>
-                    <span className="inline-flex min-h-12 items-center rounded border border-white/40 px-6 text-lg font-semibold text-white">{tag}</span>
-                  </Reveal>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-      ) : null}
-
       <CtaBand cta={vacations.cta} image={vacations.hero.image} />
     </>
   );

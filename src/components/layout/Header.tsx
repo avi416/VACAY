@@ -40,7 +40,7 @@ export function Header({ links, logo, logoLight, brandName, whatsappHref, whatsa
   }, [open]);
 
   // Pages that open on a full photograph: the bar starts clear over it.
-  const overPhoto = ["/", "/vacations", "/cruises", "/about", "/contact"].includes(pathname);
+  const overPhoto = ["/", "/vacations", "/cruises", "/about", "/contact"].includes(pathname) || /^\/(vacations|cruises|services)\/.+/.test(pathname);
   const light = overPhoto && !solid && !open;
   const current = light ? logoLight : logo;
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));

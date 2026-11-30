@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { ArrowLeft, Plus } from "lucide-react";
 import { BrandIcon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
+import { Rail } from "@/components/ui/Rail";
 import { PreviewList } from "@/components/ui/PreviewList";
 import { Reveal } from "@/components/ui/Reveal";
 import type { ImageValue } from "@/lib/content/fields";
@@ -31,14 +32,14 @@ type HeroContent = { eyebrow: string; title: string; subtitle: string; image: Im
 export function PageHero({ hero, logo, children }: { hero: HeroContent; logo?: ImageValue; children?: ReactNode }) {
   return (
     <section className="relative isolate flex min-h-[86svh] flex-col justify-end bg-navy-900 pt-20 text-white">
-      <div className="absolute inset-0 -z-10">
-        <Photo image={hero.image} sizes="100vw" priority />
+      <div className="absolute inset-0 -z-10 overflow-hidden">
+        <Photo image={hero.image} sizes="100vw" priority className="slide-drift" />
         <div className="absolute inset-0 bg-gradient-to-t from-navy-950/95 via-navy-950/55 to-navy-950/10 lg:via-navy-950/30" />
       </div>
       <div className="shell pb-14 pt-24 lg:pb-20">
         {logo?.src ? <div className="hero-rise relative mb-8 h-20 w-64 sm:h-24 sm:w-80"><Photo image={logo} sizes="320px" className="!object-contain object-right" /></div> : null}
         {hero.eyebrow && !logo?.src ? <p className="eyebrow on-dark hero-rise">{hero.eyebrow}</p> : null}
-        <h1 className="hero-rise mt-4 max-w-4xl text-[clamp(2.6rem,6.2vw,5.5rem)] font-medium leading-[1.05]" style={{ "--delay": "100ms" } as CSSProperties}>{hero.title}</h1>
+        <h1 className="hero-rise mt-4 max-w-5xl text-[clamp(2.9rem,7.6vw,7.25rem)] leading-[1]" style={{ "--delay": "100ms" } as CSSProperties}>{hero.title}</h1>
         <div className="mt-7 grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
           {hero.subtitle ? <p className="hero-rise max-w-2xl text-xl leading-relaxed text-white/85 sm:text-2xl" style={{ "--delay": "200ms" } as CSSProperties}>{hero.subtitle}</p> : <span />}
           {children ? <div className="hero-rise flex flex-wrap items-center gap-4 lg:justify-end" style={{ "--delay": "300ms" } as CSSProperties}>{children}</div> : null}
@@ -160,5 +161,68 @@ export function CtaBand({ cta, image }: { cta: { title: string; text: string; bu
         </Reveal>
       </div>
     </section>
+  );
+}
+
+/** A large opening line for a section, with a short text beside it. */
+export function Statement({ eyebrow, title, text, as: Heading = "h2" }: { eyebrow: string; title: string; text?: string; as?: "h1" | "h2" }) {
+  return (
+    <Reveal>
+      <p className="eyebrow">{eyebrow}</p>
+      <Heading className="mt-4 max-w-5xl text-[clamp(2.4rem,6vw,5.5rem)] leading-[1.03] text-navy-800">{title}</Heading>
+      {text ? <p className="mt-6 max-w-2xl text-xl leading-relaxed text-slate sm:text-2xl">{text}</p> : null}
+    </Reveal>
+  );
+}
+
+/** Photographs in mixed sizes: the first one large, the sixth a wide band. */
+export function Mosaic<T extends Card>({ items, href }: { items: T[]; href: (item: T) => string }) {
+  return (
+    <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:auto-rows-[20rem] lg:grid-cols-4">
+      {items.map((item, index) => {
+        const place = index % 6;
+        const large = place === 0;
+        const span = large ? "sm:col-span-2 lg:row-span-2" : place === 5 ? "sm:col-span-2 lg:col-span-4" : "";
+        return (
+          <li key={index} className={span}>
+            <Reveal delay={(index % 4) * 80} className="h-full">
+              <Link href={href(item)} className="card-zoom group relative isolate flex h-80 flex-col justify-end overflow-hidden rounded-sm bg-navy-800 p-6 text-white lg:h-full">
+                <span className="absolute inset-0 -z-10">
+                  <Photo image={item.image} sizes={large || place === 5 ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"} />
+                  <span className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/15 to-transparent" />
+                </span>
+                <span className="absolute start-6 top-6 text-sm font-semibold tabular-nums">{String(index + 1).padStart(2, "0")}</span>
+                <span className={`block font-display leading-none ${large ? "text-5xl lg:text-7xl" : "text-4xl"}`}>{item.title}</span>
+                {item.text ? <span className={`mt-3 block max-w-md leading-snug text-white/85 ${large ? "text-xl" : "text-lg"}`}>{item.text}</span> : null}
+                <ArrowLeft className="absolute end-6 top-6 size-6 opacity-0 transition-[opacity,transform] duration-300 group-hover:-translate-x-1 group-hover:opacity-100" aria-hidden="true" />
+              </Link>
+            </Reveal>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Tall numbered cards in a sideways carousel. */
+export function RailCards<T extends Card>({ items, href, label }: { items: T[]; href: (item: T) => string; label: string }) {
+  return (
+    <div className="mt-14">
+      <Rail label={label}>
+        {items.map((item, index) => (
+          <li key={index} className={`w-[78vw] shrink-0 snap-start sm:w-[25rem] ${index % 2 ? "lg:mt-16" : ""}`}>
+            <Link href={href(item)} className="card-zoom group block">
+              <span className="relative block aspect-[3/4] overflow-hidden rounded-sm bg-foam">
+                <Photo image={item.image} sizes="(min-width: 640px) 400px, 78vw" />
+                <span className="absolute inset-0 bg-gradient-to-t from-navy-950/75 via-transparent to-transparent" />
+                <span className="absolute start-5 top-5 text-sm font-semibold tabular-nums text-white">{String(index + 1).padStart(2, "0")}</span>
+                <span className="absolute inset-x-0 bottom-0 p-6 font-display text-4xl text-white sm:text-5xl">{item.title}</span>
+              </span>
+              <span className="mt-4 flex items-center justify-between gap-4 text-lg text-slate">{item.text}<ArrowLeft className="size-5 shrink-0 text-navy-800 opacity-40 transition-[opacity,transform] duration-300 group-hover:-translate-x-1.5 group-hover:opacity-100" aria-hidden="true" /></span>
+            </Link>
+          </li>
+        ))}
+      </Rail>
+    </div>
   );
 }

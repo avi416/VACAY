@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { CtaBand, PageHero, SectionHeading, ServicesGrid } from "@/components/sections/shared";
-import { Icon } from "@/components/ui/Icon";
+import { CtaBand, PageHero, ServicesGrid } from "@/components/sections/shared";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
@@ -12,42 +11,52 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata(content, content.about.seo, routes.about);
 }
 
+const two = (index: number) => String(index + 1).padStart(2, "0");
+
 export default async function AboutPage() {
   const content = await getContent();
   const { about, services } = content;
+  const [lead, ...rest] = about.story.paragraphs;
 
   return (
     <>
       <PageHero hero={about.hero} />
 
-      <section className="bg-white py-24">
-        <div className="shell grid items-center gap-14 lg:grid-cols-2">
-          <div>
-            <SectionHeading eyebrow="הסיפור שלנו" title={about.story.title} />
-            <div className="mt-6 grid gap-5">
-              {about.story.paragraphs.map((paragraph, index) => (
-                <Reveal key={index} delay={100 + index * 80}><p className="text-xl leading-relaxed text-slate">{paragraph}</p></Reveal>
+      {/* The story: one large opening paragraph, then the rest beside a photograph. */}
+      <section className="bg-ice py-24 lg:py-32">
+        <div className="shell">
+          <Reveal>
+            <p className="eyebrow">הסיפור שלנו</p>
+            <h2 className="mt-4 text-[clamp(2.4rem,5.4vw,4.75rem)] leading-[1.05] text-navy-800">{about.story.title}</h2>
+            {lead ? <p className="mt-10 max-w-5xl font-display text-[clamp(1.6rem,3.2vw,2.75rem)] leading-[1.3] text-navy-800">{lead}</p> : null}
+          </Reveal>
+          <div className="mt-16 grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-end lg:gap-20">
+            <Reveal kind="wipe" className="relative aspect-[16/11] overflow-hidden rounded-sm bg-foam"><Photo image={about.story.image} sizes="(min-width: 1024px) 55vw, 100vw" /></Reveal>
+            <div className="grid gap-6">
+              {rest.map((paragraph, index) => (
+                <Reveal key={index} delay={index * 80}><p className="text-xl leading-relaxed text-slate">{paragraph}</p></Reveal>
               ))}
             </div>
           </div>
-          <Reveal delay={150} className="relative isolate">
-            <div className="card-zoom relative aspect-[4/5] overflow-hidden rounded-md bg-foam"><Photo image={about.story.image} sizes="(min-width: 1024px) 50vw, 100vw" /></div>
-            <div aria-hidden="true" className="absolute -bottom-5 -start-5 -z-10 h-[80%] w-[80%] border border-teal-500" />
-          </Reveal>
         </div>
       </section>
 
       {about.values.items.length ? (
-        <section className="metal py-24">
-          <div className="shell">
-            <SectionHeading eyebrow="הערכים שלנו" title={about.values.title} dark />
-            <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <section className="metal on-dark py-24 lg:py-32">
+          <div className="shell grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
+            <Reveal className="lg:sticky lg:top-28 lg:self-start">
+              <p className="eyebrow on-dark">הערכים שלנו</p>
+              <h2 className="mt-4 text-[clamp(2.4rem,5.4vw,4.75rem)] leading-[1.05] text-white">{about.values.title}</h2>
+            </Reveal>
+            <ul>
               {about.values.items.map((item, index) => (
                 <li key={index}>
-                  <Reveal delay={index * 90} className="h-full border-t-2 border-teal-300 pt-6">
-                    <Icon name={item.icon} className="size-9 text-teal-300" />
-                    <h3 className="mt-5 text-2xl font-bold text-white">{item.title}</h3>
-                    <p className="mt-2 text-lg leading-relaxed text-white/80">{item.text}</p>
+                  <Reveal className="grid grid-cols-[auto_1fr] gap-x-8 border-t border-white/20 py-10">
+                    <span className="font-display text-5xl leading-none text-teal-300">{two(index)}</span>
+                    <span>
+                      <h3 className="text-4xl text-white">{item.title}</h3>
+                      <p className="mt-3 max-w-xl text-xl leading-relaxed text-white/80">{item.text}</p>
+                    </span>
                   </Reveal>
                 </li>
               ))}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ArrowLeft, CalendarDays, ChevronLeft } from "lucide-react";
-import { CtaBand, PhotoCards } from "@/components/sections/shared";
+import { CtaBand, RailCards } from "@/components/sections/shared";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { detailHref, type Detail, type DetailBase } from "@/lib/details";
@@ -21,82 +21,96 @@ const two = (index: number) => String(index + 1).padStart(2, "0");
 /** The page behind a card: what it is, what is included, and only then the way to ask for an offer. */
 export function DetailPage({ item, siblings, base, parentLabel, topic, cta }: Props) {
   const paragraphs = item.body.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
+  const [opening, ...rest] = paragraphs;
   const gallery = item.gallery.filter((image) => image.src);
   const offerHref = contactHref(topic);
 
   return (
     <>
-      <section className="bg-ice pt-20">
-        <div className="shell pb-14 pt-10 lg:pb-20">
-          <nav aria-label="מיקום באתר">
-            <ol className="flex flex-wrap items-center gap-1.5 text-slate">
-              <li><Link href="/" className="inline-block py-1 hover:text-navy-800">עמוד הבית</Link></li>
+      <section className="relative isolate flex min-h-[82svh] flex-col justify-end bg-navy-900 pt-20 text-white">
+        <div className="absolute inset-0 -z-10 overflow-hidden">
+          <Photo image={item.image} sizes="100vw" priority className="slide-drift" />
+          <div className="absolute inset-0 bg-gradient-to-t from-navy-950/95 via-navy-950/45 to-navy-950/30" />
+        </div>
+        <div className="shell pb-14 pt-24 lg:pb-20">
+          <nav aria-label="מיקום באתר" className="hero-rise">
+            <ol className="flex flex-wrap items-center gap-1.5 text-white/75">
+              <li><Link href="/" className="inline-block py-1 hover:text-white">עמוד הבית</Link></li>
               <li aria-hidden="true"><ChevronLeft className="size-4" /></li>
-              <li><Link href={base} className="inline-block py-1 hover:text-navy-800">{parentLabel}</Link></li>
+              <li><Link href={base} className="inline-block py-1 hover:text-white">{parentLabel}</Link></li>
               <li aria-hidden="true"><ChevronLeft className="size-4" /></li>
-              <li aria-current="page" className="font-bold text-navy-800">{item.title}</li>
+              <li aria-current="page" className="font-semibold text-white">{item.title}</li>
             </ol>
           </nav>
-          <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-end lg:gap-16">
-            <div>
-              <h1 className="hero-rise text-[clamp(2.75rem,6.4vw,5.5rem)] font-medium leading-[1.03] text-navy-800">{item.title}</h1>
-              {item.lead ? <p className="hero-rise mt-6 max-w-xl text-xl leading-relaxed text-slate sm:text-2xl" style={{ "--delay": "120ms" } as CSSProperties}>{item.lead}</p> : null}
-            </div>
-            <div className="hero-rise relative aspect-[16/11] overflow-hidden rounded-sm bg-foam" style={{ "--delay": "120ms" } as CSSProperties}><Photo image={item.image} sizes="(min-width: 1024px) 50vw, 100vw" priority /></div>
-          </div>
+          <h1 className="hero-rise mt-6 max-w-5xl text-[clamp(3.25rem,10vw,9rem)] leading-[0.98]" style={{ "--delay": "120ms" } as CSSProperties}>{item.title}</h1>
+          {item.lead ? <p className="hero-rise mt-7 max-w-2xl text-xl leading-relaxed text-white/85 sm:text-2xl" style={{ "--delay": "240ms" } as CSSProperties}>{item.lead}</p> : null}
         </div>
       </section>
 
-      <section className="bg-white py-20 lg:py-24">
-        <div className="shell grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
-          <div className="grid content-start gap-6">
-            {paragraphs.map((paragraph, index) => (
-              <Reveal key={index}><p className={index === 0 ? "font-display text-2xl leading-relaxed text-navy-800 sm:text-3xl" : "text-xl leading-relaxed text-slate"}>{paragraph}</p></Reveal>
-            ))}
-          </div>
-          <aside className="lg:sticky lg:top-28 lg:self-start">
-            <Reveal className="border-t-2 border-navy-800 pt-6">
-              {item.highlights.length ? (
-                <>
-                  <h2 className="text-3xl font-medium text-navy-800">מה כלול אצלנו</h2>
-                  <ul className="mt-4">
+      <section className="bg-ice py-24 lg:py-32">
+        <div className="shell">
+          {opening ? <Reveal><p className="max-w-5xl font-display text-[clamp(1.7rem,3.4vw,3rem)] leading-[1.3] text-navy-800">{opening}</p></Reveal> : null}
+          <div className="mt-16 grid gap-14 lg:grid-cols-[1.3fr_1fr] lg:gap-24">
+            <div className="grid content-start gap-6">
+              {rest.map((paragraph, index) => <Reveal key={index}><p className="text-xl leading-relaxed text-slate">{paragraph}</p></Reveal>)}
+              {item.bestTime ? (
+                <Reveal className="mt-4 flex items-start gap-4 border-t border-navy-800/20 pt-8">
+                  <CalendarDays className="mt-1 size-7 shrink-0 text-teal-600" aria-hidden="true" />
+                  <p className="text-xl text-ink"><b className="block font-display text-2xl font-normal text-navy-800">מתי כדאי</b>{item.bestTime}</p>
+                </Reveal>
+              ) : null}
+            </div>
+            {item.highlights.length ? (
+              <aside className="lg:sticky lg:top-28 lg:self-start">
+                <Reveal>
+                  <h2 className="text-4xl text-navy-800">מה כלול אצלנו</h2>
+                  <ul className="mt-6">
                     {item.highlights.map((highlight, index) => (
-                      <li key={index} className="flex items-baseline gap-4 border-b border-navy-800/15 py-3.5 text-lg text-ink"><span className="text-sm font-bold tabular-nums text-teal-700">{two(index)}</span>{highlight}</li>
+                      <li key={index} className="grid grid-cols-[auto_1fr] items-baseline gap-5 border-t border-navy-800/20 py-5">
+                        <span className="text-sm font-semibold tabular-nums text-teal-700">{two(index)}</span>
+                        <span className="font-display text-2xl leading-snug text-navy-800">{highlight}</span>
+                      </li>
                     ))}
                   </ul>
-                </>
-              ) : null}
-              {item.bestTime ? (
-                <p className="mt-6 flex items-start gap-3 text-lg text-ink"><CalendarDays className="mt-1 size-6 shrink-0 text-teal-600" aria-hidden="true" /><span><b className="block text-navy-800">מתי כדאי</b>{item.bestTime}</span></p>
-              ) : null}
-              <Link href={offerHref} className="btn btn-primary mt-8 w-full">קבלו הצעה ל{item.title}<ArrowLeft className="size-5" aria-hidden="true" /></Link>
-            </Reveal>
-          </aside>
+                </Reveal>
+              </aside>
+            ) : null}
+          </div>
         </div>
       </section>
 
       {gallery.length ? (
-        <section className="bg-white pb-24">
-          <ul className={`shell grid gap-4 ${gallery.length === 1 ? "" : gallery.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
+        <section className="bg-ice pb-24 lg:pb-32">
+          <ul className={`shell grid gap-4 ${gallery.length === 1 ? "" : "sm:grid-cols-2"} ${gallery.length >= 3 ? "lg:grid-cols-3" : ""}`}>
             {gallery.slice(0, 6).map((image, index) => (
-              <li key={index} className={gallery.length >= 4 && index === 0 ? "sm:col-span-2" : ""}>
-                <Reveal delay={(index % 3) * 80} className="relative h-64 overflow-hidden rounded-sm bg-foam sm:h-80"><Photo image={image} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" /></Reveal>
+              <li key={index} className={`${gallery.length >= 4 && index === 0 ? "sm:col-span-2" : ""} ${index % 2 ? "lg:mt-12" : ""}`}>
+                <Reveal kind="wipe" delay={(index % 3) * 120} className="relative h-72 overflow-hidden rounded-sm bg-foam sm:h-96"><Photo image={image} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" /></Reveal>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
+      {/* The offer comes after the reading. */}
+      <section className="bg-white">
+        <div className="shell">
+          <Reveal className="grid items-center gap-8 border-b border-navy-800/20 py-16 lg:grid-cols-[1.5fr_auto]">
+            <p className="font-display text-[clamp(1.9rem,3.8vw,3.25rem)] leading-tight text-navy-800">נשמע כמו החופשה שלכם?</p>
+            <Link href={offerHref} className="btn btn-primary">קבלו הצעה ל{item.title}<ArrowLeft className="size-5" aria-hidden="true" /></Link>
+          </Reveal>
+        </div>
+      </section>
+
       {siblings.length ? (
-        <section className="bg-ice py-24">
+        <section className="bg-white py-24 lg:py-32">
           <div className="shell">
-            <Reveal><h2 className="text-[clamp(2rem,4.4vw,3.25rem)] font-medium text-navy-800">אולי יעניין אתכם גם</h2></Reveal>
-            <PhotoCards items={siblings.slice(0, 3)} href={(sibling) => detailHref(base, sibling)} />
+            <Reveal><h2 className="text-[clamp(2.1rem,4.8vw,3.75rem)] text-navy-800">אולי יעניין אתכם גם</h2></Reveal>
+            <RailCards items={siblings} label="עמודים נוספים" href={(sibling) => detailHref(base, sibling)} />
           </div>
         </section>
       ) : null}
 
-      <CtaBand cta={cta} />
+      <CtaBand cta={cta} image={item.image} />
     </>
   );
 }
