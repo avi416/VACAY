@@ -23,8 +23,8 @@ const img = {
   barcelona: photo("1578912996078-305d92249aa6", "נוף העיר ברצלונה בשקיעה"),
   ski: photo("1519659675643-e5885721661f", "עיירת סקי מושלגת בין ההרים"),
   skiChalet: photo("1550503736-c1a2c9033c03", "בקתות עץ מושלגות באתר סקי"),
-  dubai: photo("1512453979798-5ea266f8880c", "קו הרקיע של דובאי"),
-  thailand: photo("1506665531195-3566af2b4dfa", "מפרץ עם צוקים ירוקים וסירות בתאילנד"),
+  dubai: photo("1590765407066-12de51f9565b", "מלון אטלנטיס באי פאלם ג'ומיירה בדובאי, מול מים בצבע טורקיז ועצי דקל"),
+  thailand: photo("1596879857570-7b6b9018bcb6", "סירות זנב ארוך במפרץ טורקיז בין צוקים ירוקים בתאילנד"),
   newYork: photo("1496588152823-86ff7695e68f", "קו הרקיע של ניו יורק בשעת ערב"),
   fjord: photo("1663428520845-056989f8a664", "כפר ציורי לחוף פיורד בנורווגיה"),
   caribbean: photo("1484821582734-6c6c9f99a672", "חוף קריבי עם חול לבן ומים בצבע טורקיז"),
@@ -132,8 +132,8 @@ export const defaultContent: SiteContent = {
       eyebrow: "סוכנות תיירות בוטיק",
       title: "מתכננים יחד את החופשה הבאה שלכם",
       subtitle: "חופשות בעולם וקרוזים בהתאמה אישית. אתם מספרים לנו איך נראית החופשה שאתם חולמים עליה, ואנחנו דואגים לכל השאר.",
-      image: img.shipSunset,
-      slides: [img.maldives, img.santorini, img.fjord],
+      image: img.maldives,
+      slides: [img.thailand, img.dubai],
     },
     intro: {
       eyebrow: "נעים להכיר",
@@ -144,7 +144,7 @@ export const defaultContent: SiteContent = {
       image2: img.shipDusk,
     },
     worlds: {
-      vacations: { title: "חופשות בעולם", image: img.maldives, button: "לכל היעדים" },
+      vacations: { title: "חופשות בעולם", image: img.santorini, button: "לכל היעדים" },
       cruises: { title: "עולם הקרוזים", image: img.shipBlue, button: "לכל ההפלגות" },
     },
     destinations: {

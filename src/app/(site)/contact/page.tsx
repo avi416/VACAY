@@ -20,69 +20,70 @@ export default async function ContactPage() {
   const { contact, brand } = settings;
   const whatsapp = whatsappHref(contact);
   const tel = telHref(contact);
-  const tile = "group relative flex min-h-36 flex-col justify-between overflow-hidden rounded-2xl p-6 text-white transition-transform duration-500 hover:-translate-y-1";
+  const row = "group -mx-3 flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-white/10";
+  const icon = "grid size-12 shrink-0 place-items-center rounded-full";
+  const card = "shadow-[0_30px_80px_-35px_rgb(2_20_33/0.55)] rounded-2xl lg:rounded-[1.75rem]";
 
   return (
     <>
-      <PageHero hero={page.hero} compact />
+      <PageHero hero={page.hero} top />
 
-      <section className="bg-ice py-16 sm:py-24 lg:py-32">
-        <div className="shell grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-x-20 lg:gap-y-0">
-          {/* Phones: heading, form, then the direct channels. Desktop: heading and channels beside the form. */}
-          <div className="lg:col-start-1 lg:row-start-1">
-            <Reveal>
-              {page.form.eyebrow ? <p className="eyebrow">{page.form.eyebrow}</p> : null}
-              <h2 className="mt-4 text-[clamp(2.4rem,5vw,4.5rem)] leading-[1.04] text-navy-800">{page.form.title}</h2>
-              {page.form.intro ? <p className="mt-6 max-w-lg text-xl leading-relaxed text-slate">{page.form.intro}</p> : null}
-            </Reveal>
+      {/* The form rides up over the bottom of the photograph, so it is the first thing in view. */}
+      <section className="relative z-10 -mt-[11rem] pb-16 sm:-mt-[12rem] sm:pb-24 lg:-mt-[18rem] lg:pb-28">
+        <div className="shell grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
+          <div className={`${card} bg-white p-6 sm:p-10 lg:p-12`}>
+            {page.form.eyebrow ? <p className="eyebrow">{page.form.eyebrow}</p> : null}
+            <h2 className="mt-3 text-3xl leading-tight text-navy-800 sm:text-4xl">{page.form.title}</h2>
+            {page.form.intro ? <p className="mt-3 max-w-xl text-lg leading-relaxed text-slate">{page.form.intro}</p> : null}
+            <div className="mt-8 border-t border-navy-800/10 pt-7">
+              <ContactForm tripTypes={page.form.tripTypes} button={page.form.button} note={page.form.note} whatsappNumber={whatsapp ? contact.whatsapp : ""} brand={brand.name} t={content.ui.form} />
+            </div>
           </div>
 
-          <div className="rounded-2xl bg-white p-6 sm:p-10 lg:col-start-2 lg:rounded-[1.75rem] lg:row-span-2 lg:row-start-1 lg:self-start lg:p-12">
-            <ContactForm tripTypes={page.form.tripTypes} button={page.form.button} note={page.form.note} whatsappNumber={whatsapp ? contact.whatsapp : ""} brand={brand.name} t={content.ui.form} />
-          </div>
-
-          <div className="lg:col-start-1 lg:row-start-2 lg:pt-10">
-            <Reveal delay={120}>
-              <h2 className="eyebrow font-sans">{page.side.directTitle}</h2>
-              <ul className="mt-4 grid gap-4 sm:grid-cols-2">
+          {/* Desktop: a little lower than the form, over the corner of the photograph. */}
+          <div className="grid gap-5 lg:mt-[11rem]">
+            <div className={`${card} metal p-6 sm:p-8`}>
+              {page.side.directTitle ? <p className="eyebrow on-dark">{page.side.directTitle}</p> : null}
+              <h2 className="mt-3 text-3xl leading-tight sm:text-4xl">{page.side.title}</h2>
+              <ul className="mt-6 grid gap-1">
                 {whatsapp ? (
                   <li>
-                    <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={`${tile} bg-[#128c4b]`}>
-                      <span className="flex items-center justify-between"><BrandIcon name="whatsapp" className="size-9" /><ArrowLeft className="size-5 transition-transform duration-300 group-hover:-translate-x-1.5" aria-hidden="true" /></span>
-                      <span><span className="block text-sm font-semibold text-white/80">{page.side.whatsappLabel}</span><span className="block font-display text-3xl leading-tight">{page.side.whatsappText}</span></span>
+                    <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={row}>
+                      <span className={`${icon} bg-[#128c4b]`}><BrandIcon name="whatsapp" className="size-6" /></span>
+                      <span className="flex-1"><span className="block text-sm font-semibold text-white/70">{page.side.whatsappLabel}</span><span className="block font-display text-2xl leading-tight">{page.side.whatsappText}</span></span>
+                      <ArrowLeft className="size-5 text-white/60 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" />
                     </a>
                   </li>
                 ) : null}
                 {tel ? (
                   <li>
-                    <a href={tel} className={`${tile} bg-navy-800`}>
-                      <span className="flex items-center justify-between"><Phone className="size-8 text-teal-300" aria-hidden="true" /><ArrowLeft className="size-5 transition-transform duration-300 group-hover:-translate-x-1.5" aria-hidden="true" /></span>
-                      <span><span className="block text-sm font-semibold text-white/80">{page.side.phoneLabel}</span><span dir="ltr" className="block text-right font-display text-3xl leading-tight">{contact.phone}</span></span>
+                    <a href={tel} className={row}>
+                      <span className={`${icon} bg-white/10 text-teal-300`}><Phone className="size-5" aria-hidden="true" /></span>
+                      <span className="flex-1"><span className="block text-sm font-semibold text-white/70">{page.side.phoneLabel}</span><span dir="ltr" className="block text-right font-display text-2xl leading-tight">{contact.phone}</span></span>
+                      <ArrowLeft className="size-5 text-white/60 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" />
                     </a>
                   </li>
                 ) : null}
                 {contact.email ? (
-                  <li className="sm:col-span-2">
-                    <a href={`mailto:${contact.email}`} className="group flex items-center gap-4 rounded-2xl bg-white p-5 text-navy-800">
-                      <Mail className="size-7 shrink-0 text-teal-600" aria-hidden="true" /><span dir="ltr" className="break-all font-display text-2xl">{contact.email}</span>
+                  <li>
+                    <a href={`mailto:${contact.email}`} className={row}>
+                      <span className={`${icon} bg-white/10 text-teal-300`}><Mail className="size-5" aria-hidden="true" /></span>
+                      <span dir="ltr" className="min-w-0 flex-1 break-all text-right text-lg font-semibold">{contact.email}</span>
                     </a>
                   </li>
                 ) : null}
               </ul>
-              {contact.hours ? <p className="mt-4 flex items-center gap-3 text-lg text-slate"><Clock className="size-5 text-teal-600" aria-hidden="true" />{contact.hours}</p> : null}
-            </Reveal>
+              {contact.hours ? <p className="mt-5 flex items-center gap-3 border-t border-white/15 pt-5 text-white/80"><Clock className="size-5 shrink-0 text-teal-300" aria-hidden="true" />{contact.hours}</p> : null}
+            </div>
 
             {page.side.items.length ? (
-              <Reveal delay={200} className="mt-10 overflow-hidden rounded-2xl bg-white lg:rounded-[1.5rem]">
-                {page.side.image.src ? <div className="relative m-2 aspect-[16/7] overflow-hidden rounded-xl bg-foam"><Photo image={page.side.image} sizes="(min-width: 1024px) 40vw, 100vw" /></div> : null}
-                <div className="p-7 pt-5">
-                  <h2 className="text-3xl text-navy-800">{page.side.title}</h2>
-                  <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                    {page.side.items.map((item, index) => (
-                      <li key={index} className="flex items-start gap-3 text-lg text-ink"><span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-teal-500 text-white"><Check className="size-3.5" strokeWidth={3} aria-hidden="true" /></span>{item}</li>
-                    ))}
-                  </ul>
-                </div>
+              <Reveal className="overflow-hidden rounded-2xl bg-ice lg:rounded-[1.75rem]">
+                {page.side.image.src ? <div className="relative m-2 aspect-[16/7] overflow-hidden rounded-xl bg-foam"><Photo image={page.side.image} sizes="(min-width: 1024px) 30vw, 100vw" /></div> : null}
+                <ul className="grid gap-3 p-6 pt-4 sm:grid-cols-2 lg:grid-cols-1">
+                  {page.side.items.map((item, index) => (
+                    <li key={index} className="flex items-start gap-3 text-lg leading-snug text-ink"><span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-teal-500 text-white"><Check className="size-3.5" strokeWidth={3} aria-hidden="true" /></span>{item}</li>
+                  ))}
+                </ul>
               </Reveal>
             ) : null}
           </div>
