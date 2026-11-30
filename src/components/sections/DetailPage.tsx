@@ -50,7 +50,7 @@ export function DetailPage({ item, siblings, base, parentLabel, topic, cta, labe
         </div>
       </section>
 
-      <section className="bg-ice py-24 lg:py-32">
+      <section className="bg-ice py-16 sm:py-24 lg:py-32">
         <div className="shell">
           {opening ? <Reveal><p className="max-w-5xl font-display text-[clamp(1.7rem,3.4vw,3rem)] leading-[1.3] text-navy-800">{opening}</p></Reveal> : null}
           <div className="mt-16 grid gap-14 lg:grid-cols-[1.3fr_1fr] lg:gap-24">
@@ -83,7 +83,7 @@ export function DetailPage({ item, siblings, base, parentLabel, topic, cta, labe
       </section>
 
       {gallery.length ? (
-        <section className="bg-ice pb-24 lg:pb-32">
+        <section className="bg-ice pb-16 sm:pb-24 lg:pb-32">
           <ul className={`shell grid gap-4 ${gallery.length === 1 ? "" : "sm:grid-cols-2"} ${gallery.length >= 3 ? "lg:grid-cols-3" : ""}`}>
             {gallery.slice(0, 6).map((image, index) => (
               <li key={index} className={`${gallery.length >= 4 && index === 0 ? "sm:col-span-2" : ""} ${index % 2 ? "lg:mt-12" : ""}`}>
@@ -105,7 +105,7 @@ export function DetailPage({ item, siblings, base, parentLabel, topic, cta, labe
       </section>
 
       {siblings.length ? (
-        <section className="bg-white py-24 lg:py-32">
+        <section className="bg-white py-16 sm:py-24 lg:py-32">
           <div className="shell">
             <Reveal><h2 className="text-[clamp(2.1rem,4.8vw,3.75rem)] text-navy-800">{labels.more}</h2></Reveal>
             <RailCards items={siblings} label={labels.more} href={(sibling) => detailHref(base, sibling)} />

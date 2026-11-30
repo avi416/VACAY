@@ -26,7 +26,7 @@ export default async function CruisesPage() {
       <PageHero hero={cruises.hero} logo={settings.brand.logoCruisesLight} />
 
       {cruises.types.items.length ? (
-        <section className="bg-ice py-24 lg:py-32">
+        <section className="bg-ice py-16 sm:py-24 lg:py-32">
           <div className="shell">
             <Statement eyebrow={cruises.types.eyebrow} title={cruises.types.title} text={cruises.types.intro} />
             <Mosaic items={cruises.types.items} href={(item) => detailHref(routes.cruises, item)} />
@@ -35,7 +35,7 @@ export default async function CruisesPage() {
       ) : null}
 
       {cruises.regions.items.length ? (
-        <section className="bg-white py-24 lg:py-32">
+        <section className="bg-white py-16 sm:py-24 lg:py-32">
           <div className="shell">
             <SectionHeading eyebrow={cruises.regions.eyebrow} title={cruises.regions.title} intro={cruises.regions.intro} />
             <RailCards items={cruises.regions.items} label={cruises.regions.title} href={(item) => detailHref(routes.cruises, item)} />
@@ -45,7 +45,7 @@ export default async function CruisesPage() {
 
       {/* Joining a cruise to a trip: the photograph stays while the ports scroll past. */}
       <section className="metal on-dark">
-        <div className="shell grid gap-14 py-24 lg:grid-cols-2 lg:gap-24 lg:py-32">
+        <div className="shell grid gap-14 py-16 sm:py-24 lg:grid-cols-2 lg:gap-24 lg:py-32">
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Reveal kind="wipe" className="relative aspect-[4/5] overflow-hidden rounded-sm bg-navy-900"><Photo image={cruises.combine.image} sizes="(min-width: 1024px) 45vw, 100vw" /></Reveal>
           </div>
@@ -76,7 +76,7 @@ export default async function CruisesPage() {
       </section>
 
       {cruises.lines.items.length ? (
-        <section className="bg-white pt-24 lg:pt-32">
+        <section className="bg-white pt-16 sm:pt-24 lg:pt-32">
           <div className="shell"><SectionHeading eyebrow={cruises.lines.eyebrow} title={cruises.lines.title} intro={cruises.lines.intro} /></div>
           <div className="mt-6"><Marquee words={cruises.lines.items} /></div>
         </section>

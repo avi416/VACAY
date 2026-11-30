@@ -86,6 +86,13 @@ p { text-wrap: pretty; }
   .world-panel:hover, .world-panel:focus-visible { flex-grow: 1.7; }
 }
 
+/* Below desktop width, a `swipe` list is one row of cards moved with a thumb; the next card peeks in to show there is more. */
+@media (max-width: 1023px) {
+  .swipe { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); padding-bottom: 0.5rem; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain; }
+  .swipe::-webkit-scrollbar { display: none; }
+  .swipe > li { flex: 0 0 82%; max-width: 24rem; scroll-snap-align: start; }
+}
+
 /* Scroll reveal */
 [data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 0.9s var(--ease-out-soft), transform 0.9s var(--ease-out-soft); transition-delay: var(--reveal-delay, 0ms); }
 [data-reveal="in"] { opacity: 1; transform: none; }

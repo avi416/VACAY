@@ -10,12 +10,12 @@ export type PreviewRow = { title: string; text: string; href: string; image: Ima
 /** Service rows: a photograph, a large name and a line of text. The whole row fills with navy under the pointer. */
 export function PreviewList({ rows }: { rows: PreviewRow[] }) {
   return (
-    <ul className="grid gap-4 lg:grid-cols-2">
+    <ul className="swipe grid gap-4 lg:grid-cols-2">
       {rows.map((row, index) => (
         <li key={index}>
-          <Link href={row.href} className="card-zoom group relative flex h-full items-stretch overflow-hidden rounded-sm bg-white shadow-card transition-colors duration-500 hover:bg-navy-800">
-            <span className="relative block w-32 shrink-0 overflow-hidden bg-foam sm:w-48">
-              {row.image.src ? <Image src={row.image.src} alt="" fill sizes="(min-width: 640px) 192px, 128px" className="object-cover" /> : null}
+          <Link href={row.href} className="card-zoom group relative flex h-full flex-col items-stretch overflow-hidden rounded-sm bg-white shadow-card transition-colors duration-500 hover:bg-navy-800 lg:flex-row">
+            <span className="relative block h-48 w-full shrink-0 overflow-hidden bg-foam lg:h-auto lg:w-48">
+              {row.image.src ? <Image src={row.image.src} alt="" fill sizes="(min-width: 1024px) 192px, 82vw" className="object-cover" /> : null}
               <span className="absolute bottom-3 start-3 grid size-11 place-items-center rounded-full bg-white text-navy-800 shadow-card"><Icon name={row.icon} className="size-5" /></span>
             </span>
             <span className="flex flex-1 flex-col justify-center gap-2 p-5 sm:p-7">

@@ -20,7 +20,7 @@ export default async function VacationsPage() {
       <PageHero hero={vacations.hero} />
 
       {vacations.types.items.length ? (
-        <section className="bg-ice py-24 lg:py-32">
+        <section className="bg-ice py-16 sm:py-24 lg:py-32">
           <div className="shell">
             <Statement eyebrow={vacations.types.eyebrow} title={vacations.types.title} text={vacations.types.intro} />
             <Mosaic items={vacations.types.items} href={(item) => detailHref(routes.vacations, item)} />
@@ -31,7 +31,7 @@ export default async function VacationsPage() {
       <Marquee words={vacations.inspiration.tags} dark />
 
       {vacations.regions.items.length ? (
-        <section className="bg-white py-24 lg:py-32">
+        <section className="bg-white py-16 sm:py-24 lg:py-32">
           <div className="shell">
             <SectionHeading eyebrow={vacations.regions.eyebrow} title={vacations.regions.title} intro={vacations.regions.intro} />
             <RailCards items={vacations.regions.items} label={vacations.regions.title} href={(item) => detailHref(routes.vacations, item)} />

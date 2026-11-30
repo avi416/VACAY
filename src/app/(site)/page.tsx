@@ -54,7 +54,7 @@ export default async function HomePage() {
         </div>
 
         {/* A plain GET form: works without JavaScript and hands the answers to the contact page. */}
-        <div className="shell pb-24 sm:pb-12 lg:pb-16">
+        <div className="shell pb-40 sm:pb-12 lg:pb-16">
           <form action={routes.contact} className="hero-rise grid max-w-4xl grid-cols-[1fr_auto] bg-white text-navy-800 shadow-[0_30px_70px_-30px_rgb(2_20_33/0.7)] sm:grid-cols-[1.3fr_1fr_0.8fr_auto]" style={{ "--delay": "420ms" } as CSSProperties}>
             <label className="px-5 py-3.5 sm:border-e sm:border-navy-800/10 sm:px-6 sm:py-4"><span className="block text-sm font-bold text-teal-700">{form.where}</span><input name="topic" type="text" maxLength={80} placeholder={form.wherePlaceholder} className={field} /></label>
             <label className="hidden border-e border-navy-800/10 px-6 py-4 sm:block"><span className="block text-sm font-bold text-teal-700">{form.when}</span><input name="dates" type="text" maxLength={60} placeholder={form.whenPlaceholder} className={field} /></label>
@@ -65,7 +65,7 @@ export default async function HomePage() {
       </section>
 
       {/* Statement beside a small collage, then the promises in a turquoise band. */}
-      <section className="bg-ice py-24 lg:py-32">
+      <section className="bg-ice py-16 sm:py-24 lg:py-32">
         <div className="shell grid items-center gap-14 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
           <Reveal>
             {home.intro.eyebrow ? <p className="eyebrow">{home.intro.eyebrow}</p> : null}
@@ -84,12 +84,12 @@ export default async function HomePage() {
       {/* Two worlds: panels that widen under the pointer. */}
       <section aria-label={`${home.worlds.vacations.title}, ${home.worlds.cruises.title}`} className="flex flex-col bg-navy-950 lg:h-[88svh] lg:flex-row">
         {worlds.map((world) => (
-          <Link key={world.href} href={world.href} className="world-panel group relative isolate flex min-h-[70svh] flex-1 flex-col justify-end overflow-hidden p-[var(--gutter)] text-white lg:min-h-0 lg:pb-16">
+          <Link key={world.href} href={world.href} className="world-panel group relative isolate flex min-h-[58svh] flex-1 flex-col justify-end overflow-hidden p-[var(--gutter)] pb-10 text-white lg:min-h-0 lg:pb-16">
             <span className="absolute inset-0 -z-10">
               <Photo image={world.image} sizes="(min-width: 1024px) 60vw, 100vw" className="transition-transform duration-[1400ms] ease-out group-hover:scale-105" />
               <span className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/25 to-navy-950/15 transition-opacity duration-700 group-hover:opacity-80" />
             </span>
-            {world.logo.src ? <span className="relative mb-auto mt-24 block h-14 w-52 lg:mt-28 lg:h-16 lg:w-60"><Photo image={{ src: world.logo.src, alt: "" }} sizes="240px" className="!object-contain object-right" /></span> : null}
+            {world.logo.src ? <span className="relative mb-auto mt-8 block h-12 w-44 lg:mt-28 lg:h-16 lg:w-60"><Photo image={{ src: world.logo.src, alt: "" }} sizes="240px" className="!object-contain object-right" /></span> : null}
             <span className="block font-display text-[clamp(3rem,6.5vw,6rem)] leading-none">{world.title}</span>
             <span className="mt-5 block max-w-md text-xl leading-relaxed text-white/85">{world.text}</span>
             {world.button ? <span className="text-link on-dark mt-7 self-start">{world.button}<ArrowLeft className="size-5" aria-hidden="true" /></span> : null}
@@ -126,7 +126,7 @@ export default async function HomePage() {
 
       {/* Why: the photograph stays in place while the reasons scroll past it. */}
       <section className="metal on-dark">
-        <div className="shell grid gap-14 py-24 lg:grid-cols-2 lg:gap-24 lg:py-32">
+        <div className="shell grid gap-14 py-16 sm:py-24 lg:grid-cols-2 lg:gap-24 lg:py-32">
           <div className="relative pb-16 pe-10 lg:sticky lg:top-28 lg:self-start lg:pe-16">
             <Reveal kind="wipe" className="relative aspect-[4/5] overflow-hidden rounded-sm bg-navy-900"><Photo image={home.why.image} sizes="(min-width: 1024px) 42vw, 90vw" /></Reveal>
             <Reveal kind="wipe" delay={250} className="absolute bottom-0 end-0 aspect-[4/3] w-[52%] overflow-hidden rounded-sm bg-navy-900 ring-8 ring-navy-800"><Photo image={home.why.image2} sizes="(min-width: 1024px) 22vw, 48vw" /></Reveal>
@@ -142,9 +142,9 @@ export default async function HomePage() {
               <ul className="mt-14">
                 {home.why.points.map((point, index) => (
                   <li key={index}>
-                    <Reveal className="grid grid-cols-[auto_1fr] items-baseline gap-6 border-t border-white/20 py-9">
-                      <span className="font-display text-5xl leading-none text-teal-300">{two(index)}</span>
-                      <span className="font-display text-2xl leading-snug text-white sm:text-3xl">{point}</span>
+                    <Reveal className="grid grid-cols-[auto_1fr] items-baseline gap-5 border-t border-white/20 py-6 lg:gap-6 lg:py-9">
+                      <span className="font-display text-3xl leading-none text-teal-300 lg:text-5xl">{two(index)}</span>
+                      <span className="font-display text-xl leading-snug text-white sm:text-3xl">{point}</span>
                     </Reveal>
                   </li>
                 ))}
@@ -160,7 +160,7 @@ export default async function HomePage() {
       <ProcessSteps eyebrow={home.process.eyebrow} title={home.process.title} intro={home.process.intro} steps={home.process.steps} stepLabel={home.process.stepLabel} image={home.process.image} />
 
       {home.testimonials.items.length ? (
-        <section className="bg-ice py-24 lg:py-32">
+        <section className="bg-ice py-16 sm:py-24 lg:py-32">
           <div className="shell">
             <SectionHeading eyebrow={home.testimonials.eyebrow} title={home.testimonials.title} />
             <ul className="mt-14 grid gap-x-14 gap-y-12 md:grid-cols-2 lg:grid-cols-3">

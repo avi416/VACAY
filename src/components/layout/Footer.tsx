@@ -55,7 +55,7 @@ export function Footer({ content, year }: { content: SiteContent; year: number }
         </div>
       ) : null}
       <div className="relative border-t border-white/15">
-        <div className="shell flex flex-col items-center justify-between gap-3 pb-24 pt-5 text-sm text-white/70 md:flex-row">
+        <div className="shell flex flex-col items-center justify-between gap-3 pb-28 pt-5 text-sm text-white/70 md:flex-row lg:pb-24">
           <p>© {year} {brand.name}. {footer.rights}</p>
           <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
             <li><Link href={routes.privacy} className="inline-block py-2 hover:text-white">{footer.privacyLabel}</Link></li>

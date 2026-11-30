@@ -77,12 +77,12 @@ export function FloatingActions({ whatsappHref }: { whatsappHref: string }) {
     <>
       {whatsappHref ? (
         <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="שליחת הודעה בוואטסאפ"
-          className="fixed bottom-[calc(1.25rem+var(--consent-offset))] left-5 z-[70] grid size-14 place-items-center rounded-full bg-[#128c4b] text-white shadow-lg">
+          className="fixed bottom-[calc(1.25rem+var(--consent-offset))] left-5 z-[70] hidden size-14 place-items-center rounded-full bg-[#128c4b] text-white shadow-lg lg:grid">
           <BrandIcon name="whatsapp" className="relative size-8" />
         </a>
       ) : null}
 
-      <div ref={rootRef} className="fixed bottom-[calc(1.25rem+var(--consent-offset))] right-5 z-[70]">
+      <div ref={rootRef} className="fixed bottom-[calc(5.25rem+var(--consent-offset))] right-4 z-[70] lg:bottom-[calc(1.25rem+var(--consent-offset))] lg:right-5">
         <button ref={toggleRef} type="button" aria-expanded={open} aria-controls={panelId} aria-label="אפשרויות נגישות" onClick={() => setOpen((value) => !value)}
           className="grid size-12 place-items-center rounded-full bg-navy-800 text-white shadow-[0_14px_30px_-12px_rgb(2_50_81/0.9)] ring-2 ring-white">
           <PersonStanding className="size-7" aria-hidden="true" />

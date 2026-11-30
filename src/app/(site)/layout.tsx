@@ -4,9 +4,10 @@ import { FloatingActions } from "@/components/layout/FloatingActions";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { MetaPixel } from "@/components/layout/MetaPixel";
+import { MobileBar } from "@/components/layout/MobileBar";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getContent } from "@/lib/content/get";
-import { routes, whatsappHref } from "@/lib/links";
+import { routes, telHref, whatsappHref } from "@/lib/links";
 
 async function currentYear() {
   "use cache";
@@ -32,6 +33,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <main id="main" tabIndex={-1} className="outline-none">{children}</main>
       <Footer content={content} year={year} />
       <FloatingActions whatsappHref={whatsapp} />
+      <MobileBar whatsappHref={whatsapp} tel={telHref(contact)} labels={content.ui.contact} />
       <CookieConsent texts={content.ui.cookies} />
       <MetaPixel pixelId={marketing.metaPixelId} />
       <JsonLd content={content} />

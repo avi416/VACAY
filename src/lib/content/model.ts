@@ -319,6 +319,9 @@ export const siteModel = group("תוכן האתר", {
     }),
     contact: group("כפתורי יצירת קשר", {
       whatsappButton: text("כפתור וואטסאפ ברצועת ״דברו איתנו״", { max: 40 }),
+      barWhatsapp: text("סרגל תחתון בנייד: וואטסאפ", { max: 16 }),
+      barCall: text("סרגל תחתון בנייד: חיוג", { max: 16 }),
+      barOffer: text("סרגל תחתון בנייד: הצעה", { max: 20 }),
     }),
     form: group("שאלון ההתאמה", {
       step1: text("כותרת שלב 1", { max: 40 }),

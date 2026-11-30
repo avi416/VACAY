@@ -26,7 +26,7 @@ export default async function ContactPage() {
     <>
       <PageHero hero={page.hero} />
 
-      <section className="bg-ice py-24 lg:py-32">
+      <section className="bg-ice py-16 sm:py-24 lg:py-32">
         <div className="shell grid gap-14 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
           {/* Stays in view beside the form: who you are writing to, and the direct ways to reach them. */}
           <div className="lg:sticky lg:top-28 lg:self-start">

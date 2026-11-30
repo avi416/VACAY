@@ -23,7 +23,7 @@ export default async function AboutPage() {
       <PageHero hero={about.hero} />
 
       {/* The story: one large opening paragraph, then the rest beside a photograph. */}
-      <section className="bg-ice py-24 lg:py-32">
+      <section className="bg-ice py-16 sm:py-24 lg:py-32">
         <div className="shell">
           <Reveal>
             {about.story.eyebrow ? <p className="eyebrow">{about.story.eyebrow}</p> : null}
@@ -42,7 +42,7 @@ export default async function AboutPage() {
       </section>
 
       {about.values.items.length ? (
-        <section className="metal on-dark py-24 lg:py-32">
+        <section className="metal on-dark py-16 sm:py-24 lg:py-32">
           <div className="shell grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
             <Reveal className="lg:sticky lg:top-28 lg:self-start">
               {about.values.eyebrow ? <p className="eyebrow on-dark">{about.values.eyebrow}</p> : null}

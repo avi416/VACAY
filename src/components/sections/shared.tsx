@@ -73,7 +73,7 @@ export function AdvisorBand({ title, text, button, whatsappHref, phone, tel }: {
 export function ServicesGrid({ services }: { services: SiteContent["services"] }) {
   if (!services.items.length) return null;
   return (
-    <section className="bg-ice py-24 lg:py-32">
+    <section className="bg-ice py-16 sm:py-24 lg:py-32">
       <div className="shell">
         <SectionHeading eyebrow={services.eyebrow} title={services.title} intro={services.intro} />
         <div className="mt-14">
@@ -120,7 +120,7 @@ export function PhotoCards<T extends Card>({ items, columns = 3, href }: { items
 export function Faq({ faq }: { faq: SiteContent["home"]["faq"] }) {
   if (!faq.items.length) return null;
   return (
-    <section className="bg-white py-24">
+    <section className="bg-white py-16 sm:py-24">
       <div className="shell grid gap-12 lg:grid-cols-[1fr_1.6fr]">
         <Reveal>
           {faq.eyebrow ? <p className="eyebrow">{faq.eyebrow}</p> : null}
@@ -179,15 +179,15 @@ export function Statement({ eyebrow, title, text, as: Heading = "h2" }: { eyebro
 /** Photographs in mixed sizes: the first one large, the sixth a wide band. */
 export function Mosaic<T extends Card>({ items, href }: { items: T[]; href: (item: T) => string }) {
   return (
-    <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:auto-rows-[20rem] lg:grid-cols-4">
+    <ul className="swipe mt-10 grid gap-4 lg:mt-14 lg:auto-rows-[20rem] lg:grid-cols-4">
       {items.map((item, index) => {
         const place = index % 6;
         const large = place === 0;
-        const span = large ? "sm:col-span-2 lg:row-span-2" : place === 5 ? "sm:col-span-2 lg:col-span-4" : "";
+        const span = large ? "lg:col-span-2 lg:row-span-2" : place === 5 ? "lg:col-span-4" : "";
         return (
           <li key={index} className={span}>
             <Reveal delay={(index % 4) * 80} className="h-full">
-              <Link href={href(item)} className="card-zoom group relative isolate flex h-80 flex-col justify-end overflow-hidden rounded-sm bg-navy-800 p-6 text-white lg:h-full">
+              <Link href={href(item)} className="card-zoom group relative isolate flex h-[26rem] flex-col justify-end overflow-hidden rounded-sm bg-navy-800 p-6 text-white lg:h-full">
                 <span className="absolute inset-0 -z-10">
                   <Photo image={item.image} sizes={large || place === 5 ? "(min-width: 1024px) 60vw, 100vw" : "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"} />
                   <span className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/15 to-transparent" />
@@ -234,7 +234,7 @@ const stepIcons: LucideIcon[] = [MessageCircle, ClipboardList, Plane];
 export function ProcessSteps({ eyebrow, title, intro, steps, stepLabel, image }: { eyebrow: string; title: string; intro?: string; steps: { title: string; text: string }[]; stepLabel: string; image?: ImageValue }) {
   if (!steps.length) return null;
   return (
-    <section className="metal relative isolate overflow-hidden py-24 lg:py-32">
+    <section className="metal relative isolate overflow-hidden py-16 sm:py-24 lg:py-32">
       {image?.src ? (
         <div className="absolute inset-0 -z-10">
           <Photo image={{ src: image.src, alt: "" }} sizes="100vw" />
@@ -243,12 +243,12 @@ export function ProcessSteps({ eyebrow, title, intro, steps, stepLabel, image }:
       ) : null}
       <div className="shell">
         <SectionHeading eyebrow={eyebrow} title={title} intro={intro} dark />
-        <ol className="relative mt-16 grid gap-x-6 gap-y-16 lg:grid-cols-3">
+        <ol className="swipe relative mt-12 grid gap-x-6 gap-y-16 pt-10 lg:mt-16 lg:grid-cols-3 lg:pt-0">
           <li aria-hidden="true" className="absolute inset-x-[12%] top-10 hidden border-t-2 border-dashed border-teal-300/50 lg:block" />
           {steps.map((step, index) => {
             const Glyph = stepIcons[index % stepIcons.length];
             return (
-              <li key={index} className="relative">
+              <li key={index} className="relative pt-10 lg:pt-0">
                 <Reveal delay={index * 140} className="h-full">
                   <span className="relative z-10 mx-auto grid size-20 place-items-center rounded-full bg-teal-500 text-navy-950 shadow-[0_0_0_10px_rgb(2_29_48/0.9)]"><Glyph className="size-9" strokeWidth={1.6} aria-hidden="true" /></span>
                   <div className="-mt-10 h-full rounded-sm border border-white/15 bg-white/[0.07] px-7 pb-9 pt-16 text-center backdrop-blur-sm">

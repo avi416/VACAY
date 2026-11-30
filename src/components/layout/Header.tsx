@@ -83,18 +83,18 @@ export function Header({ links, logo, logoLight, brandName, whatsappHref, whatsa
       </div>
 
       <div id="mobile-menu" hidden={!open} className="lg:hidden">
-        <nav aria-label="תפריט ראשי בנייד" className="shell flex h-[calc(100dvh-5rem)] flex-col gap-2 overflow-y-auto bg-white pb-10 pt-4">
-          {links.map((item) => (
-            <Link key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={isActive(item.href) ? "page" : undefined}
-              className={`border-b border-foam py-4 font-display text-3xl font-medium ${isActive(item.href) ? "text-teal-700" : "text-navy-800"}`}>
-              {item.label}
-            </Link>
-          ))}
-          {whatsappHref ? (
-            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp mt-6">
-              <BrandIcon name="whatsapp" className="size-5" />{whatsappLabel}
-            </a>
-          ) : null}
+        <nav aria-label="תפריט ראשי בנייד" className="metal flex h-[calc(100dvh-5rem)] flex-col overflow-y-auto px-[var(--gutter)] pb-28 pt-6">
+          <ul>
+            {links.map((item, index) => (
+              <li key={item.href} className="border-b border-white/15">
+                <Link href={item.href} onClick={() => setOpen(false)} aria-current={isActive(item.href) ? "page" : undefined}
+                  className={`flex items-baseline gap-4 py-5 font-display text-4xl ${isActive(item.href) ? "text-teal-300" : "text-white"}`}>
+                  <span className="text-sm font-semibold tabular-nums text-teal-300">{String(index + 1).padStart(2, "0")}</span>
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
       </div>
     </header>
