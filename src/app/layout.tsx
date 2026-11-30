@@ -17,7 +17,8 @@ export const viewport: Viewport = { themeColor: "#023251", width: "device-width"
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="he" dir="rtl" className={`${body.variable} ${display.variable}`}>
+    // data-scroll-behavior: the page scrolls smoothly, but Next.js jumps straight to the top of a new page instead of gliding there.
+    <html lang="he" dir="rtl" data-scroll-behavior="smooth" className={`${body.variable} ${display.variable}`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

@@ -42,6 +42,24 @@ export function Header({ links, logo, brandName, searchLabel }: Props) {
   }, []);
 
   useEffect(() => {
+    // A link to the page already open, such as the logo on the home page, goes back to the top of it:
+    // the router keeps the scroll position when the address does not change.
+    const onClick = (event: MouseEvent) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (!(link instanceof HTMLAnchorElement) || link.target === "_blank") return;
+      const url = new URL(link.href);
+      if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || url.search !== window.location.search || url.hash) return;
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce";
+      window.scrollTo({ top: 0, behavior: still ? "instant" : "smooth" });
+      // Keyboard users start again from the top too; this bar hides there, so focus would otherwise be left on a hidden link.
+      document.getElementById("main")?.focus({ preventScroll: true });
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
+  useEffect(() => {
     const show = () => {
       opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setOpen(true);
