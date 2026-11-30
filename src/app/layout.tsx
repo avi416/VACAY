@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Alef, Suez_One } from "next/font/google";
+import { Amatic_SC, Assistant } from "next/font/google";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
-// Headings: Suez One, a heavy Hebrew serif. Text: Alef.
-const body = Alef({ variable: "--font-body-face", subsets: ["hebrew", "latin"], weight: ["400", "700"], display: "swap" });
-const display = Suez_One({ variable: "--font-display-face", subsets: ["hebrew", "latin"], weight: "400", display: "swap" });
+// Headings: Amatic SC, a light hand-drawn face. Text: Assistant.
+const body = Assistant({ variable: "--font-body-face", subsets: ["hebrew", "latin"], display: "swap" });
+const display = Amatic_SC({ variable: "--font-display-face", subsets: ["hebrew", "latin"], weight: ["400", "700"], display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: siteUrl ? new URL(siteUrl) : undefined,
