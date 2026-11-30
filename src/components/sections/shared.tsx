@@ -28,14 +28,14 @@ export function SectionHeading({ eyebrow, title, intro, dark = false }: { eyebro
 type HeroContent = { eyebrow: string; title: string; subtitle: string; image: ImageValue };
 
 /** Hero for the inner pages: the page's photograph in the same white frame as the home page, the words at its foot. */
-export async function PageHero({ hero, logo, children, compact = false, top = false }: { hero: HeroContent; logo?: ImageValue; children?: ReactNode; compact?: boolean; top?: boolean }) {
+export async function PageHero({ hero, logo, children, compact = false }: { hero: HeroContent; logo?: ImageValue; children?: ReactNode; compact?: boolean }) {
   const content = await getContent();
   const { brand } = content.settings;
   return (
-    <HeroFrame images={[hero.image]} logo={brand.logo} brandName={brand.name} links={navLinks(content)} searchLabel={content.ui.search.button} short={compact} top={top}>
+    <HeroFrame images={[hero.image]} logo={brand.logo} brandName={brand.name} links={navLinks(content)} searchLabel={content.ui.search.button} short={compact}>
       {logo?.src ? <div className="hero-rise relative mb-5 h-14 w-48 sm:h-20 sm:w-64"><Photo image={logo} sizes="256px" className="!object-contain object-right" /></div> : null}
       {hero.eyebrow && !logo?.src ? <p className="eyebrow on-dark hero-rise">{hero.eyebrow}</p> : null}
-      <h1 className={`hero-rise mt-3 max-w-4xl leading-[1.02] ${top ? "text-[clamp(2.4rem,5vw,4.75rem)]" : "text-[clamp(2.6rem,6.2vw,6rem)]"}`} style={{ "--delay": "100ms" } as CSSProperties}>{hero.title}</h1>
+      <h1 className="hero-rise mt-3 max-w-4xl text-[clamp(2.6rem,6.2vw,6rem)] leading-[1.02]" style={{ "--delay": "100ms" } as CSSProperties}>{hero.title}</h1>
       {hero.subtitle ? <p className="hero-rise mt-5 max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl" style={{ "--delay": "200ms" } as CSSProperties}>{hero.subtitle}</p> : null}
       {children ? <div className="hero-rise mt-7 flex flex-wrap items-center gap-4" style={{ "--delay": "300ms" } as CSSProperties}>{children}</div> : null}
     </HeroFrame>

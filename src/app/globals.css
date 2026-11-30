@@ -2,6 +2,9 @@
 
 @theme {
   --color-navy-950: #021421;
+  /* Deep lagoon blue: the shade over turquoise photographs, so they stay turquoise instead of going grey. */
+  --color-lagoon-900: #073a50;
+  --color-lagoon-800: #0b4f6c;
   --color-navy-900: #031d30;
   --color-navy-800: #023251;
   --color-navy-700: #0a4a72;
@@ -35,6 +38,8 @@ h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; text-wrap: bal
 #main :is(h1, h2, h3):not(.font-sans), #main .font-display, header .font-display { font-weight: 500; }
 p { text-wrap: pretty; }
 :focus-visible { outline: 3px solid var(--color-teal-400); outline-offset: 3px; border-radius: 4px; }
+/* Headings and regions focused from code (tabindex=-1) so a screen reader reads them: no ring, they are not controls. */
+[tabindex="-1"]:focus-visible { outline: none; }
 ::selection { background: var(--color-teal-300); color: var(--color-navy-950); }
 
 .shell { width: 100%; max-width: 82rem; margin-inline: auto; padding-inline: var(--gutter); }

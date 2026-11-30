@@ -22,14 +22,14 @@ export default async function ContactPage() {
   const tel = telHref(contact);
   const row = "group -mx-3 flex items-center gap-4 rounded-2xl p-3 transition-colors hover:bg-white/10";
   const icon = "grid size-12 shrink-0 place-items-center rounded-full";
-  const card = "shadow-[0_30px_80px_-35px_rgb(2_20_33/0.55)] rounded-2xl lg:rounded-[1.75rem]";
+  const card = "rounded-2xl lg:rounded-[1.75rem]";
 
   return (
     <>
-      <PageHero hero={page.hero} top />
+      <PageHero hero={page.hero} compact />
 
-      {/* The form rides up over the bottom of the photograph, so it is the first thing in view. */}
-      <section className="relative z-10 -mt-[11rem] pb-16 sm:-mt-[12rem] sm:pb-24 lg:-mt-[18rem] lg:pb-28">
+      {/* The form beside the ways to reach us directly; on phones the form comes first. */}
+      <section className="bg-ice py-10 sm:py-16 lg:py-24">
         <div className="shell grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start lg:gap-6">
           <div className={`${card} bg-white p-6 sm:p-10 lg:p-12`}>
             {page.form.eyebrow ? <p className="eyebrow">{page.form.eyebrow}</p> : null}
@@ -40,8 +40,8 @@ export default async function ContactPage() {
             </div>
           </div>
 
-          {/* Desktop: a little lower than the form, over the corner of the photograph. */}
-          <div className="grid gap-5 lg:mt-[11rem]">
+          {/* Desktop: stays in view while the form moves between questions. */}
+          <div className="grid gap-5 lg:sticky lg:top-28">
             <div className={`${card} metal p-6 sm:p-8`}>
               {page.side.directTitle ? <p className="eyebrow on-dark">{page.side.directTitle}</p> : null}
               <h2 className="mt-3 text-3xl leading-tight sm:text-4xl">{page.side.title}</h2>
@@ -77,7 +77,7 @@ export default async function ContactPage() {
             </div>
 
             {page.side.items.length ? (
-              <Reveal className="overflow-hidden rounded-2xl bg-ice lg:rounded-[1.75rem]">
+              <Reveal className={`${card} overflow-hidden bg-white`}>
                 {page.side.image.src ? <div className="relative m-2 aspect-[16/7] overflow-hidden rounded-xl bg-foam"><Photo image={page.side.image} sizes="(min-width: 1024px) 30vw, 100vw" /></div> : null}
                 <ul className="grid gap-3 p-6 pt-4 sm:grid-cols-2 lg:grid-cols-1">
                   {page.side.items.map((item, index) => (

@@ -30,14 +30,14 @@ export default async function HomePage() {
     <ul className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:gap-3">
       {worlds.map((world) => (
         <li key={world.href}>
-          <Link href={world.href} className="card-zoom group relative isolate flex aspect-[4/5] flex-col items-center overflow-hidden rounded-2xl bg-navy-800 p-3 pb-4 text-center text-white ring-2 ring-inset ring-teal-400/70 sm:aspect-[4/3] sm:p-5 lg:aspect-[9/10] lg:rounded-[1.25rem]">
+          <Link href={world.href} className="card-zoom group relative isolate flex aspect-square flex-col items-center overflow-hidden rounded-2xl bg-lagoon-800 p-3 text-center text-white ring-2 ring-inset ring-teal-400/70 sm:aspect-[4/3] sm:p-5 lg:aspect-[9/10] lg:rounded-[1.25rem]">
             <span className="absolute inset-0 -z-10">
               <Photo image={world.image} sizes="(min-width: 1024px) 18vw, 50vw" />
-              <span className="absolute inset-0 bg-gradient-to-b from-white/85 via-white/0 via-35% to-navy-950/85" />
+              <span className="absolute inset-0 bg-gradient-to-b from-white/85 via-white/0 via-35% to-lagoon-800/90" />
             </span>
-            {world.logo.src ? <span className="relative block h-9 w-full max-w-36 sm:h-11 sm:max-w-44"><Photo image={{ src: world.logo.src, alt: "" }} sizes="176px" className="!object-contain" /></span> : null}
-            <span className="mt-auto block font-display text-2xl leading-tight sm:text-3xl">{world.title}</span>
-            {world.button ? <span className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-semibold text-navy-800 transition-colors group-hover:bg-teal-100 sm:min-h-10 sm:px-4">{world.button}<ArrowLeft className="size-4" aria-hidden="true" /></span> : null}
+            {world.logo.src ? <span className="relative block h-8 w-full max-w-32 sm:h-11 sm:max-w-44"><Photo image={{ src: world.logo.src, alt: "" }} sizes="176px" className="!object-contain" /></span> : null}
+            <span className="mt-auto block font-display text-xl leading-tight sm:text-3xl">{world.title}</span>
+            {world.button ? <span className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-3.5 text-sm font-semibold text-navy-800 transition-colors group-hover:bg-teal-100 sm:mt-3 sm:min-h-10 sm:px-4">{world.button}<ArrowLeft className="size-4" aria-hidden="true" /></span> : null}
           </Link>
         </li>
       ))}
@@ -48,8 +48,8 @@ export default async function HomePage() {
     <>
       <HeroFrame tall images={[home.hero.image, ...home.hero.slides]} logo={brand.logo} brandName={brand.name} links={navLinks(content)} searchLabel={content.ui.search.button} corner={cards}>
         {home.hero.eyebrow ? <p className="eyebrow on-dark hero-rise">{home.hero.eyebrow}</p> : null}
-        <h1 className="hero-rise mt-3 max-w-4xl text-[clamp(2.75rem,6.4vw,6.5rem)] leading-[1.02]" style={{ "--delay": "120ms" } as CSSProperties}>{home.hero.title}</h1>
-        {home.hero.subtitle ? <p className="hero-rise mt-5 max-w-xl text-lg leading-relaxed text-white/85 sm:text-2xl" style={{ "--delay": "260ms" } as CSSProperties}>{home.hero.subtitle}</p> : null}
+        <h1 className="hero-rise mt-2 max-w-4xl text-[clamp(2.25rem,6.4vw,6.5rem)] leading-[1.04] sm:mt-3" style={{ "--delay": "120ms" } as CSSProperties}>{home.hero.title}</h1>
+        {home.hero.subtitle ? <p className="hero-rise mt-3 max-w-xl text-base leading-relaxed text-white/90 sm:mt-5 sm:text-2xl" style={{ "--delay": "260ms" } as CSSProperties}>{home.hero.subtitle}</p> : null}
       </HeroFrame>
 
       {/* One opening statement beside two photographs. */}

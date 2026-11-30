@@ -22,11 +22,6 @@ type Props = {
   short?: boolean;
   /** Sits in a white notch at the bottom-left corner on a desktop, and under the photograph on phones and tablets. */
   corner?: ReactNode;
-  /**
-   * The title at the top of the photograph, with room left under it for the page's first block to ride up over the photograph
-   * (pull that block up with a negative top margin, as the contact page does). The height then follows the text.
-   */
-  top?: boolean;
   children: ReactNode;
 };
 
@@ -45,7 +40,7 @@ const round = "grid size-11 place-items-center rounded-full bg-white text-navy-8
  * The opening photograph of every page, set in a white frame with rounded corners.
  * The logo sits in a notch cut into the top-right corner; menu, search and pause are round buttons at the top-left.
  */
-export function HeroFrame({ images, logo, brandName, links, searchLabel, tall = false, short = false, corner, top = false, children }: Props) {
+export function HeroFrame({ images, logo, brandName, links, searchLabel, tall = false, short = false, corner, children }: Props) {
   const pathname = usePathname();
   const slides = images.filter((image) => image.src);
   const [active, setActive] = useState(0);
@@ -65,25 +60,19 @@ export function HeroFrame({ images, logo, brandName, links, searchLabel, tall = 
   return (
     <section className="bg-white p-2.5 sm:p-4 lg:p-5">
       <div
-        className={`frame relative isolate overflow-hidden bg-navy-900 text-white ${top ? "" : tall ? "h-[76svh] min-h-[30rem] sm:h-[70svh] lg:h-[calc(100svh-2.5rem)] lg:min-h-[42rem]" : short ? "h-[52svh] min-h-[24rem] lg:h-[62svh] lg:min-h-[32rem]" : "h-[64svh] min-h-[28rem] lg:h-[78svh] lg:min-h-[38rem]"}`}
+        className={`frame relative isolate overflow-hidden bg-lagoon-900 text-white ${tall ? "h-[62svh] min-h-[25rem] sm:h-[70svh] lg:h-[calc(100svh-2.5rem)] lg:min-h-[42rem]" : short ? "h-[52svh] min-h-[24rem] lg:h-[62svh] lg:min-h-[32rem]" : "h-[64svh] min-h-[28rem] lg:h-[78svh] lg:min-h-[38rem]"}`}
         style={{ "--corner-w": "min(40%, 36rem)" } as CSSProperties}
       >
         <div className="absolute inset-0 -z-10">
           {slides.map((image, index) => (
             <div key={image.src} aria-hidden={index !== active} className={`absolute inset-0 transition-opacity duration-[1800ms] ease-in-out ${index === active ? "opacity-100" : "opacity-0"}`}>
               <Image src={image.src} alt={index === active ? image.alt : ""} fill sizes="100vw" priority={index === 0}
-                className={`object-cover ${index === active ? "slide-drift" : ""}`} style={{ animationPlayState: playing || slides.length < 2 ? "running" : "paused" }} />
+                className={`object-cover contrast-[1.06] saturate-[1.18] ${index === active ? "slide-drift" : ""}`} style={{ animationPlayState: playing || slides.length < 2 ? "running" : "paused" }} />
             </div>
           ))}
-          {/* Sea-blue shading rather than black, so the turquoise of the photographs stays bright. */}
-          {top ? (
-            <div className="absolute inset-0 bg-gradient-to-b from-navy-800/80 via-navy-800/30 via-45% to-navy-800/5" />
-          ) : (
-            <>
-              <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-navy-800/35 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-t from-navy-800/85 via-navy-800/10 via-45% to-transparent" />
-            </>
-          )}
+          {/* Lagoon-blue shading rather than black, so the turquoise of the photographs stays bright. */}
+          <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-lagoon-900/35 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-lagoon-800/90 via-lagoon-800/15 via-45% to-transparent" />
         </div>
 
         <div className="notch notch-tr px-4 py-3 sm:px-6 sm:py-4 lg:px-7 lg:py-5">
@@ -117,12 +106,7 @@ export function HeroFrame({ images, logo, brandName, links, searchLabel, tall = 
           ) : null}
         </div>
 
-        {top ? (
-          // In the page's column, so the title lines up with the block riding up under it.
-          <div className="shell relative pb-[14rem] pt-20 sm:pb-[15rem] sm:pt-24 lg:pb-[21rem] lg:pt-32">{children}</div>
-        ) : (
-          <div className={`absolute bottom-0 right-0 w-full p-5 pb-7 sm:p-8 lg:p-12 ${corner ? "lg:w-[calc(100%-var(--corner-w))]" : ""}`}>{children}</div>
-        )}
+        <div className={`absolute bottom-0 right-0 w-full p-5 pb-6 sm:p-8 lg:p-12 ${corner ? "lg:w-[calc(100%-var(--corner-w))]" : ""}`}>{children}</div>
 
         {corner ? <div className="notch notch-bl hidden w-[var(--corner-w)] pr-3 pt-3 lg:block">{corner}</div> : null}
       </div>
