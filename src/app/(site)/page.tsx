@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { ArrowLeft } from "lucide-react";
-import { CtaBand, Faq, SectionHeading, ServicesGrid } from "@/components/sections/shared";
+import { ArrowLeft, Plane } from "lucide-react";
+import { CtaBand, Faq, ProcessSteps, SectionHeading, ServicesGrid } from "@/components/sections/shared";
 import { HeroSlides } from "@/components/ui/HeroSlides";
 import { Marquee } from "@/components/ui/Marquee";
 import { Photo } from "@/components/ui/Photo";
@@ -63,25 +63,20 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Statement */}
+      {/* Statement beside a small collage, then the promises in a turquoise band. */}
       <section className="bg-ice py-24 lg:py-32">
-        <div className="shell">
+        <div className="shell grid items-center gap-14 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
           <Reveal>
-            <p className="eyebrow">VACAY</p>
-            <p className="mt-6 max-w-6xl font-display text-[clamp(2.1rem,5vw,4.75rem)] leading-[1.12] text-navy-800">{home.worlds.title}</p>
+            <p className="eyebrow">נעים להכיר</p>
+            <p className="mt-6 font-display text-[clamp(2.1rem,4.6vw,4.25rem)] leading-[1.12] text-navy-800">{home.worlds.title}</p>
+            <p className="mt-7 max-w-xl text-xl leading-relaxed text-slate">{settings.footer.text}</p>
+            <Link href={routes.about} className="text-link mt-8 text-navy-800">קצת עלינו<ArrowLeft className="size-5" aria-hidden="true" /></Link>
           </Reveal>
-          {home.trust.length ? (
-            <ul className="mt-16 grid grid-cols-2 gap-x-8 lg:grid-cols-4">
-              {home.trust.map((item, index) => (
-                <li key={index}>
-                  <Reveal delay={index * 90} className="border-t border-navy-800/30 py-5">
-                    <span className="block text-sm font-semibold tabular-nums text-teal-700">{two(index)}</span>
-                    <span className="mt-2 block font-display text-2xl leading-tight text-navy-800 sm:text-3xl">{item.title}</span>
-                  </Reveal>
-                </li>
-              ))}
-            </ul>
-          ) : null}
+          <div className="relative mx-auto w-full max-w-lg pb-14 ps-12">
+            <Reveal kind="wipe" className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-foam"><Photo image={home.destinations.items[0]?.image ?? home.hero.image} sizes="(min-width: 1024px) 34vw, 80vw" /></Reveal>
+            <Reveal kind="wipe" delay={220} className="absolute bottom-0 start-0 aspect-square w-[46%] overflow-hidden rounded-full bg-foam ring-8 ring-ice"><Photo image={home.worlds.cruises.image} sizes="(min-width: 1024px) 16vw, 38vw" /></Reveal>
+            <span aria-hidden="true" className="absolute -end-3 top-10 grid size-20 place-items-center rounded-full bg-teal-500 text-white shadow-card"><Plane className="size-9 -rotate-45" strokeWidth={1.5} /></span>
+          </div>
         </div>
       </section>
 
@@ -161,24 +156,7 @@ export default async function HomePage() {
 
       <ServicesGrid services={services} />
 
-      {home.process.steps.length ? (
-        <section className="bg-white py-24 lg:py-32">
-          <div className="shell">
-            <SectionHeading eyebrow="התהליך" title={home.process.title} intro={home.process.intro} />
-            <ol className="mt-16 grid gap-12 lg:grid-cols-3 lg:gap-0">
-              {home.process.steps.map((step, index) => (
-                <li key={index} className="lg:border-e lg:border-navy-800/15 lg:px-10 lg:first:ps-0 lg:last:border-e-0">
-                  <Reveal delay={index * 120}>
-                    <span aria-hidden="true" className="outline-text block font-display text-[7.5rem] leading-none">{index + 1}</span>
-                    <h3 className="mt-6 text-4xl text-navy-800">{step.title}</h3>
-                    <p className="mt-4 text-lg leading-relaxed text-slate">{step.text}</p>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-      ) : null}
+      <ProcessSteps eyebrow="התהליך" title={home.process.title} intro={home.process.intro} steps={home.process.steps} image={home.hero.image} />
 
       {home.testimonials.items.length ? (
         <section className="bg-ice py-24 lg:py-32">

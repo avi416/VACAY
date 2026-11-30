@@ -125,12 +125,6 @@ export const defaultContent: SiteContent = {
       primaryButton: "חופשות בעולם",
       secondaryButton: "עולם הקרוזים",
     },
-    trust: [
-      { icon: "shield", title: "אמינות וביטחון" },
-      { icon: "compass", title: "התאמה אישית לכל חופשה" },
-      { icon: "anchor", title: "מומחיות בקרוזים" },
-      { icon: "headset", title: "שירות אישי וליווי מלא" },
-    ],
     worlds: {
       title: "שני עולמות, חופשה אחת שמתאימה בדיוק לכם",
       vacations: { title: "חופשות בעולם", text: "ערים, חופים, שלג והופעות. בוחרים יעד וסגנון, ואנחנו בונים סביבם חופשה שלמה.", image: img.maldives, button: "לכל היעדים" },

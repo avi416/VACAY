@@ -131,7 +131,6 @@ export const siteModel = group("תוכן האתר", {
       primaryButton: text("כפתור ראשון (חופשות)", { max: 40 }),
       secondaryButton: text("כפתור שני (קרוזים)", { max: 40 }),
     }),
-    trust: list("פס היתרונות", "יתרון", group("יתרון", { icon: icon(), title: text("כותרת", { max: 60 }) }), { max: 4 }),
     worlds: group("שני העולמות", {
       title: text("כותרת", { max: 120 }),
       vacations: group("כרטיס חופשות", { title: text("כותרת", { max: 60 }), text: longText("טקסט", { max: 240 }), image: image("תמונה"), button: text("טקסט הכפתור", { max: 40 }) }),

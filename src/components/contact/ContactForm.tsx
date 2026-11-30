@@ -8,7 +8,7 @@ import { trackMetaLead } from "@/lib/meta-pixel";
 
 type Props = { tripTypes: string[]; button: string; note: string; whatsappNumber: string; brand: string };
 
-const inputClass = "mt-1 block w-full rounded-none border-0 border-b border-navy-800/35 bg-transparent px-0 py-3 text-2xl text-navy-800 placeholder:text-lg placeholder:text-slate/55 transition-colors focus:border-teal-600 focus:outline-none focus:ring-0 aria-[invalid=true]:border-red-600";
+const inputClass = "mt-2 block w-full rounded-sm border border-navy-800/20 bg-ice px-4 py-3.5 text-xl text-navy-800 placeholder:text-lg placeholder:text-slate/55 transition-colors focus:border-teal-600 focus:outline-none focus:ring-0 aria-[invalid=true]:border-red-600";
 
 export function ContactForm({ tripTypes, button, note, whatsappNumber, brand }: Props) {
   const id = useId();

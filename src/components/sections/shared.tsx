@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, ClipboardList, MessageCircle, Plane, Plus, type LucideIcon } from "lucide-react";
 import { BrandIcon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
 import { Rail } from "@/components/ui/Rail";
@@ -77,7 +77,7 @@ export function ServicesGrid({ services }: { services: SiteContent["services"] }
       <div className="shell">
         <SectionHeading eyebrow="מה אפשר לסגור איתנו" title={services.title} intro={services.intro} />
         <div className="mt-14">
-          <PreviewList rows={services.items.map((item) => ({ title: item.title, text: item.text, image: item.image, href: detailHref(routes.services, item) }))} />
+          <PreviewList rows={services.items.map((item) => ({ title: item.title, text: item.text, image: item.image, icon: item.icon, href: detailHref(routes.services, item) }))} />
         </div>
       </div>
     </section>
@@ -224,5 +224,43 @@ export function RailCards<T extends Card>({ items, href, label }: { items: T[]; 
         ))}
       </Rail>
     </div>
+  );
+}
+
+const stepIcons: LucideIcon[] = [MessageCircle, ClipboardList, Plane];
+
+/** How it works: three panels joined by a dotted flight path, over a darkened photograph. */
+export function ProcessSteps({ eyebrow, title, intro, steps, image }: { eyebrow: string; title: string; intro?: string; steps: { title: string; text: string }[]; image?: ImageValue }) {
+  if (!steps.length) return null;
+  return (
+    <section className="metal relative isolate overflow-hidden py-24 lg:py-32">
+      {image?.src ? (
+        <div className="absolute inset-0 -z-10">
+          <Photo image={{ src: image.src, alt: "" }} sizes="100vw" />
+          <div className="absolute inset-0 bg-navy-950/85" />
+        </div>
+      ) : null}
+      <div className="shell">
+        <SectionHeading eyebrow={eyebrow} title={title} intro={intro} dark />
+        <ol className="relative mt-16 grid gap-6 lg:grid-cols-3">
+          <li aria-hidden="true" className="absolute inset-x-[12%] top-10 hidden border-t-2 border-dashed border-teal-300/50 lg:block" />
+          {steps.map((step, index) => {
+            const Glyph = stepIcons[index % stepIcons.length];
+            return (
+              <li key={index} className="relative">
+                <Reveal delay={index * 140} className="h-full">
+                  <span className="relative z-10 mx-auto grid size-20 place-items-center rounded-full bg-teal-500 text-navy-950 shadow-[0_0_0_10px_rgb(2_29_48/0.9)]"><Glyph className="size-9" strokeWidth={1.6} aria-hidden="true" /></span>
+                  <div className="-mt-10 h-full rounded-sm border border-white/15 bg-white/[0.07] px-7 pb-9 pt-16 text-center backdrop-blur-sm">
+                    <span className="text-sm font-semibold tracking-widest text-teal-300">שלב {index + 1}</span>
+                    <h3 className="mt-2 text-4xl text-white">{step.title}</h3>
+                    <p className="mt-4 text-lg leading-relaxed text-white/80">{step.text}</p>
+                  </div>
+                </Reveal>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </section>
   );
 }
