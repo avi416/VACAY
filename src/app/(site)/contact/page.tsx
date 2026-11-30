@@ -34,7 +34,7 @@ export default async function ContactPage() {
           </div>
           <aside className="lg:pt-24">
             <Reveal className="metal rounded-md p-8">
-              <h2 className="text-3xl font-black text-white">{page.side.title}</h2>
+              <h2 className="text-3xl font-medium text-white">{page.side.title}</h2>
               <ul className="mt-6 grid gap-4">
                 {page.side.items.map((item, index) => (
                   <li key={index} className="flex items-start gap-3 text-lg text-white/90"><span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-teal-400 text-navy-950"><Check className="size-3.5" strokeWidth={3} aria-hidden="true" /></span>{item}</li>
@@ -42,7 +42,7 @@ export default async function ContactPage() {
               </ul>
             </Reveal>
             <Reveal delay={120} className="mt-8">
-              <h2 className="text-2xl font-black text-navy-800">{page.side.directTitle}</h2>
+              <h2 className="text-2xl font-medium text-navy-800">{page.side.directTitle}</h2>
               <ul className="mt-4 grid gap-3">
                 {whatsapp ? <li><a href={whatsapp} target="_blank" rel="noopener noreferrer" className={channel}><span className="grid size-12 place-items-center rounded-full bg-[#128c4b] text-white"><BrandIcon name="whatsapp" className="size-6" /></span>וואטסאפ</a></li> : null}
                 {tel ? <li><a href={tel} className={channel}><span className="grid size-12 place-items-center rounded-full bg-navy-800 text-white"><Phone className="size-6" aria-hidden="true" /></span><span dir="ltr">{contact.phone}</span></a></li> : null}

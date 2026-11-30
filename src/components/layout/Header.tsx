@@ -48,7 +48,7 @@ export function Header({ links, logo, brandName, whatsappHref, whatsappLabel }: 
       <div className="shell flex h-20 items-center justify-between gap-6">
         <Link href="/" aria-label={`${brandName}, לעמוד הבית`} className="relative block h-11 w-[11.5rem] shrink-0" onClick={() => setOpen(false)}>
           {current.src ? <Image src={current.src} alt="" fill sizes="184px" priority className="object-contain object-right" />
-            : <span className={`font-display text-3xl font-black ${light ? "text-white" : "text-navy-800"}`}>{brandName}</span>}
+            : <span className={`font-display text-3xl font-medium ${light ? "text-white" : "text-navy-800"}`}>{brandName}</span>}
         </Link>
 
         <nav aria-label="תפריט ראשי" className="hidden lg:block">
@@ -83,7 +83,7 @@ export function Header({ links, logo, brandName, whatsappHref, whatsappLabel }: 
         <nav aria-label="תפריט ראשי בנייד" className="shell flex h-[calc(100dvh-5rem)] flex-col gap-2 overflow-y-auto bg-white pb-10 pt-4">
           {links.map((item) => (
             <Link key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={isActive(item.href) ? "page" : undefined}
-              className={`border-b border-foam py-4 font-display text-3xl font-bold ${isActive(item.href) ? "text-teal-700" : "text-navy-800"}`}>
+              className={`border-b border-foam py-4 font-display text-3xl font-medium ${isActive(item.href) ? "text-teal-700" : "text-navy-800"}`}>
               {item.label}
             </Link>
           ))}

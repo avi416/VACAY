@@ -21,7 +21,7 @@ export function Footer({ content, year }: { content: SiteContent; year: number }
         <div>
           <div className="relative h-14 w-56">
             {brand.logoLight.src ? <Image src={brand.logoLight.src} alt={brand.logoLight.alt || brand.name} fill sizes="224px" className="object-contain object-right" />
-              : <span className="font-display text-4xl font-black">{brand.name}</span>}
+              : <span className="font-display text-4xl font-medium">{brand.name}</span>}
           </div>
           <p className="mt-6 max-w-md text-lg leading-relaxed text-white/80">{footer.text}</p>
           {social.length ? (

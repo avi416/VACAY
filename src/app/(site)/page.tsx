@@ -32,7 +32,7 @@ export default async function HomePage() {
         <div className="shell grid gap-12 pb-16 pt-12 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-16 lg:pb-24 lg:pt-16">
           <div>
             {home.hero.eyebrow ? <p className="eyebrow hero-rise">{home.hero.eyebrow}</p> : null}
-            <h1 className="hero-rise mt-4 text-[clamp(2.9rem,7vw,6rem)] font-black leading-[1.02] text-navy-800" style={{ "--delay": "100ms" } as CSSProperties}>{home.hero.title}</h1>
+            <h1 className="hero-rise mt-4 text-[clamp(2.9rem,7vw,6rem)] font-medium leading-[1.02] text-navy-800" style={{ "--delay": "100ms" } as CSSProperties}>{home.hero.title}</h1>
             {home.hero.subtitle ? <p className="hero-rise mt-7 max-w-xl text-xl leading-relaxed text-slate sm:text-2xl" style={{ "--delay": "200ms" } as CSSProperties}>{home.hero.subtitle}</p> : null}
 
             {/* A plain GET form: works without JavaScript and hands the answers to the contact page. */}
@@ -61,7 +61,7 @@ export default async function HomePage() {
               {home.trust.map((item, index) => (
                 <li key={index} className="flex items-baseline gap-3 py-6 lg:py-8">
                   <span className="text-sm font-bold tabular-nums text-teal-700">{two(index)}</span>
-                  <span className="font-display text-xl font-bold leading-tight text-navy-800 sm:text-2xl">{item.title}</span>
+                  <span className="font-display text-xl font-medium leading-tight text-navy-800 sm:text-2xl">{item.title}</span>
                 </li>
               ))}
             </ul>
@@ -79,7 +79,7 @@ export default async function HomePage() {
                   <span className={`relative block aspect-[16/10] overflow-hidden rounded-sm bg-foam lg:col-span-7 ${index % 2 ? "lg:order-2" : ""}`}><Photo image={world.image} sizes="(min-width: 1024px) 58vw, 100vw" /></span>
                   <span className="block lg:col-span-5">
                     {world.logo.src ? <span className="relative mb-6 block h-14 w-52"><Photo image={{ src: world.logo.src, alt: "" }} sizes="208px" className="!object-contain object-right" /></span> : null}
-                    <span className="block font-display text-5xl font-black text-navy-800 sm:text-6xl">{world.title}</span>
+                    <span className="block font-display text-5xl font-medium text-navy-800 sm:text-6xl">{world.title}</span>
                     <span className="mt-4 block max-w-md text-xl leading-relaxed text-slate">{world.text}</span>
                     {world.button ? <span className="text-link mt-7 text-navy-800">{world.button}<ArrowLeft className="size-5" aria-hidden="true" /></span> : null}
                   </span>
@@ -110,7 +110,7 @@ export default async function HomePage() {
           <div>
             <Reveal>
               <p className="eyebrow on-dark">למה אנחנו</p>
-              <h2 className="mt-3 text-[clamp(2.1rem,4.8vw,3.75rem)] font-black text-white">{home.why.title}</h2>
+              <h2 className="mt-3 text-[clamp(2.1rem,4.8vw,3.75rem)] font-medium text-white">{home.why.title}</h2>
               <p className="mt-6 text-xl leading-relaxed text-white/80">{home.why.text}</p>
             </Reveal>
             {home.why.points.length ? (
@@ -133,8 +133,8 @@ export default async function HomePage() {
               {home.process.steps.map((step, index) => (
                 <li key={index}>
                   <Reveal delay={index * 100} className="border-t-2 border-navy-800 pt-6">
-                    <span aria-hidden="true" className="block font-display text-7xl font-black leading-none text-teal-500">{index + 1}</span>
-                    <h3 className="mt-5 text-3xl font-bold text-navy-800">{step.title}</h3>
+                    <span aria-hidden="true" className="block font-display text-7xl font-medium leading-none text-teal-500">{index + 1}</span>
+                    <h3 className="mt-5 text-3xl font-medium text-navy-800">{step.title}</h3>
                     <p className="mt-3 text-lg leading-relaxed text-slate">{step.text}</p>
                   </Reveal>
                 </li>

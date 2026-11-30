@@ -62,7 +62,7 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand }: 
     return (
       <div ref={done} tabIndex={-1} role="status" className="rounded-md bg-white p-8 text-center shadow-card outline-none ring-1 ring-navy-800/5 sm:p-12">
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#128c4b] text-white"><BrandIcon name="whatsapp" className="size-9" /></span>
-        <h2 className="mt-6 text-4xl font-black text-navy-800">הפרטים מוכנים</h2>
+        <h2 className="mt-6 text-4xl font-medium text-navy-800">הפרטים מוכנים</h2>
         <p className="mx-auto mt-3 max-w-md text-xl leading-relaxed text-slate">ההודעה נפתחה בוואטסאפ. נשאר רק ללחוץ שם על ״שליחה״, ונחזור אליכם בהקדם.</p>
         {whatsappNumber ? <a href={sent} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp mt-8"><BrandIcon name="whatsapp" className="size-5" />לא נפתח? לחצו כאן</a> : null}
         <div><button type="button" onClick={() => { setSent(""); setValues({ ...emptyLead, tripType: tripTypes[0] ?? "" }); }} className="mt-5 inline-block py-2 font-semibold text-teal-700 underline underline-offset-4">מילוי פנייה נוספת</button></div>

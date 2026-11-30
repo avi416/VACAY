@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { CtaBand, PageHero, PhotoCards, SectionHeading, ServicesGrid } from "@/components/sections/shared";
+import { AdvisorBand, CtaBand, PageHero, PhotoCards, SectionHeading, ServicesGrid } from "@/components/sections/shared";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
 import { detailHref } from "@/lib/details";
-import { contactHref, routes, whatsappHref } from "@/lib/links";
+import { contactHref, routes, telHref, whatsappHref } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,7 +20,7 @@ export default async function VacationsPage() {
   return (
     <>
       <PageHero hero={vacations.hero}>
-        <Link href={routes.contact} className="btn btn-primary">{vacations.cta.button || "לשאלון ההתאמה"}<ArrowLeft className="size-5" aria-hidden="true" /></Link>
+        <Link href={routes.contact} className="btn btn-light">{vacations.cta.button || "לשאלון ההתאמה"}<ArrowLeft className="size-5" aria-hidden="true" /></Link>
       </PageHero>
 
       {vacations.types.items.length ? (
@@ -31,6 +31,8 @@ export default async function VacationsPage() {
           </div>
         </section>
       ) : null}
+
+      <AdvisorBand title="לא בטוחים איזו חופשה מתאימה לכם?" text="ספרו לנו בכמה מילים מי נוסע ומה אתם אוהבים, ונחזור אליכם עם כמה רעיונות." whatsappHref={whatsappHref(settings.contact)} phone={settings.contact.phone} tel={telHref(settings.contact)} />
 
       <ServicesGrid services={services} />
 

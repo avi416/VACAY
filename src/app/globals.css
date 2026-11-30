@@ -15,8 +15,8 @@
   --color-gold-500: #b28a3e;
   --color-gold-400: #cda85a;
   --color-gold-300: #e3c88a;
-  --color-ice: #f3f8fa;
-  --color-foam: #e4f0f4;
+  --color-ice: #f6f3ec;
+  --color-foam: #ebe6da;
   --color-ink: #0b2233;
   --color-slate: #48606f;
   --font-display: var(--font-frank), "Times New Roman", serif;
@@ -29,7 +29,7 @@
 
 html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
 p { text-wrap: pretty; }
 :focus-visible { outline: 3px solid var(--color-teal-400); outline-offset: 3px; border-radius: 4px; }
 ::selection { background: var(--color-teal-300); color: var(--color-navy-950); }
@@ -42,7 +42,7 @@ p { text-wrap: pretty; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
   min-height: 3.25rem; padding: 0.75rem 1.6rem; border-radius: 4px;
-  font-weight: 700; font-size: 1.05rem; line-height: 1.2; text-align: center;
+  font-weight: 600; font-size: 1.05rem; line-height: 1.2; text-align: center;
   border: 1.5px solid transparent;
   transition: background-color 0.25s, color 0.25s, border-color 0.25s;
 }

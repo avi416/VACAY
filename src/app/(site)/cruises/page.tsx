@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Anchor, ArrowLeft } from "lucide-react";
-import { CtaBand, PageHero, PhotoCards, SectionHeading } from "@/components/sections/shared";
+import { AdvisorBand, CtaBand, PageHero, PhotoCards, SectionHeading } from "@/components/sections/shared";
 import { Icon } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import { getContent } from "@/lib/content/get";
 import { detailHref } from "@/lib/details";
-import { contactHref, routes, whatsappHref } from "@/lib/links";
+import { contactHref, routes, telHref, whatsappHref } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,8 +21,8 @@ export default async function CruisesPage() {
 
   return (
     <>
-      <PageHero hero={cruises.hero} logo={settings.brand.logoCruises}>
-        <Link href={contactHref("קרוז")} className="btn btn-primary">{cruises.cta.button || "לשאלון ההתאמה"}<ArrowLeft className="size-5" aria-hidden="true" /></Link>
+      <PageHero hero={cruises.hero} logo={settings.brand.logoCruisesLight}>
+        <Link href={contactHref("קרוז")} className="btn btn-light">{cruises.cta.button || "לשאלון ההתאמה"}<ArrowLeft className="size-5" aria-hidden="true" /></Link>
       </PageHero>
 
       {cruises.types.items.length ? (
@@ -38,7 +38,7 @@ export default async function CruisesPage() {
                         <span className="relative block size-full overflow-hidden rounded-full bg-navy-800"><Photo image={item.image} sizes="224px" /></span>
                         <span className="absolute -bottom-3 left-1/2 grid size-14 -translate-x-1/2 place-items-center rounded-full bg-navy-800 text-white ring-4 ring-white"><Icon name={item.icon} className="size-7" /></span>
                       </span>
-                      <span className="mt-8 block font-display text-3xl font-bold text-navy-800">{item.title}</span>
+                      <span className="mt-8 block font-display text-3xl font-medium text-navy-800">{item.title}</span>
                       <span className="mt-2 block max-w-xs text-lg leading-relaxed text-slate">{item.text}</span>
                     </Link>
                   </Reveal>
@@ -48,6 +48,8 @@ export default async function CruisesPage() {
           </div>
         </section>
       ) : null}
+
+      <AdvisorBand title="קרוז ראשון? נעשה לכם סדר" text="חברת שייט, אונייה, סוג חדר ומסלול: נעבור איתכם על הכול בשיחה אחת קצרה." whatsappHref={whatsappHref(settings.contact)} phone={settings.contact.phone} tel={telHref(settings.contact)} />
 
       {cruises.regions.items.length ? (
         <section className="bg-ice py-24">
@@ -88,7 +90,7 @@ export default async function CruisesPage() {
             <ul className="mt-12 grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
               {cruises.lines.items.map((line, index) => (
                 <li key={index}>
-                  <Reveal delay={(index % 4) * 70} className="grid h-full min-h-24 place-items-center border-t-2 border-navy-800 px-4 py-6 text-center font-display text-xl font-bold text-navy-800" >
+                  <Reveal delay={(index % 4) * 70} className="grid h-full min-h-24 place-items-center border-t-2 border-navy-800 px-4 py-6 text-center font-display text-xl font-medium text-navy-800" >
                     <span dir="ltr">{line}</span>
                   </Reveal>
                 </li>

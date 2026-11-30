@@ -41,7 +41,7 @@ export function DetailPage({ item, siblings, base, parentLabel, topic, whatsappH
           </nav>
           <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:items-end lg:gap-16">
             <div>
-              <h1 className="hero-rise text-[clamp(2.75rem,6.4vw,5.5rem)] font-black leading-[1.03] text-navy-800">{item.title}</h1>
+              <h1 className="hero-rise text-[clamp(2.75rem,6.4vw,5.5rem)] font-medium leading-[1.03] text-navy-800">{item.title}</h1>
               {item.lead ? <p className="hero-rise mt-6 max-w-xl text-xl leading-relaxed text-slate sm:text-2xl" style={{ "--delay": "120ms" } as CSSProperties}>{item.lead}</p> : null}
               <div className="hero-rise mt-9 flex flex-wrap gap-4" style={{ "--delay": "240ms" } as CSSProperties}>
                 <Link href={offerHref} className="btn btn-primary">קבלו הצעה<ArrowLeft className="size-5" aria-hidden="true" /></Link>
@@ -64,7 +64,7 @@ export function DetailPage({ item, siblings, base, parentLabel, topic, whatsappH
             <Reveal className="border-t-2 border-navy-800 pt-6">
               {item.highlights.length ? (
                 <>
-                  <h2 className="text-3xl font-black text-navy-800">מה כלול אצלנו</h2>
+                  <h2 className="text-3xl font-medium text-navy-800">מה כלול אצלנו</h2>
                   <ul className="mt-4">
                     {item.highlights.map((highlight, index) => (
                       <li key={index} className="flex items-baseline gap-4 border-b border-navy-800/15 py-3.5 text-lg text-ink"><span className="text-sm font-bold tabular-nums text-teal-700">{two(index)}</span>{highlight}</li>
@@ -96,7 +96,7 @@ export function DetailPage({ item, siblings, base, parentLabel, topic, whatsappH
       {siblings.length ? (
         <section className="bg-ice py-24">
           <div className="shell">
-            <Reveal><h2 className="text-[clamp(2rem,4.4vw,3.25rem)] font-black text-navy-800">אולי יעניין אתכם גם</h2></Reveal>
+            <Reveal><h2 className="text-[clamp(2rem,4.4vw,3.25rem)] font-medium text-navy-800">אולי יעניין אתכם גם</h2></Reveal>
             <PhotoCards items={siblings.slice(0, 3)} href={(sibling) => detailHref(base, sibling)} />
           </div>
         </section>
