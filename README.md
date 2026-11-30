@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VACAY — אתר וניהול תוכן
 
-## Getting Started
+Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, בעברית ומימין לשמאל. התוכן, התמונות והפניות נשמרים ב־Firebase, וכל התוכן ניתן לעריכה מ־`/admin`.
 
-First, run the development server:
+## הרצה
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev -- -p 3100   # http://localhost:3100
+npm run check            # lint, בדיקת טיפוסים ו-build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+בלי משתני Firebase, `npm run dev` עובד ב**מצב מקומי**: התוכן נשמר בקבצים תחת `.data`, תמונות תחת `public/uploads`, והכניסה ל־`/admin` היא בלחיצה, בלי חשבון. המצב הזה קיים רק ב־`next dev` ואינו זמין ב־production.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## עמודים
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`/` בית · `/vacations` חופשות בעולם · `/cruises` עולם הקרוזים · `/about` מי אנחנו · `/contact` צור קשר · `/privacy` · `/accessibility` · `/admin` ניהול.
 
-## Learn More
+## איך התוכן בנוי
 
-To learn more about Next.js, take a look at the following resources:
+- `src/lib/content/model.ts` — הגדרה אחת של כל שדה שניתן לערוך. ממנה נגזרים הטיפוס `SiteContent`, בדיקות הפרסום ומסכי העריכה. כדי להוסיף שדה: מוסיפים אותו כאן, נותנים לו ערך ב־`defaults.ts` ומציגים אותו בעמוד.
+- `src/lib/content/defaults.ts` — התוכן ההתחלתי. האתר מציג אותו עד הפרסום הראשון מהניהול.
+- `src/lib/store` — שמירה ב־Firestore (או בקבצים במצב מקומי): `site/draft`, `site/published`, `leads`.
+- האתר קורא את `site/published` בשרת עם מטמון. פרסום מהניהול מרענן את המטמון מיד.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## ניהול (`/admin`)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- עריכת כל הטקסטים, התמונות והרשימות (הוספה, מחיקה, שינוי סדר).
+- ״שמירת טיוטה״ לא משנה את האתר. ״פרסום באתר״ בודק את התוכן ומפרסם את כולו.
+- ״פניות״: כל מי שמילא את השאלון, עם סטטוס, וואטסאפ וטלפון בלחיצה.
+- הכניסה עם חשבון Google שמופיע ב־`ADMIN_EMAILS`. כל פעולה נבדקת בשרת.
 
-## Deploy on Vercel
+## חיבור ל־Firebase (פעם אחת)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. ליצור פרויקט Firebase ללקוחה, ולהפעיל בו **Firestore**, **Storage** ו־**Authentication** עם ספק Google.
+2. ב־Authentication > Settings > Authorized domains להוסיף את הדומיין של האתר.
+3. להעתיק את `.env.example` ל־`.env.local` ולמלא (ובהמשך אותם ערכים ב־Vercel).
+4. לפרוס את הכללים:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   ```bash
+   npx firebase-tools deploy --only firestore:rules,storage --project <project-id>
+   ```
+
+5. להיכנס ל־`/admin`, לבדוק את התוכן וללחוץ ״פרסום באתר״.
+
+## פניות ו־WhatsApp
+
+הטופס ב־`/contact` שומר את הפנייה (מוצגת ב״פניות״) ופותח את WhatsApp עם הודעה מוכנה למספר שמוגדר בניהול. אם השמירה נכשלת, הגולש עדיין מגיע ל־WhatsApp.
+
+## פרסום ומדידה
+
+- Meta Pixel: מזינים את המזהה בניהול (הגדרות כלליות > פרסום ומדידה). הפיקסל נטען רק אחרי אישור עוגיות, ושולח `PageView` ו־`Lead` בלי פרטי הגולש.
+- `SITE_URL` קובע את הכתובת הקנונית, את `sitemap.xml` ואת `robots.txt`.
+
+## לפני עלייה לאוויר
+
+- להחליף את תמונות ה־Unsplash הזמניות בתמונות של הלקוחה (מהניהול).
+- להשלים ולאשר את מדיניות הפרטיות ואת הצהרת הנגישות, ואת פרטי העסק.
+- לוודא שהטענות על חברות השייט נכונות ושמותר להציג את שמותיהן.
+- קובצי הלוגו המקוריים נמצאים ב־`brand-source`. הגרסאות השקופות ב־`public/brand` הופקו מהם.
