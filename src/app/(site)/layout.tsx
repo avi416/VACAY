@@ -32,7 +32,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <main id="main" tabIndex={-1} className="outline-none">{children}</main>
       <Footer content={content} year={year} />
       <FloatingActions whatsappHref={whatsapp} />
-      <CookieConsent />
+      <CookieConsent texts={content.ui.cookies} />
       <MetaPixel pixelId={marketing.metaPixelId} />
       <JsonLd content={content} />
     </>

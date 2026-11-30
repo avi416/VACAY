@@ -26,8 +26,8 @@ async function Detail({ params }: Pick<Props, "params">) {
   const found = findDetail(content, routes.services, slug);
   if (!found) notFound();
   return (
-    <DetailPage item={found.item} siblings={found.siblings} base={routes.services} parentLabel={"השירותים שלנו"}
-      topic={found.item.title} cta={content.home.cta} />
+    <DetailPage item={found.item} siblings={found.siblings} base={routes.services} parentLabel={content.settings.navigation.services}
+      topic={found.item.title} cta={content.services.cta} labels={content.ui.detail} homeLabel={content.settings.navigation.home} />
   );
 }
 

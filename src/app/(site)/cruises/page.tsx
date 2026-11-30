@@ -28,7 +28,7 @@ export default async function CruisesPage() {
       {cruises.types.items.length ? (
         <section className="bg-ice py-24 lg:py-32">
           <div className="shell">
-            <Statement eyebrow="סגנון ההפלגה" title={cruises.types.title} text={cruises.types.intro} />
+            <Statement eyebrow={cruises.types.eyebrow} title={cruises.types.title} text={cruises.types.intro} />
             <Mosaic items={cruises.types.items} href={(item) => detailHref(routes.cruises, item)} />
           </div>
         </section>
@@ -37,7 +37,7 @@ export default async function CruisesPage() {
       {cruises.regions.items.length ? (
         <section className="bg-white py-24 lg:py-32">
           <div className="shell">
-            <SectionHeading eyebrow="מסלולים" title={cruises.regions.title} intro={cruises.regions.intro} />
+            <SectionHeading eyebrow={cruises.regions.eyebrow} title={cruises.regions.title} intro={cruises.regions.intro} />
             <RailCards items={cruises.regions.items} label={cruises.regions.title} href={(item) => detailHref(routes.cruises, item)} />
           </div>
         </section>
@@ -51,7 +51,7 @@ export default async function CruisesPage() {
           </div>
           <div>
             <Reveal>
-              <p className="eyebrow on-dark">שילוב בטיול</p>
+              {cruises.combine.eyebrow ? <p className="eyebrow on-dark">{cruises.combine.eyebrow}</p> : null}
               <h2 className="mt-4 text-[clamp(2.4rem,5.4vw,4.75rem)] leading-[1.05] text-white">{cruises.combine.title}</h2>
               <p className="mt-8 text-xl leading-relaxed text-white/80 sm:text-2xl">{cruises.combine.text}</p>
             </Reveal>
@@ -70,21 +70,21 @@ export default async function CruisesPage() {
                 </ul>
               </>
             ) : null}
-            <Link href={contactHref("קרוז בשילוב טיול קיים")} className="btn btn-light mt-8">בדקו לי מסלול<ArrowLeft className="size-5" aria-hidden="true" /></Link>
+            <Link href={contactHref("קרוז בשילוב טיול קיים")} className="btn btn-light mt-8">{cruises.combine.button}<ArrowLeft className="size-5" aria-hidden="true" /></Link>
           </div>
         </div>
       </section>
 
       {cruises.lines.items.length ? (
         <section className="bg-white pt-24 lg:pt-32">
-          <div className="shell"><SectionHeading eyebrow="חברות השייט" title={cruises.lines.title} intro={cruises.lines.intro} /></div>
+          <div className="shell"><SectionHeading eyebrow={cruises.lines.eyebrow} title={cruises.lines.title} intro={cruises.lines.intro} /></div>
           <div className="mt-6"><Marquee words={cruises.lines.items} /></div>
         </section>
       ) : null}
 
-      <AdvisorBand title="קרוז ראשון? נעשה לכם סדר" text="חברת שייט, אונייה, סוג חדר ומסלול: נעבור איתכם על הכול בשיחה אחת קצרה." whatsappHref={whatsappHref(settings.contact)} phone={settings.contact.phone} tel={telHref(settings.contact)} />
+      <AdvisorBand title={cruises.advisor.title} text={cruises.advisor.text} button={content.ui.contact.whatsappButton} whatsappHref={whatsappHref(settings.contact)} phone={settings.contact.phone} tel={telHref(settings.contact)} />
       <div className="bg-white pt-24" />
-      <CtaBand cta={cruises.cta} image={cruises.combine.image} />
+      <CtaBand cta={cruises.cta} />
     </>
   );
 }

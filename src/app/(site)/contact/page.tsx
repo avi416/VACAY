@@ -31,7 +31,7 @@ export default async function ContactPage() {
           {/* Stays in view beside the form: who you are writing to, and the direct ways to reach them. */}
           <div className="lg:sticky lg:top-28 lg:self-start">
             <Reveal>
-              <p className="eyebrow">שאלון התאמה</p>
+              {page.form.eyebrow ? <p className="eyebrow">{page.form.eyebrow}</p> : null}
               <h2 className="mt-4 text-[clamp(2.4rem,5vw,4.5rem)] leading-[1.04] text-navy-800">{page.form.title}</h2>
               {page.form.intro ? <p className="mt-6 max-w-lg text-xl leading-relaxed text-slate">{page.form.intro}</p> : null}
             </Reveal>
@@ -43,7 +43,7 @@ export default async function ContactPage() {
                   <li>
                     <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={`${tile} bg-[#128c4b]`}>
                       <span className="flex items-center justify-between"><BrandIcon name="whatsapp" className="size-9" /><ArrowLeft className="size-5 transition-transform duration-300 group-hover:-translate-x-1.5" aria-hidden="true" /></span>
-                      <span><span className="block text-sm font-semibold text-white/80">וואטסאפ</span><span className="block font-display text-3xl leading-tight">שלחו לנו הודעה</span></span>
+                      <span><span className="block text-sm font-semibold text-white/80">{page.side.whatsappLabel}</span><span className="block font-display text-3xl leading-tight">{page.side.whatsappText}</span></span>
                     </a>
                   </li>
                 ) : null}
@@ -51,7 +51,7 @@ export default async function ContactPage() {
                   <li>
                     <a href={tel} className={`${tile} bg-navy-800`}>
                       <span className="flex items-center justify-between"><Phone className="size-8 text-teal-300" aria-hidden="true" /><ArrowLeft className="size-5 transition-transform duration-300 group-hover:-translate-x-1.5" aria-hidden="true" /></span>
-                      <span><span className="block text-sm font-semibold text-white/80">טלפון</span><span dir="ltr" className="block text-right font-display text-3xl leading-tight">{contact.phone}</span></span>
+                      <span><span className="block text-sm font-semibold text-white/80">{page.side.phoneLabel}</span><span dir="ltr" className="block text-right font-display text-3xl leading-tight">{contact.phone}</span></span>
                     </a>
                   </li>
                 ) : null}
@@ -68,7 +68,7 @@ export default async function ContactPage() {
 
             {page.side.items.length ? (
               <Reveal delay={200} className="relative mt-10 overflow-hidden rounded-sm bg-navy-900 p-7 text-white">
-                <div className="absolute inset-0 opacity-35"><Photo image={{ src: home.why.image.src, alt: "" }} sizes="(min-width: 1024px) 40vw, 100vw" /></div>
+                <div className="absolute inset-0 opacity-35"><Photo image={{ src: page.side.image.src, alt: "" }} sizes="(min-width: 1024px) 40vw, 100vw" /></div>
                 <div className="relative">
                   <h2 className="text-3xl">{page.side.title}</h2>
                   <ul className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -82,12 +82,12 @@ export default async function ContactPage() {
           </div>
 
           <div className="rounded-sm bg-white p-6 shadow-card sm:p-10 lg:p-12">
-            <ContactForm tripTypes={page.form.tripTypes} button={page.form.button} note={page.form.note} whatsappNumber={whatsapp ? contact.whatsapp : ""} brand={brand.name} />
+            <ContactForm tripTypes={page.form.tripTypes} button={page.form.button} note={page.form.note} whatsappNumber={whatsapp ? contact.whatsapp : ""} brand={brand.name} t={content.ui.form} />
           </div>
         </div>
       </section>
 
-      <ProcessSteps eyebrow="מה קורה אחרי ששולחים" title={home.process.title} steps={home.process.steps} image={page.hero.image} />
+      <ProcessSteps eyebrow={page.after.eyebrow} title={home.process.title} steps={home.process.steps} stepLabel={home.process.stepLabel} image={page.after.image} />
     </>
   );
 }

@@ -12,16 +12,16 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ServicesPage() {
   const content = await getContent();
-  const { services, home } = content;
+  const { services } = content;
   return (
     <>
       <section className="bg-ice pb-24 pt-36">
         <div className="shell">
-          <Statement as="h1" eyebrow="השירותים שלנו" title={services.title} text={services.intro} />
+          <Statement as="h1" eyebrow={services.pageEyebrow} title={services.title} text={services.intro} />
           <Mosaic items={services.items} href={(item) => detailHref(routes.services, item)} />
         </div>
       </section>
-      <CtaBand cta={home.cta} image={home.hero.image} />
+      <CtaBand cta={services.cta} />
     </>
   );
 }

@@ -22,7 +22,7 @@ export default async function VacationsPage() {
       {vacations.types.items.length ? (
         <section className="bg-ice py-24 lg:py-32">
           <div className="shell">
-            <Statement eyebrow="סגנון החופשה" title={vacations.types.title} text={vacations.types.intro} />
+            <Statement eyebrow={vacations.types.eyebrow} title={vacations.types.title} text={vacations.types.intro} />
             <Mosaic items={vacations.types.items} href={(item) => detailHref(routes.vacations, item)} />
           </div>
         </section>
@@ -33,16 +33,16 @@ export default async function VacationsPage() {
       {vacations.regions.items.length ? (
         <section className="bg-white py-24 lg:py-32">
           <div className="shell">
-            <SectionHeading eyebrow="יעדים" title={vacations.regions.title} intro={vacations.regions.intro} />
+            <SectionHeading eyebrow={vacations.regions.eyebrow} title={vacations.regions.title} intro={vacations.regions.intro} />
             <RailCards items={vacations.regions.items} label={vacations.regions.title} href={(item) => detailHref(routes.vacations, item)} />
           </div>
         </section>
       ) : null}
 
-      <AdvisorBand title="לא בטוחים איזו חופשה מתאימה לכם?" text="ספרו לנו בכמה מילים מי נוסע ומה אתם אוהבים, ונחזור אליכם עם כמה רעיונות." whatsappHref={whatsappHref(settings.contact)} phone={settings.contact.phone} tel={telHref(settings.contact)} />
+      <AdvisorBand title={vacations.advisor.title} text={vacations.advisor.text} button={content.ui.contact.whatsappButton} whatsappHref={whatsappHref(settings.contact)} phone={settings.contact.phone} tel={telHref(settings.contact)} />
 
       <ServicesGrid services={services} />
-      <CtaBand cta={vacations.cta} image={vacations.hero.image} />
+      <CtaBand cta={vacations.cta} />
     </>
   );
 }

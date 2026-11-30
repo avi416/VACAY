@@ -50,7 +50,7 @@ export function PageHero({ hero, logo, children }: { hero: HeroContent; logo?: I
 }
 
 /** A pause in the middle of a page: a person to talk to, for visitors who are not sure yet. */
-export function AdvisorBand({ title, text, whatsappHref, phone, tel }: { title: string; text: string; whatsappHref: string; phone: string; tel: string }) {
+export function AdvisorBand({ title, text, button, whatsappHref, phone, tel }: { title: string; text: string; button: string; whatsappHref: string; phone: string; tel: string }) {
   return (
     <section className="bg-white">
       <div className="shell">
@@ -60,7 +60,7 @@ export function AdvisorBand({ title, text, whatsappHref, phone, tel }: { title: 
             <p className="mt-3 max-w-xl text-xl leading-relaxed text-slate">{text}</p>
           </div>
           <div className="flex flex-wrap gap-4 lg:justify-end">
-            {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp"><BrandIcon name="whatsapp" className="size-5" />שלחו לנו וואטסאפ</a> : null}
+            {whatsappHref ? <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp"><BrandIcon name="whatsapp" className="size-5" />{button}</a> : null}
             {tel ? <a href={tel} className="btn btn-outline"><span dir="ltr">{phone}</span></a> : null}
           </div>
         </Reveal>
@@ -75,7 +75,7 @@ export function ServicesGrid({ services }: { services: SiteContent["services"] }
   return (
     <section className="bg-ice py-24 lg:py-32">
       <div className="shell">
-        <SectionHeading eyebrow="מה אפשר לסגור איתנו" title={services.title} intro={services.intro} />
+        <SectionHeading eyebrow={services.eyebrow} title={services.title} intro={services.intro} />
         <div className="mt-14">
           <PreviewList rows={services.items.map((item) => ({ title: item.title, text: item.text, image: item.image, icon: item.icon, href: detailHref(routes.services, item) }))} />
         </div>
@@ -123,7 +123,7 @@ export function Faq({ faq }: { faq: SiteContent["home"]["faq"] }) {
     <section className="bg-white py-24">
       <div className="shell grid gap-12 lg:grid-cols-[1fr_1.6fr]">
         <Reveal>
-          <p className="eyebrow">טוב לדעת</p>
+          {faq.eyebrow ? <p className="eyebrow">{faq.eyebrow}</p> : null}
           <h2 className="mt-3 text-[clamp(2.1rem,4.8vw,3.75rem)] font-medium text-navy-800">{faq.title}</h2>
         </Reveal>
         <div className="border-t border-navy-800/20">
@@ -142,10 +142,11 @@ export function Faq({ faq }: { faq: SiteContent["home"]["faq"] }) {
   );
 }
 
-export function CtaBand({ cta, image }: { cta: { title: string; text: string; button: string }; image?: ImageValue }) {
+export function CtaBand({ cta }: { cta: { title: string; text: string; button: string; image: ImageValue } }) {
+  const image = cta.image;
   return (
     <section className="metal relative isolate overflow-hidden">
-      {image?.src ? (
+      {image.src ? (
         <div className="absolute inset-0 -z-10">
           <Photo image={{ src: image.src, alt: "" }} sizes="100vw" />
           <div className="absolute inset-0 bg-navy-950/75" />
@@ -230,7 +231,7 @@ export function RailCards<T extends Card>({ items, href, label }: { items: T[]; 
 const stepIcons: LucideIcon[] = [MessageCircle, ClipboardList, Plane];
 
 /** How it works: three panels joined by a dotted flight path, over a darkened photograph. */
-export function ProcessSteps({ eyebrow, title, intro, steps, image }: { eyebrow: string; title: string; intro?: string; steps: { title: string; text: string }[]; image?: ImageValue }) {
+export function ProcessSteps({ eyebrow, title, intro, steps, stepLabel, image }: { eyebrow: string; title: string; intro?: string; steps: { title: string; text: string }[]; stepLabel: string; image?: ImageValue }) {
   if (!steps.length) return null;
   return (
     <section className="metal relative isolate overflow-hidden py-24 lg:py-32">
@@ -251,7 +252,7 @@ export function ProcessSteps({ eyebrow, title, intro, steps, image }: { eyebrow:
                 <Reveal delay={index * 140} className="h-full">
                   <span className="relative z-10 mx-auto grid size-20 place-items-center rounded-full bg-teal-500 text-navy-950 shadow-[0_0_0_10px_rgb(2_29_48/0.9)]"><Glyph className="size-9" strokeWidth={1.6} aria-hidden="true" /></span>
                   <div className="-mt-10 h-full rounded-sm border border-white/15 bg-white/[0.07] px-7 pb-9 pt-16 text-center backdrop-blur-sm">
-                    <span className="text-sm font-semibold tracking-widest text-teal-300">שלב {index + 1}</span>
+                    <span className="text-sm font-semibold tracking-widest text-teal-300">{stepLabel} {index + 1}</span>
                     <h3 className="mt-2 text-4xl text-white">{step.title}</h3>
                     <p className="mt-4 text-lg leading-relaxed text-white/80">{step.text}</p>
                   </div>

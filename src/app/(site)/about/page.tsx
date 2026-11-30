@@ -26,7 +26,7 @@ export default async function AboutPage() {
       <section className="bg-ice py-24 lg:py-32">
         <div className="shell">
           <Reveal>
-            <p className="eyebrow">הסיפור שלנו</p>
+            {about.story.eyebrow ? <p className="eyebrow">{about.story.eyebrow}</p> : null}
             <h2 className="mt-4 text-[clamp(2.4rem,5.4vw,4.75rem)] leading-[1.05] text-navy-800">{about.story.title}</h2>
             {lead ? <p className="mt-10 max-w-5xl font-display text-[clamp(1.6rem,3.2vw,2.75rem)] leading-[1.3] text-navy-800">{lead}</p> : null}
           </Reveal>
@@ -45,7 +45,7 @@ export default async function AboutPage() {
         <section className="metal on-dark py-24 lg:py-32">
           <div className="shell grid gap-12 lg:grid-cols-[1fr_1.6fr] lg:gap-24">
             <Reveal className="lg:sticky lg:top-28 lg:self-start">
-              <p className="eyebrow on-dark">הערכים שלנו</p>
+              {about.values.eyebrow ? <p className="eyebrow on-dark">{about.values.eyebrow}</p> : null}
               <h2 className="mt-4 text-[clamp(2.4rem,5.4vw,4.75rem)] leading-[1.05] text-white">{about.values.title}</h2>
             </Reveal>
             <ul>
@@ -66,7 +66,7 @@ export default async function AboutPage() {
       ) : null}
 
       <ServicesGrid services={services} />
-      <CtaBand cta={about.cta} image={about.hero.image} />
+      <CtaBand cta={about.cta} />
     </>
   );
 }

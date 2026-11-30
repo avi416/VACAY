@@ -4,13 +4,14 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { saveLead } from "@/app/(site)/contact/actions";
 import { BrandIcon } from "@/components/ui/Icon";
 import { emptyLead, leadMessage, validateLead, type LeadErrors, type LeadValues } from "@/lib/lead";
+import type { SiteContent } from "@/lib/content/model";
 import { trackMetaLead } from "@/lib/meta-pixel";
 
-type Props = { tripTypes: string[]; button: string; note: string; whatsappNumber: string; brand: string };
+type Props = { tripTypes: string[]; button: string; note: string; whatsappNumber: string; brand: string; t: SiteContent["ui"]["form"] };
 
 const inputClass = "mt-2 block w-full rounded-sm border border-navy-800/20 bg-ice px-4 py-3.5 text-xl text-navy-800 placeholder:text-lg placeholder:text-slate/55 transition-colors focus:border-teal-600 focus:outline-none focus:ring-0 aria-[invalid=true]:border-red-600";
 
-export function ContactForm({ tripTypes, button, note, whatsappNumber, brand }: Props) {
+export function ContactForm({ tripTypes, button, note, whatsappNumber, brand, t }: Props) {
   const id = useId();
   const [values, setValues] = useState<LeadValues>({ ...emptyLead, tripType: tripTypes[0] ?? "" });
   const [errors, setErrors] = useState<LeadErrors>({});
@@ -62,10 +63,10 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand }: 
     return (
       <div ref={done} tabIndex={-1} role="status" className="border-t-2 border-navy-800 py-12 text-center outline-none">
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#128c4b] text-white"><BrandIcon name="whatsapp" className="size-9" /></span>
-        <h2 className="mt-6 text-4xl font-medium text-navy-800">הפרטים מוכנים</h2>
-        <p className="mx-auto mt-3 max-w-md text-xl leading-relaxed text-slate">ההודעה נפתחה בוואטסאפ. נשאר רק ללחוץ שם על ״שליחה״, ונחזור אליכם בהקדם.</p>
-        {whatsappNumber ? <a href={sent} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp mt-8"><BrandIcon name="whatsapp" className="size-5" />לא נפתח? לחצו כאן</a> : null}
-        <div><button type="button" onClick={() => { setSent(""); setValues({ ...emptyLead, tripType: tripTypes[0] ?? "" }); }} className="mt-5 inline-block py-2 font-semibold text-teal-700 underline underline-offset-4">מילוי פנייה נוספת</button></div>
+        <h2 className="mt-6 text-4xl font-medium text-navy-800">{t.successTitle}</h2>
+        <p className="mx-auto mt-3 max-w-md text-xl leading-relaxed text-slate">{t.successText}</p>
+        {whatsappNumber ? <a href={sent} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp mt-8"><BrandIcon name="whatsapp" className="size-5" />{t.successButton}</a> : null}
+        <div><button type="button" onClick={() => { setSent(""); setValues({ ...emptyLead, tripType: tripTypes[0] ?? "" }); }} className="mt-5 inline-block py-2 font-semibold text-teal-700 underline underline-offset-4">{t.again}</button></div>
       </div>
     );
   }
@@ -93,28 +94,28 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand }: 
       ) : null}
 
       <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
-        {step("01", "מי אתם")}
+        {step("01", t.step1)}
         <div>
-          <label htmlFor={`${id}-name`} className={label}>שם מלא <span aria-hidden="true" className="text-teal-600">*</span></label>
+          <label htmlFor={`${id}-name`} className={label}>{t.name} <span aria-hidden="true" className="text-teal-600">*</span></label>
           <input {...field("name")} type="text" required autoComplete="name" value={values.name} onChange={(event) => set("name", event.target.value)} className={inputClass} />
           {error("name")}
         </div>
         <div>
-          <label htmlFor={`${id}-phone`} className={label}>טלפון / וואטסאפ <span aria-hidden="true" className="text-teal-600">*</span></label>
+          <label htmlFor={`${id}-phone`} className={label}>{t.phone} <span aria-hidden="true" className="text-teal-600">*</span></label>
           <input {...field("phone")} type="tel" required dir="ltr" inputMode="tel" autoComplete="tel" value={values.phone} onChange={(event) => set("phone", event.target.value)} className={`${inputClass} text-right`} />
           {error("phone")}
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor={`${id}-email`} className={label}>דוא״ל</label>
+          <label htmlFor={`${id}-email`} className={label}>{t.email}</label>
           <input {...field("email")} type="email" dir="ltr" autoComplete="email" value={values.email} onChange={(event) => set("email", event.target.value)} className={`${inputClass} text-right`} />
           {error("email")}
         </div>
 
         <div className="mt-6 sm:col-span-2" />
-        {step("02", "החופשה")}
+        {step("02", t.step2)}
         {tripTypes.length ? (
           <fieldset className="sm:col-span-2">
-            <legend className={label}>מה תרצו לתכנן?</legend>
+            <legend className={label}>{t.tripType}</legend>
             <div className="mt-2 flex flex-wrap gap-3">
               {tripTypes.map((option) => (
                 <label key={option} className="cursor-pointer">
@@ -127,35 +128,35 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand }: 
         ) : null}
 
         <div className="sm:col-span-2">
-          <label htmlFor={`${id}-destination`} className={label}>יעד או סגנון מועדף</label>
-          <input {...field("destination")} type="text" value={values.destination} onChange={(event) => set("destination", event.target.value)} placeholder="למשל: יוון, קרוז בים התיכון, חופשת סקי" className={inputClass} />
+          <label htmlFor={`${id}-destination`} className={label}>{t.destination}</label>
+          <input {...field("destination")} type="text" value={values.destination} onChange={(event) => set("destination", event.target.value)} placeholder={t.destinationPlaceholder} className={inputClass} />
           {error("destination")}
         </div>
         <div className="mt-6 sm:col-span-2" />
-        {step("03", "מי נוסע ומתי")}
+        {step("03", t.step3)}
         <div>
-          <label htmlFor={`${id}-travelers`} className={label}>מספר נוסעים <span aria-hidden="true" className="text-teal-600">*</span></label>
+          <label htmlFor={`${id}-travelers`} className={label}>{t.travelers} <span aria-hidden="true" className="text-teal-600">*</span></label>
           <input {...field("travelers")} type="text" required inputMode="numeric" value={values.travelers} onChange={(event) => set("travelers", event.target.value.replace(/[^0-9]/g, "").slice(0, 3))} className={inputClass} />
           {error("travelers")}
         </div>
         <div>
-          <label htmlFor={`${id}-party`} className={label}>הרכב הנוסעים</label>
-          <input {...field("party")} type="text" value={values.party} onChange={(event) => set("party", event.target.value)} placeholder="זוג, משפחה עם ילדים, חברים" className={inputClass} />
+          <label htmlFor={`${id}-party`} className={label}>{t.party}</label>
+          <input {...field("party")} type="text" value={values.party} onChange={(event) => set("party", event.target.value)} placeholder={t.partyPlaceholder} className={inputClass} />
           {error("party")}
         </div>
         <div>
-          <label htmlFor={`${id}-dates`} className={label}>מועד מועדף</label>
-          <input {...field("dates")} type="text" value={values.dates} onChange={(event) => set("dates", event.target.value)} placeholder="למשל: אוגוסט, שבוע בפסח" className={inputClass} />
+          <label htmlFor={`${id}-dates`} className={label}>{t.dates}</label>
+          <input {...field("dates")} type="text" value={values.dates} onChange={(event) => set("dates", event.target.value)} placeholder={t.datesPlaceholder} className={inputClass} />
           {error("dates")}
         </div>
         <div>
-          <label htmlFor={`${id}-flexible`} className={label}>גמישות בתאריכים</label>
+          <label htmlFor={`${id}-flexible`} className={label}>{t.flexible}</label>
           <select {...field("flexible")} value={values.flexible} onChange={(event) => set("flexible", event.target.value as LeadValues["flexible"])} className={inputClass}>
             <option value="">בחירה</option><option value="כן">כן</option><option value="לא">לא</option><option value="טרם החלטנו">טרם החלטנו</option>
           </select>
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor={`${id}-notes`} className={label}>בקשות מיוחדות</label>
+          <label htmlFor={`${id}-notes`} className={label}>{t.notes}</label>
           <textarea {...field("notes")} rows={4} value={values.notes} onChange={(event) => set("notes", event.target.value)} className={inputClass} />
           {error("notes")}
         </div>

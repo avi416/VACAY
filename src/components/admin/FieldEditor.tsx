@@ -5,21 +5,22 @@ import { ArrowDown, ArrowUp, ChevronDown, ImagePlus, Plus, Trash2 } from "lucide
 import { uploadImageAction } from "@/app/admin/actions";
 import { emptyValue, type Field, type ImageValue } from "@/lib/content/fields";
 
-type Props = { field: Field; value: unknown; onChange: (value: unknown) => void; label?: string };
+/** `reveal` is the path of keys to a field found by the search: panels on the way open, and the field itself is highlighted. */
+type Props = { field: Field; value: unknown; onChange: (value: unknown) => void; label?: string; reveal?: string[] };
 
 const input = "mt-1.5 block w-full rounded-xl border border-navy-800/25 bg-white px-4 py-3 text-lg text-ink focus:border-teal-500 focus:outline-none focus:ring-4 focus:ring-teal-400/25";
 const help = "mt-1 text-sm leading-snug text-slate";
 const iconButton = "grid size-11 place-items-center rounded-lg border border-navy-800/15 bg-white text-navy-800 hover:bg-foam disabled:opacity-35";
 
 /** Draws the right editor for any field of the content model. */
-export function FieldEditor({ field, value, onChange, label = field.label }: Props) {
+export function FieldEditor({ field, value, onChange, label = field.label, reveal }: Props) {
   const id = useId();
   switch (field.kind) {
     case "text": {
       const textValue = value as string;
       const over = textValue.length > field.max;
       return (
-        <div>
+        <div data-target={reveal && reveal.length === 0 ? "" : undefined} className="rounded-xl data-[target]:bg-amber-50 data-[target]:p-3 data-[target]:ring-4 data-[target]:ring-amber-300">
           <div className="flex items-baseline justify-between gap-3">
             <label htmlFor={id} className="text-lg font-bold text-navy-800">{label}</label>
             {textValue.length > field.max * 0.85 ? <span className={`shrink-0 text-sm tabular-nums ${over ? "font-bold text-red-700" : "text-slate"}`}>{over ? `ארוך מדי: ${textValue.length} מתוך ${field.max}` : `${textValue.length} מתוך ${field.max} תווים`}</span> : null}
@@ -47,16 +48,17 @@ export function FieldEditor({ field, value, onChange, label = field.label }: Pro
         </div>
       );
     case "image":
-      return <ImageEditor label={label} help={field.help} value={value as ImageValue} onChange={onChange} />;
+      return <div data-target={reveal && reveal.length === 0 ? "" : undefined} className="rounded-xl data-[target]:bg-amber-50 data-[target]:p-3 data-[target]:ring-4 data-[target]:ring-amber-300"><ImageEditor label={label} help={field.help} value={value as ImageValue} onChange={onChange} /></div>;
     case "group": {
       const record = value as Record<string, unknown>;
       return (
         <div className="grid gap-5">
           {field.help ? <p className={help}>{field.help}</p> : null}
           {Object.entries(field.fields as Record<string, Field>).map(([key, child]) => {
-            const editor = <FieldEditor field={child} value={record[key]} onChange={(next) => onChange({ ...record, [key]: next })} />;
+            const onPath = reveal?.[0] === key;
+            const editor = <FieldEditor field={child} value={record[key]} onChange={(next) => onChange({ ...record, [key]: next })} reveal={onPath ? reveal!.slice(1) : undefined} />;
             return child.kind === "group" || child.kind === "list"
-              ? <Panel key={key} title={child.label} count={child.kind === "list" ? (record[key] as unknown[]).length : undefined}>{editor}</Panel>
+              ? <Panel key={key} startOpen={onPath} title={child.label} count={child.kind === "list" ? (record[key] as unknown[]).length : undefined}>{editor}</Panel>
               : <div key={key}>{editor}</div>;
           })}
         </div>
@@ -80,16 +82,16 @@ export function FieldEditor({ field, value, onChange, label = field.label }: Pro
             );
             const update = (next: unknown) => onChange(items.map((current, at) => (at === index ? next : current)));
             if (simple) {
-              return <div key={index} className="flex items-end gap-2"><div className="flex-1"><FieldEditor field={field.item} value={item} onChange={update} label={`${field.itemName} ${index + 1}`} /></div>{controls}</div>;
+              return <div key={index} className="flex items-end gap-2"><div className="flex-1"><FieldEditor field={field.item} value={item} onChange={update} label={`${field.itemName} ${index + 1}`} reveal={reveal?.[0] === String(index) ? reveal.slice(1) : undefined} /></div>{controls}</div>;
             }
             return (
-              <details key={index} className="group rounded-2xl border border-navy-800/15 bg-white">
+              <details key={index} open={reveal?.[0] === String(index) ? true : undefined} className="group rounded-2xl border border-navy-800/15 bg-white">
                 <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
                   <ChevronDown className="size-5 shrink-0 text-teal-700 transition-transform group-open:rotate-180" aria-hidden="true" />
                   <span className="min-w-0 flex-1 truncate text-lg font-bold text-navy-800">{itemTitle(item) || `${field.itemName} ${index + 1}`}</span>
                   {controls}
                 </summary>
-                <div className="border-t border-navy-800/10 p-4"><FieldEditor field={field.item} value={item} onChange={update} /></div>
+                <div className="border-t border-navy-800/10 p-4"><FieldEditor field={field.item} value={item} onChange={update} reveal={reveal?.[0] === String(index) ? reveal.slice(1) : undefined} /></div>
               </details>
             );
           })}
@@ -110,9 +112,9 @@ function itemTitle(item: unknown): string {
   return typeof first === "string" ? first.slice(0, 60) : "";
 }
 
-function Panel({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
+function Panel({ title, count, startOpen, children }: { title: string; count?: number; startOpen?: boolean; children: React.ReactNode }) {
   return (
-    <details className="group rounded-2xl border border-navy-800/15 bg-ice">
+    <details open={startOpen ? true : undefined} className="group rounded-2xl border border-navy-800/15 bg-ice">
       <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 [&::-webkit-details-marker]:hidden">
         <ChevronDown className="size-5 shrink-0 text-teal-700 transition-transform group-open:rotate-180" aria-hidden="true" />
         <span className="flex-1 text-lg font-bold text-navy-800">{title}</span>

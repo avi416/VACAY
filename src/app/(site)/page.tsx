@@ -28,7 +28,8 @@ export default async function HomePage() {
     { ...home.worlds.vacations, href: routes.vacations, logo: settings.brand.logoLight },
     { ...home.worlds.cruises, href: routes.cruises, logo: settings.brand.logoCruisesLight },
   ];
-  const slides = [home.hero.image, home.worlds.vacations.image, ...home.destinations.items.slice(1, 3).map((item) => item.image)];
+  const slides = [home.hero.image, ...home.hero.slides];
+  const form = home.hero.form;
 
   return (
     <>
@@ -42,7 +43,7 @@ export default async function HomePage() {
 
         <svg aria-hidden="true" viewBox="0 0 200 200" className="spin-slow absolute end-[var(--gutter)] top-32 hidden size-36 text-white/90 lg:block">
           <defs><path id="badge-circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
-          <text fill="currentColor" direction="ltr" fontSize="15" fontFamily="var(--font-body-face)"><textPath href="#badge-circle" textLength="478" lengthAdjust="spacing">VACAY · TRAVEL · CRUISES · HOLIDAYS ·</textPath></text>
+          <text fill="currentColor" direction="ltr" fontSize="15" fontFamily="var(--font-body-face)"><textPath href="#badge-circle" textLength="478" lengthAdjust="spacing">{home.hero.badge}</textPath></text>
           <path fill="currentColor" d="M100 76l6.5 17.5L124 100l-17.5 6.5L100 124l-6.5-17.5L76 100l17.5-6.5z" />
         </svg>
 
@@ -55,10 +56,10 @@ export default async function HomePage() {
         {/* A plain GET form: works without JavaScript and hands the answers to the contact page. */}
         <div className="shell pb-24 sm:pb-12 lg:pb-16">
           <form action={routes.contact} className="hero-rise grid max-w-4xl grid-cols-[1fr_auto] bg-white text-navy-800 shadow-[0_30px_70px_-30px_rgb(2_20_33/0.7)] sm:grid-cols-[1.3fr_1fr_0.8fr_auto]" style={{ "--delay": "420ms" } as CSSProperties}>
-            <label className="px-5 py-3.5 sm:border-e sm:border-navy-800/10 sm:px-6 sm:py-4"><span className="block text-sm font-bold text-teal-700">לאן?</span><input name="topic" type="text" maxLength={80} placeholder="יוון, קרוז, סקי…" className={field} /></label>
-            <label className="hidden border-e border-navy-800/10 px-6 py-4 sm:block"><span className="block text-sm font-bold text-teal-700">מתי?</span><input name="dates" type="text" maxLength={60} placeholder="אוגוסט" className={field} /></label>
-            <label className="hidden border-e border-navy-800/10 px-6 py-4 sm:block"><span className="block text-sm font-bold text-teal-700">נוסעים</span><input name="travelers" type="text" inputMode="numeric" maxLength={3} placeholder="2" className={field} /></label>
-            <button type="submit" className="btn btn-primary !min-h-full !rounded-none !px-5 sm:!px-8">קבלו הצעה<ArrowLeft className="size-5" aria-hidden="true" /></button>
+            <label className="px-5 py-3.5 sm:border-e sm:border-navy-800/10 sm:px-6 sm:py-4"><span className="block text-sm font-bold text-teal-700">{form.where}</span><input name="topic" type="text" maxLength={80} placeholder={form.wherePlaceholder} className={field} /></label>
+            <label className="hidden border-e border-navy-800/10 px-6 py-4 sm:block"><span className="block text-sm font-bold text-teal-700">{form.when}</span><input name="dates" type="text" maxLength={60} placeholder={form.whenPlaceholder} className={field} /></label>
+            <label className="hidden border-e border-navy-800/10 px-6 py-4 sm:block"><span className="block text-sm font-bold text-teal-700">{form.travelers}</span><input name="travelers" type="text" inputMode="numeric" maxLength={3} placeholder="2" className={field} /></label>
+            <button type="submit" className="btn btn-primary !min-h-full !rounded-none !px-5 sm:!px-8">{form.button}<ArrowLeft className="size-5" aria-hidden="true" /></button>
           </form>
         </div>
       </section>
@@ -67,21 +68,21 @@ export default async function HomePage() {
       <section className="bg-ice py-24 lg:py-32">
         <div className="shell grid items-center gap-14 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
           <Reveal>
-            <p className="eyebrow">נעים להכיר</p>
-            <p className="mt-6 font-display text-[clamp(2.1rem,4.6vw,4.25rem)] leading-[1.12] text-navy-800">{home.worlds.title}</p>
-            <p className="mt-7 max-w-xl text-xl leading-relaxed text-slate">{settings.footer.text}</p>
-            <Link href={routes.about} className="text-link mt-8 text-navy-800">קצת עלינו<ArrowLeft className="size-5" aria-hidden="true" /></Link>
+            {home.intro.eyebrow ? <p className="eyebrow">{home.intro.eyebrow}</p> : null}
+            <p className="mt-6 font-display text-[clamp(2.1rem,4.6vw,4.25rem)] leading-[1.12] text-navy-800">{home.intro.title}</p>
+            <p className="mt-7 max-w-xl text-xl leading-relaxed text-slate">{home.intro.text}</p>
+            <Link href={routes.about} className="text-link mt-8 text-navy-800">{home.intro.link}<ArrowLeft className="size-5" aria-hidden="true" /></Link>
           </Reveal>
           <div className="relative mx-auto w-full max-w-lg pb-14 ps-12">
-            <Reveal kind="wipe" className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-foam"><Photo image={home.destinations.items[0]?.image ?? home.hero.image} sizes="(min-width: 1024px) 34vw, 80vw" /></Reveal>
-            <Reveal kind="wipe" delay={220} className="absolute bottom-0 start-0 aspect-square w-[46%] overflow-hidden rounded-full bg-foam ring-8 ring-ice"><Photo image={home.worlds.cruises.image} sizes="(min-width: 1024px) 16vw, 38vw" /></Reveal>
+            <Reveal kind="wipe" className="relative aspect-[4/5] overflow-hidden rounded-t-full bg-foam"><Photo image={home.intro.image} sizes="(min-width: 1024px) 34vw, 80vw" /></Reveal>
+            <Reveal kind="wipe" delay={220} className="absolute bottom-0 start-0 aspect-square w-[46%] overflow-hidden rounded-full bg-foam ring-8 ring-ice"><Photo image={home.intro.image2} sizes="(min-width: 1024px) 16vw, 38vw" /></Reveal>
             <span aria-hidden="true" className="absolute -end-3 top-10 grid size-20 place-items-center rounded-full bg-teal-500 text-white shadow-card"><Plane className="size-9 -rotate-45" strokeWidth={1.5} /></span>
           </div>
         </div>
       </section>
 
       {/* Two worlds: panels that widen under the pointer. */}
-      <section aria-label={home.worlds.title} className="flex flex-col bg-navy-950 lg:h-[88svh] lg:flex-row">
+      <section aria-label={`${home.worlds.vacations.title}, ${home.worlds.cruises.title}`} className="flex flex-col bg-navy-950 lg:h-[88svh] lg:flex-row">
         {worlds.map((world) => (
           <Link key={world.href} href={world.href} className="world-panel group relative isolate flex min-h-[70svh] flex-1 flex-col justify-end overflow-hidden p-[var(--gutter)] text-white lg:min-h-0 lg:pb-16">
             <span className="absolute inset-0 -z-10">
@@ -101,7 +102,7 @@ export default async function HomePage() {
       {home.destinations.items.length ? (
         <section className="bg-white pb-24 pt-10 lg:pb-32">
           <div className="shell">
-            <SectionHeading eyebrow="יעדים נבחרים" title={home.destinations.title} intro={home.destinations.intro} />
+            <SectionHeading eyebrow={home.destinations.eyebrow} title={home.destinations.title} intro={home.destinations.intro} />
             <div className="mt-14">
               <Rail label={home.destinations.title}>
                 {home.destinations.items.map((item, index) => (
@@ -128,12 +129,12 @@ export default async function HomePage() {
         <div className="shell grid gap-14 py-24 lg:grid-cols-2 lg:gap-24 lg:py-32">
           <div className="relative pb-16 pe-10 lg:sticky lg:top-28 lg:self-start lg:pe-16">
             <Reveal kind="wipe" className="relative aspect-[4/5] overflow-hidden rounded-sm bg-navy-900"><Photo image={home.why.image} sizes="(min-width: 1024px) 42vw, 90vw" /></Reveal>
-            <Reveal kind="wipe" delay={250} className="absolute bottom-0 end-0 aspect-[4/3] w-[52%] overflow-hidden rounded-sm bg-navy-900 ring-8 ring-navy-800"><Photo image={home.worlds.cruises.image} sizes="(min-width: 1024px) 22vw, 48vw" /></Reveal>
+            <Reveal kind="wipe" delay={250} className="absolute bottom-0 end-0 aspect-[4/3] w-[52%] overflow-hidden rounded-sm bg-navy-900 ring-8 ring-navy-800"><Photo image={home.why.image2} sizes="(min-width: 1024px) 22vw, 48vw" /></Reveal>
             <p aria-hidden="true" className="absolute start-0 top-8 hidden font-display text-[clamp(4rem,9vw,8rem)] leading-none text-white/10 [writing-mode:vertical-rl] lg:block">VACAY</p>
           </div>
           <div>
             <Reveal>
-              <p className="eyebrow on-dark">למה אנחנו</p>
+              {home.why.eyebrow ? <p className="eyebrow on-dark">{home.why.eyebrow}</p> : null}
               <h2 className="mt-4 text-[clamp(2.4rem,5.4vw,4.75rem)] leading-[1.05] text-white">{home.why.title}</h2>
               <p className="mt-8 text-xl leading-relaxed text-white/80 sm:text-2xl">{home.why.text}</p>
             </Reveal>
@@ -156,12 +157,12 @@ export default async function HomePage() {
 
       <ServicesGrid services={services} />
 
-      <ProcessSteps eyebrow="התהליך" title={home.process.title} intro={home.process.intro} steps={home.process.steps} image={home.hero.image} />
+      <ProcessSteps eyebrow={home.process.eyebrow} title={home.process.title} intro={home.process.intro} steps={home.process.steps} stepLabel={home.process.stepLabel} image={home.process.image} />
 
       {home.testimonials.items.length ? (
         <section className="bg-ice py-24 lg:py-32">
           <div className="shell">
-            <SectionHeading eyebrow="המלצות" title={home.testimonials.title} />
+            <SectionHeading eyebrow={home.testimonials.eyebrow} title={home.testimonials.title} />
             <ul className="mt-14 grid gap-x-14 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
               {home.testimonials.items.map((item, index) => (
                 <li key={index}>
@@ -178,7 +179,7 @@ export default async function HomePage() {
       ) : null}
 
       <Faq faq={home.faq} />
-      <CtaBand cta={home.cta} image={home.worlds.cruises.image} />
+      <CtaBand cta={home.cta} />
     </>
   );
 }

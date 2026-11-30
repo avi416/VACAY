@@ -12,7 +12,7 @@ export function Footer({ content, year }: { content: SiteContent; year: number }
   const social = ([["instagram", contact.instagram, "אינסטגרם"], ["facebook", contact.facebook, "פייסבוק"], ["tiktok", contact.tiktok, "טיקטוק"]] as const).filter(([, href]) => href);
   const links = [
     [routes.home, navigation.home], [routes.vacations, navigation.vacations], [routes.cruises, navigation.cruises],
-    [routes.services, "השירותים שלנו"], [routes.about, navigation.about], [routes.contact, navigation.contact],
+    [routes.services, navigation.services], [routes.about, navigation.about], [routes.contact, navigation.contact],
   ] as const;
 
   return (
@@ -33,16 +33,16 @@ export function Footer({ content, year }: { content: SiteContent; year: number }
           ) : null}
         </div>
         <nav aria-label="קישורים בתחתית האתר">
-          <h2 className="font-sans text-sm font-bold tracking-widest text-teal-300">ניווט</h2>
+          <h2 className="font-sans text-sm font-bold tracking-widest text-teal-300">{footer.navTitle}</h2>
           <ul className="mt-4 grid gap-1">
             {links.map(([href, label]) => <li key={href}><Link href={href} className="inline-block py-1.5 text-lg text-white/85 hover:text-white">{label}</Link></li>)}
           </ul>
         </nav>
         <div>
-          <h2 className="font-sans text-sm font-bold tracking-widest text-teal-300">יצירת קשר</h2>
+          <h2 className="font-sans text-sm font-bold tracking-widest text-teal-300">{footer.contactTitle}</h2>
           <ul className="mt-4 grid gap-2 text-lg text-white/85">
             {tel ? <li><a href={tel} dir="ltr" className="inline-block py-1 hover:text-white">{contact.phone}</a></li> : null}
-            {whatsapp ? <li><a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-1 hover:text-white"><BrandIcon name="whatsapp" className="size-5" />וואטסאפ</a></li> : null}
+            {whatsapp ? <li><a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-1 hover:text-white"><BrandIcon name="whatsapp" className="size-5" />{footer.whatsappLabel}</a></li> : null}
             {contact.email ? <li><a href={`mailto:${contact.email}`} dir="ltr" className="inline-block py-1 hover:text-white">{contact.email}</a></li> : null}
             {contact.hours ? <li className="py-1">{contact.hours}</li> : null}
           </ul>
@@ -56,15 +56,15 @@ export function Footer({ content, year }: { content: SiteContent; year: number }
       ) : null}
       <div className="relative border-t border-white/15">
         <div className="shell flex flex-col items-center justify-between gap-3 pb-24 pt-5 text-sm text-white/70 md:flex-row">
-          <p>© {year} {brand.name}. כל הזכויות שמורות.</p>
+          <p>© {year} {brand.name}. {footer.rights}</p>
           <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
-            <li><Link href={routes.privacy} className="inline-block py-2 hover:text-white">מדיניות פרטיות</Link></li>
-            <li><Link href={routes.accessibility} className="inline-block py-2 hover:text-white">הצהרת נגישות</Link></li>
-            <li><CookieSettingsButton /></li>
+            <li><Link href={routes.privacy} className="inline-block py-2 hover:text-white">{footer.privacyLabel}</Link></li>
+            <li><Link href={routes.accessibility} className="inline-block py-2 hover:text-white">{footer.accessibilityLabel}</Link></li>
+            <li><CookieSettingsButton label={footer.cookiesLabel} /></li>
           </ul>
           {footer.credit ? (
             <p className="inline-flex items-center gap-3">
-              <span className="whitespace-nowrap">עיצוב ופיתוח</span>
+              <span className="whitespace-nowrap">{footer.creditLabel}</span>
               <a href="https://akd-web-studio.com" target="_blank" rel="noopener noreferrer" aria-label={`${footer.credit}, לאתר הסטודיו`} className="inline-flex py-2 opacity-80 transition-opacity hover:opacity-100">
                 <Image src="/brand/akd.png" alt="" width={66} height={24} className="h-6 w-auto" />
               </a>

@@ -27,7 +27,7 @@ async function Detail({ params }: Pick<Props, "params">) {
   if (!found) notFound();
   return (
     <DetailPage item={found.item} siblings={found.siblings} base={routes.vacations} parentLabel={content.settings.navigation.vacations}
-      topic={found.item.title} cta={content.vacations.cta} />
+      topic={found.item.title} cta={content.vacations.cta} labels={content.ui.detail} homeLabel={content.settings.navigation.home} />
   );
 }
 

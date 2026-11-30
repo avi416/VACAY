@@ -45,7 +45,7 @@ const img = {
 
 /** The detail page behind a card. */
 const more = (lead: string, body: string[], highlights: string[], bestTime: string, gallery: { src: string; alt: string }[] = []) =>
-  ({ lead, body: body.join("\n\n"), highlights, bestTime, gallery });
+  ({ heroImage: { src: "", alt: "" }, lead, body: body.join("\n\n"), highlights, bestTime, gallery });
 
 const servicesItems: SiteContent["services"]["items"] = [
   { icon: "plane", title: "טיסות", text: "טיסות ישירות או עם קונקשן, בשעות ובמחיר שמתאימים לכם.", image: img.wing, ...more(
@@ -94,10 +94,18 @@ export const defaultContent: SiteContent = {
       facebook: "",
       tiktok: "",
     },
-    navigation: { home: "עמוד הבית", vacations: "חופשות בעולם", cruises: "עולם הקרוזים", about: "מי אנחנו", contact: "צור קשר", whatsappLabel: "דברו איתנו בוואטסאפ" },
+    navigation: { home: "עמוד הבית", vacations: "חופשות בעולם", cruises: "עולם הקרוזים", about: "מי אנחנו", contact: "צור קשר", whatsappLabel: "דברו איתנו בוואטסאפ", services: "השירותים שלנו" },
     footer: {
       text: "סוכנות תיירות בוטיק לחופשות ולקרוזים בכל העולם. מתכננים איתכם כל פרט, מהטיסה הראשונה ועד הלילה האחרון.",
       credit: "AKD Studio",
+      creditLabel: "עיצוב ופיתוח",
+      navTitle: "ניווט",
+      contactTitle: "יצירת קשר",
+      whatsappLabel: "וואטסאפ",
+      rights: "כל הזכויות שמורות.",
+      privacyLabel: "מדיניות פרטיות",
+      accessibilityLabel: "הצהרת נגישות",
+      cookiesLabel: "העדפות עוגיות",
     },
     seo: {
       titleSuffix: "VACAY",
@@ -110,9 +118,12 @@ export const defaultContent: SiteContent = {
   },
 
   services: {
+    eyebrow: "מה אפשר לסגור איתנו",
     title: "כל מה שצריך לחופשה, במקום אחד",
     intro: "אפשר לסגור איתנו חבילה מלאה, ואפשר רק את החלק שחסר לכם.",
     items: servicesItems,
+    pageEyebrow: "השירותים שלנו",
+    cta: { title: "בואו נתכנן יחד את החופשה הבאה שלכם", text: "דקה של שאלון, שיחה קצרה, ויש לכם תוכנית.", button: "לשאלון ההתאמה", image: img.resort },
     seo: { title: "השירותים שלנו: טיסות, מלונות, רכב ועוד", description: "כל מה שצריך לחופשה במקום אחד: טיסות, מלונות, השכרת רכב, העברות, כרטיסים להופעות ולמשחקים וחופשות סקי." },
   },
 
@@ -124,13 +135,24 @@ export const defaultContent: SiteContent = {
       image: img.shipSunset,
       primaryButton: "חופשות בעולם",
       secondaryButton: "עולם הקרוזים",
+      slides: [img.maldives, img.santorini, img.fjord],
+      badge: "VACAY · TRAVEL · CRUISES · HOLIDAYS ·",
+      form: { where: "לאן?", wherePlaceholder: "יוון, קרוז, סקי…", when: "מתי?", whenPlaceholder: "אוגוסט", travelers: "נוסעים", button: "קבלו הצעה" },
+    },
+    intro: {
+      eyebrow: "נעים להכיר",
+      title: "שני עולמות, חופשה אחת שמתאימה בדיוק לכם",
+      text: "סוכנות תיירות בוטיק לחופשות ולקרוזים בכל העולם. מתכננים איתכם כל פרט, מהטיסה הראשונה ועד הלילה האחרון.",
+      link: "קצת עלינו",
+      image: img.caribbean,
+      image2: img.shipDusk,
     },
     worlds: {
-      title: "שני עולמות, חופשה אחת שמתאימה בדיוק לכם",
       vacations: { title: "חופשות בעולם", text: "ערים, חופים, שלג והופעות. בוחרים יעד וסגנון, ואנחנו בונים סביבם חופשה שלמה.", image: img.maldives, button: "לכל היעדים" },
       cruises: { title: "עולם הקרוזים", text: "מלון שט שמתעורר כל בוקר ביעד חדש. נבחר יחד את האונייה, החדר והמסלול.", image: img.shipBlue, button: "לכל ההפלגות" },
     },
     destinations: {
+      eyebrow: "יעדים נבחרים",
       title: "גלו את העולם עם VACAY",
       intro: "כמה כיוונים להתחיל מהם. ואם יש לכם יעד אחר בראש, נשמח לשמוע.",
       items: [
@@ -143,9 +165,11 @@ export const defaultContent: SiteContent = {
       ],
     },
     why: {
+      eyebrow: "למה אנחנו",
       title: "למה לבחור ב־VACAY?",
       text: "כי חופשה טובה מתחילה בשיחה ולא בטופס. אנחנו מתאימים את המסלול לקצב שלכם, מהרגע שבוחרים יעד ועד לתכנון הטיסות, הלינה וההפלגה. ואם משהו משתנה בדרך, יש לכם עם מי לדבר.",
       image: img.deckSunset,
+      image2: img.shipAerial,
       points: [
         "תכנון אישי לפי מי שנוסע ומה שאוהבים לעשות",
         "כתובת אחת לטיסות, למלונות, לקרוזים ולכרטיסים",
@@ -155,6 +179,7 @@ export const defaultContent: SiteContent = {
       button: "קצת עלינו",
     },
     process: {
+      eyebrow: "התהליך",
       title: "איך זה עובד?",
       intro: "שלושה צעדים פשוטים, ואתם בדרך.",
       steps: [
@@ -162,9 +187,12 @@ export const defaultContent: SiteContent = {
         { title: "מקבלים הצעה אישית", text: "אנחנו חוזרים אליכם עם מסלול, מלונות או הפלגה שמתאימים לכם ולתקציב." },
         { title: "יוצאים לדרך", text: "סוגרים את הפרטים, מקבלים את כל האישורים, ואנחנו זמינים לכם גם בזמן החופשה." },
       ],
+      stepLabel: "שלב",
+      image: img.islandAerial,
     },
-    testimonials: { title: "לקוחות מספרים", items: [] },
+    testimonials: { eyebrow: "המלצות", title: "לקוחות מספרים", items: [] },
     faq: {
+      eyebrow: "טוב לדעת",
       title: "שאלות נפוצות",
       items: [
         { question: "איך מתחילים לתכנן חופשה איתכם?", answer: "ממלאים את שאלון ההתאמה באתר או שולחים לנו הודעה בוואטסאפ. נחזור אליכם לשיחה קצרה כדי להבין מה אתם מחפשים, ומשם נבנה הצעה." },
@@ -174,7 +202,7 @@ export const defaultContent: SiteContent = {
         { question: "אתם מתאימים גם למשפחות ולקבוצות?", answer: "כן. אנחנו מתכננים חופשות לזוגות, למשפחות עם ילדים, לקבוצות חברים ולגיל השלישי, ומתאימים את הקצב ואת התוכן לכל הרכב." },
       ],
     },
-    cta: { title: "בואו נתכנן יחד את החופשה הבאה שלכם", text: "דקה של שאלון, שיחה קצרה, ויש לכם תוכנית.", button: "לשאלון ההתאמה" },
+    cta: { title: "בואו נתכנן יחד את החופשה הבאה שלכם", text: "דקה של שאלון, שיחה קצרה, ויש לכם תוכנית.", button: "לשאלון ההתאמה", image: img.shipBlue },
     seo: { title: "חופשות בעולם וקרוזים בהתאמה אישית", description: "VACAY, סוכנות תיירות בוטיק: חופשות בעולם וקרוזים בהתאמה אישית. טיסות, מלונות, הפלגות, סקי והופעות, עם ליווי אישי מהרגע הראשון." },
   },
 
@@ -186,6 +214,7 @@ export const defaultContent: SiteContent = {
       image: img.amalfi,
     },
     types: {
+      eyebrow: "סגנון החופשה",
       title: "איזו חופשה מתאימה לכם?",
       intro: "כל חופשה מתחילה במצב רוח. בחרו את שלכם.",
       items: [
@@ -222,6 +251,7 @@ export const defaultContent: SiteContent = {
       ],
     },
     regions: {
+      eyebrow: "יעדים",
       title: "בחרו אזור וגלו את העולם",
       intro: "מכל יבשת בחרנו כמה נקודות פתיחה. את השאר נתאים יחד.",
       items: [
@@ -261,7 +291,8 @@ export const defaultContent: SiteContent = {
       title: "השראה לחופשה הבאה",
       tags: ["חופשות בוטיק", "טבע ונופים", "ערים שוקקות חיים", "שילוב קרוז ועיר", "איים וחופים", "חופשות חורף", "ירח דבש", "טיול בת מצווה"],
     },
-    cta: { title: "מחפשים רעיון מיוחד לחופשה?", text: "ספרו לנו מה אתם אוהבים, ונחזור אליכם עם כמה כיוונים.", button: "לשאלון ההתאמה" },
+    advisor: { title: "לא בטוחים איזו חופשה מתאימה לכם?", text: "ספרו לנו בכמה מילים מי נוסע ומה אתם אוהבים, ונחזור אליכם עם כמה רעיונות." },
+    cta: { title: "מחפשים רעיון מיוחד לחופשה?", text: "ספרו לנו מה אתם אוהבים, ונחזור אליכם עם כמה כיוונים.", button: "לשאלון ההתאמה", image: img.amalfi },
     seo: { title: "חופשות בעולם: ערים, חופים, סקי והופעות", description: "חופשות בעולם בהתאמה אישית: חופשות עירוניות, איים וחופים, סקי, חופשות זוגיות ומשפחתיות. טיסות, מלונות, רכב והעברות במקום אחד." },
   },
 
@@ -273,6 +304,7 @@ export const defaultContent: SiteContent = {
       image: img.shipAerial,
     },
     types: {
+      eyebrow: "סגנון ההפלגה",
       title: "איזה קרוז מתאים לכם?",
       intro: "לכל אונייה אופי משלה. נתאים לכם את זו שמרגישה כמו בית.",
       items: [
@@ -309,6 +341,7 @@ export const defaultContent: SiteContent = {
       ],
     },
     regions: {
+      eyebrow: "מסלולים",
       title: "לאן מפליגים?",
       intro: "כמה מאזורי ההפלגה האהובים. יש עוד הרבה, ונשמח להציע.",
       items: [
@@ -335,18 +368,22 @@ export const defaultContent: SiteContent = {
       ],
     },
     combine: {
+      eyebrow: "שילוב בטיול",
       title: "כבר מטיילים בחו״ל?",
       text: "אפשר לשלב הפלגה בתוך טיול קיים. ספרו לנו באיזו עיר תהיו ומתי, ונבדוק נמל יציאה ומסלול שמתאימים להמשך החופשה.",
       image: img.shipIsland,
       portsTitle: "נמלי יציאה נפוצים",
       ports: ["ברצלונה", "רומא", "מיאמי", "סינגפור", "ונקובר"],
+      button: "בדקו לי מסלול",
     },
     lines: {
+      eyebrow: "חברות השייט",
       title: "הכירו את חברות השייט",
       intro: "אנחנו עובדים עם מגוון חברות שייט, ולכל אחת סגנון משלה.",
       items: ["Royal Caribbean", "MSC Cruises", "Norwegian Cruise Line", "Carnival", "Disney Cruise Line", "Celebrity Cruises", "Princess Cruises", "Holland America Line"],
     },
-    cta: { title: "בואו נבחר את המסלול והאונייה שלכם", text: "כמה שאלות קצרות, ונדע להמליץ על ההפלגה שמתאימה לכם.", button: "לשאלון ההתאמה" },
+    advisor: { title: "קרוז ראשון? נעשה לכם סדר", text: "חברת שייט, אונייה, סוג חדר ומסלול: נעבור איתכם על הכול בשיחה אחת קצרה." },
+    cta: { title: "בואו נבחר את המסלול והאונייה שלכם", text: "כמה שאלות קצרות, ונדע להמליץ על ההפלגה שמתאימה לכם.", button: "לשאלון ההתאמה", image: img.shipIsland },
     seo: { title: "קרוזים בהתאמה אישית בכל העולם", description: "עולם הקרוזים של VACAY: הפלגות בים התיכון, בפיורדים, בקריביים ובאלסקה. נתאים לכם חברת שייט, אונייה, חדר ומסלול." },
   },
 
@@ -358,6 +395,7 @@ export const defaultContent: SiteContent = {
       image: img.wing,
     },
     story: {
+      eyebrow: "הסיפור שלנו",
       title: "נעים להכיר, VACAY",
       paragraphs: [
         "אנחנו סוכנות תיירות בוטיק לחופשות בארץ ובעולם. כל תכנון מתחיל בשיחה על מי שנוסע, מה אוהבים לעשות ואיך רוצים שהחופשה תרגיש.",
@@ -366,6 +404,7 @@ export const defaultContent: SiteContent = {
       image: img.map,
     },
     values: {
+      eyebrow: "הערכים שלנו",
       title: "מה מנחה אותנו",
       items: [
         { icon: "shield", title: "אמינות וביטחון", text: "אתם יודעים בדיוק מה סגרתם, ועם מי לדבר אם משהו משתנה." },
@@ -374,7 +413,7 @@ export const defaultContent: SiteContent = {
         { icon: "headset", title: "ליווי מלא", text: "זמינים לכם לפני הנסיעה, במהלכה וגם אחרי שחזרתם." },
       ],
     },
-    cta: { title: "בואו נתכנן יחד את החופשה הבאה שלכם", text: "נשמח להכיר ולשמוע לאן חולמים לנסוע.", button: "לשאלון ההתאמה" },
+    cta: { title: "בואו נתכנן יחד את החופשה הבאה שלכם", text: "נשמח להכיר ולשמוע לאן חולמים לנסוע.", button: "לשאלון ההתאמה", image: img.wing },
     seo: { title: "מי אנחנו", description: "VACAY היא סוכנות תיירות בוטיק לחופשות ולקרוזים בכל העולם, עם התאמה אישית, מומחיות בקרוזים וליווי מלא לאורך כל הדרך." },
   },
 
@@ -386,6 +425,7 @@ export const defaultContent: SiteContent = {
       image: img.islandAerial,
     },
     form: {
+      eyebrow: "שאלון התאמה",
       title: "התאמת חופשה או קרוז",
       intro: "ספרו לנו מי נוסע ומה תרצו לחוות. שדות המסומנים בכוכבית הם שדות חובה.",
       tripTypes: ["חופשה בחו״ל", "קרוז", "קרוז בשילוב טיול קיים"],
@@ -395,9 +435,32 @@ export const defaultContent: SiteContent = {
     side: {
       title: "נשמח לשמוע מכם",
       items: ["חופשות בארץ ובעולם", "הפלגות במגוון חברות שייט", "טיסות ומלונות", "השכרת רכב והעברות", "כרטיסים להופעות ולמשחקים"],
+      image: img.deckPool,
       directTitle: "דברו איתנו ישירות",
+      whatsappLabel: "וואטסאפ",
+      whatsappText: "שלחו לנו הודעה",
+      phoneLabel: "טלפון",
     },
+    after: { eyebrow: "מה קורה אחרי ששולחים", image: img.lagoon },
     seo: { title: "צור קשר", description: "רוצים לתכנן חופשה או קרוז? מלאו את שאלון ההתאמה או שלחו לנו הודעה בוואטסאפ, ונחזור אליכם עם הצעה אישית." },
+  },
+
+  ui: {
+    detail: { included: "מה כלול אצלנו", bestTime: "מתי כדאי", offerTitle: "נשמע כמו החופשה שלכם?", offerButton: "קבלו הצעה ל", more: "אולי יעניין אתכם גם" },
+    contact: { whatsappButton: "שלחו לנו וואטסאפ" },
+    form: {
+      step1: "מי אתם", name: "שם מלא", phone: "טלפון / וואטסאפ", email: "דוא״ל",
+      step2: "החופשה", tripType: "מה תרצו לתכנן?", destination: "יעד או סגנון מועדף", destinationPlaceholder: "למשל: יוון, קרוז בים התיכון, חופשת סקי",
+      step3: "מי נוסע ומתי", travelers: "מספר נוסעים", party: "הרכב הנוסעים", partyPlaceholder: "זוג, משפחה עם ילדים, חברים",
+      dates: "מועד מועדף", datesPlaceholder: "למשל: אוגוסט, שבוע בפסח", flexible: "גמישות בתאריכים", notes: "בקשות מיוחדות",
+      successTitle: "הפרטים מוכנים", successText: "ההודעה נפתחה בוואטסאפ. נשאר רק ללחוץ שם על ״שליחה״, ונחזור אליכם בהקדם.", successButton: "לא נפתח? לחצו כאן", again: "מילוי פנייה נוספת",
+    },
+    cookies: {
+      title: "השימוש בעוגיות באתר",
+      text: "עוגיות חיוניות משמשות להפעלת האתר. עוגיות למדידה ולפרסום יופעלו רק באישורכם, ואפשר לשנות את הבחירה בכל עת דרך ״העדפות עוגיות״ בתחתית האתר.",
+      link: "מדיניות הפרטיות", accept: "אישור עוגיות", reject: "דחיית עוגיות",
+    },
+    notFound: { title: "העמוד הזה הפליג ליעד אחר", text: "לא מצאנו את העמוד שחיפשתם. אפשר לחזור לעמוד הבית ולהמשיך משם.", button: "חזרה לעמוד הבית" },
   },
 
   legal: {
@@ -423,3 +486,7 @@ export const defaultContent: SiteContent = {
     },
   },
 };
+
+for (const item of [...defaultContent.services.items, ...defaultContent.vacations.types.items, ...defaultContent.vacations.regions.items, ...defaultContent.cruises.types.items, ...defaultContent.cruises.regions.items]) {
+  if (!item.heroImage.src) item.heroImage = { ...item.image };
+}

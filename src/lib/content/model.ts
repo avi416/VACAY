@@ -47,11 +47,18 @@ const cta = () => group("אזור סיום עם כפתור", {
   title: text("כותרת", { max: 120 }),
   text: longText("טקסט", { max: 400 }),
   button: text("טקסט הכפתור", { max: 40 }),
+  image: image("תמונת רקע", "מוצגת כהה מאחורי הכותרת."),
+});
+
+const advisor = () => group("רצועת ״דברו איתנו״", {
+  title: text("כותרת", { max: 120 }),
+  text: longText("טקסט", { max: 300 }),
 });
 
 const iconCard = () => group("כרטיס", { icon: icon(), title: text("כותרת", { max: 80 }), text: longText("טקסט", { max: 300 }) });
 /** Fields of the detail page that opens when a card is clicked. Its address is made from the card's name. */
 const details = () => ({
+  heroImage: image("עמוד הפירוט: תמונה ראשית", "התמונה הגדולה בראש עמוד הפירוט. אם לא מעלים כאן תמונה, תוצג תמונת הכרטיס."),
   lead: longText("עמוד הפירוט: משפט פתיחה", { max: 400, help: "לחיצה על הכרטיס באתר פותחת עמוד פירוט. כאן כותבים את מה שיופיע בו." }),
   body: longText("עמוד הפירוט: הטקסט המלא", { max: 4000, help: "כדי להתחיל פסקה חדשה משאירים שורה ריקה." }),
   highlights: list("עמוד הפירוט: דגשים", "דגש", text("דגש", { max: 140 }), { max: 8 }),
@@ -94,10 +101,19 @@ export const siteModel = group("תוכן האתר", {
       about: text("מי אנחנו", { max: 30 }),
       contact: text("צור קשר", { max: 30 }),
       whatsappLabel: text("כפתור וואטסאפ בתפריט", { max: 40 }),
+      services: text("השירותים שלנו (בתחתית האתר ובעמודי השירותים)", { max: 40 }),
     }),
     footer: group("תחתית האתר", {
       text: longText("טקסט קצר על העסק", { max: 400 }),
-      credit: text("קרדיט", { max: 80 }),
+      credit: text("שם הסטודיו (לקוראי מסך)", { max: 80 }),
+      creditLabel: text("טקסט הקרדיט", { max: 40 }),
+      navTitle: text("כותרת עמודת הניווט", { max: 40 }),
+      contactTitle: text("כותרת עמודת יצירת הקשר", { max: 40 }),
+      whatsappLabel: text("קישור וואטסאפ", { max: 40 }),
+      rights: text("שורת זכויות יוצרים", { max: 80 }),
+      privacyLabel: text("קישור למדיניות הפרטיות", { max: 40 }),
+      accessibilityLabel: text("קישור להצהרת הנגישות", { max: 40 }),
+      cookiesLabel: text("קישור להעדפות עוגיות", { max: 40 }),
     }),
     seo: group("קידום בגוגל ושיתוף", {
       titleSuffix: text("סיומת כותרת לכל העמודים", { max: 40, help: "למשל: VACAY. תתווסף אחרי כותרת כל עמוד." }),
@@ -116,9 +132,12 @@ export const siteModel = group("תוכן האתר", {
   }),
 
   services: group("שירותים נלווים", {
+    eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
     title: text("כותרת", { max: 120 }),
     intro: longText("פתיח", { max: 300 }),
     items: list("שירותים", "שירות", group("שירות", { icon: icon(), title: text("שם השירות", { max: 80 }), text: longText("תיאור קצר", { max: 300 }), image: image("תמונה"), ...details() }), { max: 12 }),
+    pageEyebrow: text("כותרת קטנה בעמוד השירותים", { max: 60 }),
+    cta: cta(),
     seo: seo(),
   }, "הרשימה מוצגת בדף הבית, בחופשות בעולם ובמי אנחנו. לכל שירות יש עמוד משלו."),
 
@@ -130,34 +149,59 @@ export const siteModel = group("תוכן האתר", {
       image: image("תמונת רקע", "תמונה רחבה ואיכותית. מומלץ רוחב של 2000 פיקסלים לפחות."),
       primaryButton: text("כפתור ראשון (חופשות)", { max: 40 }),
       secondaryButton: text("כפתור שני (קרוזים)", { max: 40 }),
+      slides: list("תמונות נוספות שמתחלפות ברקע", "תמונה", image("תמונה"), { max: 5, help: "תמונת הרקע מוצגת ראשונה, ואחריה התמונות האלה לפי הסדר." }),
+      badge: text("הכיתוב בחותמת המסתובבת (באנגלית)", { max: 60 }),
+      form: group("שורת ״לאן? מתי? נוסעים״", {
+        where: text("שאלה ראשונה", { max: 20 }),
+        wherePlaceholder: text("דוגמה לשאלה הראשונה", { max: 40 }),
+        when: text("שאלה שנייה", { max: 20 }),
+        whenPlaceholder: text("דוגמה לשאלה השנייה", { max: 40 }),
+        travelers: text("שאלה שלישית", { max: 20 }),
+        button: text("טקסט הכפתור", { max: 30 }),
+      }),
+    }),
+    intro: group("משפט הפתיחה והתמונות שלידו", {
+      eyebrow: text("כותרת קטנה מעל המשפט", { max: 60 }),
+      title: longText("המשפט הגדול", { max: 160 }),
+      text: longText("טקסט מתחת", { max: 400 }),
+      link: text("טקסט הקישור למי אנחנו", { max: 40 }),
+      image: image("תמונה גדולה (בצורת קשת)"),
+      image2: image("תמונה קטנה (עגולה)"),
     }),
     worlds: group("שני העולמות", {
-      title: text("כותרת", { max: 120 }),
       vacations: group("כרטיס חופשות", { title: text("כותרת", { max: 60 }), text: longText("טקסט", { max: 240 }), image: image("תמונה"), button: text("טקסט הכפתור", { max: 40 }) }),
       cruises: group("כרטיס קרוזים", { title: text("כותרת", { max: 60 }), text: longText("טקסט", { max: 240 }), image: image("תמונה"), button: text("טקסט הכפתור", { max: 40 }) }),
     }),
     destinations: group("יעדים נבחרים", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
       items: list("יעדים", "יעד", group("כרטיס", { title: text("שם היעד", { max: 80 }), text: longText("תיאור קצר", { max: 240 }), image: image("תמונה") }), { max: 12, help: "כרטיס ששמו זהה לשם של חופשה, אזור או קרוז מהעמודים האחרים יוביל לעמוד הפירוט שלהם. כרטיס אחר יוביל לצור קשר." }),
     }),
     why: group("למה לבחור בנו", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       text: longText("טקסט", { max: 900 }),
-      image: image("תמונה"),
+      image: image("תמונה גדולה"),
+      image2: image("תמונה קטנה"),
       points: list("נקודות", "נקודה", text("נקודה", { max: 140 }), { max: 6 }),
       button: text("טקסט הכפתור", { max: 40 }),
     }),
     process: group("איך זה עובד", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
-      steps: list("שלבים", "שלב", group("שלב", { title: text("כותרת", { max: 80 }), text: longText("טקסט", { max: 300 }) }), { max: 5 }),
-    }),
+      steps: list("שלבים", "שלב", group("שלב", { title: text("כותרת", { max: 80 }), text: longText("טקסט", { max: 300 }) }), { max: 5, help: "אותם שלבים מוצגים גם בסוף עמוד צור קשר." }),
+      stepLabel: text("המילה שלפני מספר השלב", { max: 20 }),
+      image: image("תמונת רקע"),
+    }, "האזור מוצג בדף הבית ובסוף עמוד צור קשר."),
     testimonials: group("לקוחות מספרים", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       items: list("המלצות", "המלצה", group("המלצה", { name: text("שם", { max: 60 }), trip: text("איזו חופשה", { max: 80 }), text: longText("ההמלצה", { max: 500 }) }), { max: 12, help: "האזור מוצג באתר רק כשיש בו לפחות המלצה אחת. יש להוסיף המלצות אמיתיות בלבד." }),
     }),
     faq: group("שאלות נפוצות", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       items: list("שאלות", "שאלה", group("שאלה", { question: text("שאלה", { max: 200 }), answer: longText("תשובה", { max: 1200 }) }), { max: 20 }),
     }),
@@ -168,11 +212,13 @@ export const siteModel = group("תוכן האתר", {
   vacations: group("חופשות בעולם", {
     hero: hero(),
     types: group("סוגי חופשות", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
       items: list("סוגי חופשות", "חופשה", detailCard("סוג החופשה"), { max: 9 }),
     }),
     regions: group("יעדים לפי אזור", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
       items: list("אזורים", "אזור", detailCard("שם האזור"), { max: 9 }),
@@ -180,7 +226,8 @@ export const siteModel = group("תוכן האתר", {
     inspiration: group("השראה", {
       title: text("כותרת", { max: 120 }),
       tags: list("רעיונות", "רעיון", text("רעיון", { max: 60 }), { max: 16 }),
-    }),
+    }, "הרעיונות נעים כפס טקסט לרוחב המסך."),
+    advisor: advisor(),
     cta: cta(),
     seo: seo(),
   }),
@@ -188,27 +235,33 @@ export const siteModel = group("תוכן האתר", {
   cruises: group("עולם הקרוזים", {
     hero: hero(),
     types: group("איזה קרוז מתאים לכם", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
       items: list("סוגי קרוזים", "קרוז", group("קרוז", { icon: icon(), title: text("כותרת", { max: 80 }), text: longText("תיאור קצר", { max: 240 }), image: image("תמונה"), ...details() }), { max: 9 }),
     }),
     regions: group("אזורי הפלגה", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
       items: list("אזורים", "אזור", detailCard("שם האזור"), { max: 9 }),
     }),
     combine: group("שילוב קרוז בטיול קיים", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       text: longText("טקסט", { max: 600 }),
       image: image("תמונה"),
       portsTitle: text("כותרת רשימת הנמלים", { max: 80 }),
       ports: list("נמלי יציאה", "נמל", text("נמל", { max: 40 }), { max: 12 }),
+      button: text("טקסט הכפתור", { max: 40 }),
     }),
     lines: group("חברות השייט", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
       items: list("חברות", "חברה", text("שם החברה", { max: 60 }), { max: 20 }),
     }),
+    advisor: advisor(),
     cta: cta(),
     seo: seo(),
   }),
@@ -216,11 +269,13 @@ export const siteModel = group("תוכן האתר", {
   about: group("מי אנחנו", {
     hero: hero(),
     story: group("הסיפור שלנו", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       paragraphs: list("פסקאות", "פסקה", longText("פסקה", { max: 900 }), { max: 6 }),
       image: image("תמונה"),
     }),
     values: group("הערכים שלנו", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       items: list("ערכים", "ערך", iconCard(), { max: 6 }),
     }),
@@ -231,6 +286,7 @@ export const siteModel = group("תוכן האתר", {
   contact: group("צור קשר", {
     hero: hero(),
     form: group("טופס התאמת חופשה", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 400 }),
       tripTypes: list("סוגי פנייה לבחירה", "סוג", text("סוג פנייה", { max: 60 }), { max: 8 }),
@@ -240,10 +296,65 @@ export const siteModel = group("תוכן האתר", {
     side: group("עמודת מידע", {
       title: text("כותרת", { max: 120 }),
       items: list("נקודות", "נקודה", text("נקודה", { max: 120 }), { max: 8 }),
+      image: image("תמונת רקע של הרשימה"),
       directTitle: text("כותרת פנייה ישירה", { max: 80 }),
+      whatsappLabel: text("אריח וואטסאפ: שורה קטנה", { max: 30 }),
+      whatsappText: text("אריח וואטסאפ: שורה גדולה", { max: 40 }),
+      phoneLabel: text("אריח טלפון: שורה קטנה", { max: 30 }),
     }),
+    after: group("מה קורה אחרי ששולחים", {
+      eyebrow: text("כותרת קטנה מעל הכותרת", { max: 60 }),
+      image: image("תמונת רקע"),
+    }, "השלבים עצמם נערכים בדף הבית, באזור ״איך זה עובד״."),
     seo: seo(),
   }),
+
+  ui: group("טקסטים קבועים באתר", {
+    detail: group("עמודי הפירוט", {
+      included: text("כותרת רשימת הדגשים", { max: 60 }),
+      bestTime: text("כותרת ״מתי כדאי״", { max: 40 }),
+      offerTitle: text("שאלה לפני הכפתור", { max: 80 }),
+      offerButton: text("כפתור ההצעה", { max: 40, help: "אחרי הטקסט הזה יופיע שם העמוד, למשל: קבלו הצעה לאירופה." }),
+      more: text("כותרת ״עמודים נוספים״", { max: 60 }),
+    }),
+    contact: group("כפתורי יצירת קשר", {
+      whatsappButton: text("כפתור וואטסאפ ברצועת ״דברו איתנו״", { max: 40 }),
+    }),
+    form: group("שאלון ההתאמה", {
+      step1: text("כותרת שלב 1", { max: 40 }),
+      name: text("שדה שם", { max: 40 }),
+      phone: text("שדה טלפון", { max: 40 }),
+      email: text("שדה אימייל", { max: 40 }),
+      step2: text("כותרת שלב 2", { max: 40 }),
+      tripType: text("שאלת סוג הפנייה", { max: 60 }),
+      destination: text("שדה יעד", { max: 60 }),
+      destinationPlaceholder: text("דוגמה ליעד", { max: 80 }),
+      step3: text("כותרת שלב 3", { max: 40 }),
+      travelers: text("שדה מספר נוסעים", { max: 40 }),
+      party: text("שדה הרכב הנוסעים", { max: 40 }),
+      partyPlaceholder: text("דוגמה להרכב", { max: 80 }),
+      dates: text("שדה מועד", { max: 40 }),
+      datesPlaceholder: text("דוגמה למועד", { max: 80 }),
+      flexible: text("שדה גמישות בתאריכים", { max: 40 }),
+      notes: text("שדה בקשות מיוחדות", { max: 40 }),
+      successTitle: text("כותרת אחרי שליחה", { max: 60 }),
+      successText: longText("טקסט אחרי שליחה", { max: 300 }),
+      successButton: text("כפתור ״לא נפתח?״", { max: 40 }),
+      again: text("קישור למילוי נוסף", { max: 40 }),
+    }),
+    cookies: group("חלונית העוגיות", {
+      title: text("כותרת", { max: 60 }),
+      text: longText("טקסט", { max: 400 }),
+      link: text("קישור למדיניות הפרטיות", { max: 40 }),
+      accept: text("כפתור אישור", { max: 30 }),
+      reject: text("כפתור דחייה", { max: 30 }),
+    }),
+    notFound: group("עמוד ״לא נמצא״", {
+      title: text("כותרת", { max: 80 }),
+      text: longText("טקסט", { max: 200 }),
+      button: text("כפתור", { max: 40 }),
+    }),
+  }, "מילים קטנות שחוזרות בכמה מקומות באתר: כפתורים, שדות הטופס והודעות."),
 
   legal: group("מסמכים משפטיים", {
     privacy: legalDoc("מדיניות פרטיות"),

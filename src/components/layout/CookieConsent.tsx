@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CONSENT_OPEN_EVENT, readConsent, saveConsent, subscribeConsent, type ConsentChoice } from "@/lib/consent";
 
-export function CookieSettingsButton() {
-  return <button type="button" className="inline-block py-2 hover:text-white" onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))}>העדפות עוגיות</button>;
+export function CookieSettingsButton({ label }: { label: string }) {
+  return <button type="button" className="inline-block py-2 hover:text-white" onClick={() => window.dispatchEvent(new Event(CONSENT_OPEN_EVENT))}>{label}</button>;
 }
 
-export function CookieConsent() {
+export type CookieTexts = { title: string; text: string; link: string; accept: string; reject: string };
+
+export function CookieConsent({ texts }: { texts: CookieTexts }) {
   const choice = useSyncExternalStore(subscribeConsent, readConsent, () => null);
   const [ready, setReady] = useState(false);
   const [reopened, setReopened] = useState(false);
@@ -50,12 +52,12 @@ export function CookieConsent() {
       className="fixed inset-x-0 bottom-0 z-[80] border-t border-teal-400/40 bg-navy-950 text-white shadow-[0_-8px_30px_rgb(0_0_0/0.25)]">
       <div className="shell flex flex-col gap-3 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] lg:flex-row lg:items-center lg:justify-between lg:gap-8">
         <div className="text-sm leading-relaxed text-white/80">
-          <h2 id="cookies-title" className="font-sans text-base font-bold text-white">השימוש בעוגיות באתר</h2>
-          <p className="mt-1">עוגיות חיוניות משמשות להפעלת האתר. עוגיות למדידה ולפרסום יופעלו רק באישורכם, ואפשר לשנות את הבחירה בכל עת דרך ״העדפות עוגיות״ בתחתית האתר. <Link href="/privacy" prefetch={false} className="text-teal-300 underline underline-offset-4">מדיניות הפרטיות</Link></p>
+          <h2 id="cookies-title" className="font-sans text-base font-bold text-white">{texts.title}</h2>
+          <p className="mt-1">{texts.text} <Link href="/privacy" prefetch={false} className="text-teal-300 underline underline-offset-4">{texts.link}</Link></p>
         </div>
         <div className="grid shrink-0 grid-cols-2 gap-3 sm:flex">
-          <button type="button" onClick={() => choose("accepted")} className="btn btn-light !min-h-11 !px-6 !py-2 !text-base">אישור עוגיות</button>
-          <button type="button" onClick={() => choose("rejected")} className="btn btn-ghost !min-h-11 !px-6 !py-2 !text-base">דחיית עוגיות</button>
+          <button type="button" onClick={() => choose("accepted")} className="btn btn-light !min-h-11 !px-6 !py-2 !text-base">{texts.accept}</button>
+          <button type="button" onClick={() => choose("rejected")} className="btn btn-ghost !min-h-11 !px-6 !py-2 !text-base">{texts.reject}</button>
         </div>
       </div>
     </section>

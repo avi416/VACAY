@@ -3,7 +3,7 @@ import type { SiteContent } from "@/lib/content/model";
 import { contactHref, routes, slugify } from "@/lib/links";
 
 /** What every card with a detail page has in common. */
-export type Detail = { title: string; text: string; image: ImageValue; lead: string; body: string; highlights: string[]; bestTime: string; gallery: ImageValue[] };
+export type Detail = { title: string; text: string; image: ImageValue; heroImage: ImageValue; lead: string; body: string; highlights: string[]; bestTime: string; gallery: ImageValue[] };
 export type DetailBase = typeof routes.vacations | typeof routes.cruises | typeof routes.services;
 
 /** A card opens a detail page only once something was written for that page. */

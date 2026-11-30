@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
-import { Anchor, ArrowRight, ExternalLink, FileText, Home, Inbox, LogOut, MessageCircle, Plane, Save, Send, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Anchor, ArrowRight, ExternalLink, FileText, Home, Inbox, LogOut, MessageCircle, Plane, Save, Search, Send, Settings, Sparkles, Type, Users, type LucideIcon } from "lucide-react";
 import { publishAction, saveDraftAction, type EditorState, type SaveResult } from "@/app/admin/actions";
 import { FieldEditor } from "@/components/admin/FieldEditor";
 import { Leads } from "@/components/admin/Leads";
+import { findText, type Hit } from "@/components/admin/search";
 import type { Field, Issue } from "@/lib/content/fields";
 import { siteModel, type SectionKey, type SiteContent } from "@/lib/content/model";
 
@@ -22,9 +23,10 @@ const guide: Record<SectionKey, { icon: LucideIcon; about: string; page?: string
   contact: { icon: MessageCircle, about: "הטקסטים שמסביב לשאלון ההתאמה.", page: "/contact" },
   services: { icon: Sparkles, about: "טיסות, מלונות, רכב ועוד, כולל עמוד הפירוט של כל שירות.", page: "/services" },
   settings: { icon: Settings, about: "טלפון, וואטסאפ, רשתות חברתיות, לוגו ושמות התפריט." },
+  ui: { icon: Type, about: "מילים קטנות שחוזרות באתר: כפתורים, שדות הטופס, חלונית העוגיות ועמוד ״לא נמצא״." },
   legal: { icon: FileText, about: "מדיניות הפרטיות והצהרת הנגישות.", page: "/privacy" },
 };
-const order: SectionKey[] = ["home", "vacations", "cruises", "about", "contact", "services", "settings", "legal"];
+const order: SectionKey[] = ["home", "vacations", "cruises", "about", "contact", "services", "settings", "ui", "legal"];
 
 const when = (iso: string) => { try { return new Intl.DateTimeFormat("he-IL", { dateStyle: "short", timeStyle: "short" }).format(new Date(iso)); } catch { return ""; } };
 
@@ -35,6 +37,22 @@ export function AdminApp({ initial, email, local, newLeads }: { initial: EditorS
   const [tab, setTab] = useState<Tab>("start");
   const [busy, setBusy] = useState<"" | "save" | "publish">("");
   const [notice, setNotice] = useState<Notice>(null);
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<Hit | null>(null);
+  const hits = useMemo(() => findText(content, query), [content, query]);
+
+  useEffect(() => {
+    if (!found) return;
+    // Wait for the panels on the way to open, then bring the field into view.
+    const timer = window.setTimeout(() => document.querySelector("[data-target]")?.scrollIntoView({ block: "center", behavior: "instant" }), 350);
+    return () => window.clearTimeout(timer);
+  }, [found]);
+
+  function jump(hit: Hit) {
+    setFound(hit);
+    setTab(hit.section);
+    setNotice(null);
+  }
 
   useEffect(() => {
     if (!dirty) return;
@@ -44,6 +62,7 @@ export function AdminApp({ initial, email, local, newLeads }: { initial: EditorS
   }, [dirty]);
 
   function open(next: Tab) {
+    setFound(null);
     setTab(next);
     setNotice(null);
     window.scrollTo({ top: 0 });
@@ -115,6 +134,26 @@ export function AdminApp({ initial, email, local, newLeads }: { initial: EditorS
             <h1 className="font-sans text-3xl font-extrabold text-navy-800">שלום! מה תרצו לעשות?</h1>
             <p className="mt-2 text-lg text-slate">בוחרים אזור, משנים מה שרוצים, ולוחצים למטה על ״פרסום באתר״. עד אז שום דבר לא משתנה באתר.</p>
 
+            <div className="mt-6 rounded-2xl border border-navy-800/10 bg-white p-5 shadow-card">
+              <label htmlFor="admin-search" className="flex items-center gap-2 text-xl font-extrabold text-navy-800"><Search className="size-6 text-teal-600" aria-hidden="true" />רוצים לשנות משפט שראיתם באתר?</label>
+              <p className="mt-1 text-slate">כותבים כמה מילים מתוכו, ולוחצים על התוצאה. הניהול יפתח בדיוק את המקום שבו עורכים אותו.</p>
+              <input id="admin-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="למשל: מתכננים יחד" className="mt-3 block w-full rounded-xl border border-navy-800/25 bg-ice px-4 py-3 text-lg focus:border-teal-500 focus:outline-none focus:ring-4 focus:ring-teal-400/25" />
+              {query.trim().length >= 2 ? (
+                hits.length ? (
+                  <ul className="mt-3 grid gap-2">
+                    {hits.map((hit, index) => (
+                      <li key={index}>
+                        <button type="button" onClick={() => jump(hit)} className="block w-full rounded-xl border border-navy-800/10 bg-white px-4 py-3 text-right hover:border-teal-500 hover:bg-teal-100/40">
+                          <span className="block truncate text-lg font-bold text-navy-800">{hit.text}</span>
+                          <span className="block truncate text-sm text-slate">{hit.where}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : <p className="mt-3 text-slate">לא נמצא טקסט כזה. נסו מילה אחרת מתוך המשפט.</p>
+              ) : null}
+            </div>
+
             <button type="button" onClick={() => open("leads")} className={`${tile} mt-6 !border-teal-600/40`}>
               <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-teal-600 text-white"><Inbox className="size-6" aria-hidden="true" /></span>
               <span className="flex-1">
@@ -145,14 +184,14 @@ export function AdminApp({ initial, email, local, newLeads }: { initial: EditorS
         )}
 
         {current ? (
-          <section key={current[0]} aria-label={current[1].label}>
+          <section key={current[0] + (found ? found.keys.join("/") : "")} aria-label={current[1].label}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h1 className="font-sans text-3xl font-extrabold text-navy-800">{current[1].label}</h1>
               {guide[current[0]].page ? <a href={guide[current[0]].page} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-navy-800/20 bg-white px-4 font-semibold text-navy-800 hover:bg-foam"><ExternalLink className="size-4" aria-hidden="true" />לראות את העמוד באתר</a> : null}
             </div>
-            <p className="mt-1 text-lg text-slate">לוחצים על שורה כדי לפתוח אותה ולערוך.</p>
+            <p className="mt-1 text-lg text-slate">{found && found.section === current[0] ? "השדה שחיפשתם מסומן בצהוב." : "לוחצים על שורה כדי לפתוח אותה ולערוך."}</p>
             <div className="mt-5">
-              <FieldEditor field={current[1]} value={content[current[0]]} onChange={(next) => { setContent((previous) => ({ ...previous, [current[0]]: next }) as SiteContent); setDirty(true); }} />
+              <FieldEditor field={current[1]} value={content[current[0]]} reveal={found && found.section === current[0] ? found.keys : undefined} onChange={(next) => { setContent((previous) => ({ ...previous, [current[0]]: next }) as SiteContent); setDirty(true); }} />
             </div>
           </section>
         ) : null}
