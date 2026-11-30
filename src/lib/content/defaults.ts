@@ -133,10 +133,7 @@ export const defaultContent: SiteContent = {
       title: "מתכננים יחד את החופשה הבאה שלכם",
       subtitle: "חופשות בעולם וקרוזים בהתאמה אישית. אתם מספרים לנו איך נראית החופשה שאתם חולמים עליה, ואנחנו דואגים לכל השאר.",
       image: img.shipSunset,
-      primaryButton: "חופשות בעולם",
-      secondaryButton: "עולם הקרוזים",
       slides: [img.maldives, img.santorini, img.fjord],
-      form: { placeholder: "לאן תרצו לטוס? יוון, קרוז, סקי…", button: "חיפוש", altLink: "או ספרו לנו מה אתם מחפשים" },
     },
     intro: {
       eyebrow: "נעים להכיר",
@@ -147,8 +144,8 @@ export const defaultContent: SiteContent = {
       image2: img.shipDusk,
     },
     worlds: {
-      vacations: { title: "חופשות בעולם", text: "ערים, חופים, שלג והופעות. בוחרים יעד וסגנון, ואנחנו בונים סביבם חופשה שלמה.", image: img.maldives, button: "לכל היעדים" },
-      cruises: { title: "עולם הקרוזים", text: "מלון שט שמתעורר כל בוקר ביעד חדש. נבחר יחד את האונייה, החדר והמסלול.", image: img.shipBlue, button: "לכל ההפלגות" },
+      vacations: { title: "חופשות בעולם", image: img.maldives, button: "לכל היעדים" },
+      cruises: { title: "עולם הקרוזים", image: img.shipBlue, button: "לכל ההפלגות" },
     },
     destinations: {
       eyebrow: "יעדים נבחרים",
@@ -168,7 +165,6 @@ export const defaultContent: SiteContent = {
       title: "למה לבחור ב־VACAY?",
       text: "כי חופשה טובה מתחילה בשיחה ולא בטופס. אנחנו מתאימים את המסלול לקצב שלכם, מהרגע שבוחרים יעד ועד לתכנון הטיסות, הלינה וההפלגה. ואם משהו משתנה בדרך, יש לכם עם מי לדבר.",
       image: img.deckSunset,
-      image2: img.shipAerial,
       points: [
         "תכנון אישי לפי מי שנוסע ומה שאוהבים לעשות",
         "כתובת אחת לטיסות, למלונות, לקרוזים ולכרטיסים",

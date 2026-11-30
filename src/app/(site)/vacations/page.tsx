@@ -28,11 +28,11 @@ export default async function VacationsPage() {
       ) : null}
 
       {vacations.inspiration.tags.length ? (
-        <section className="bg-navy-900 py-14 text-white">
+        <section className="bg-white pt-14 sm:pt-20">
           <div className="shell">
-            {vacations.inspiration.title ? <p className="font-display text-2xl text-white sm:text-3xl">{vacations.inspiration.title}</p> : null}
+            {vacations.inspiration.title ? <p className="font-display text-2xl text-navy-800 sm:text-3xl">{vacations.inspiration.title}</p> : null}
             <ul className="mt-5 flex flex-wrap gap-2.5">
-              {vacations.inspiration.tags.map((tag, index) => <li key={index} className="rounded-full border border-white/30 px-4 py-2 text-lg">{tag}</li>)}
+              {vacations.inspiration.tags.map((tag, index) => <li key={index} className="rounded-full bg-ice px-4 py-2 text-lg text-navy-800">{tag}</li>)}
             </ul>
           </div>
         </section>

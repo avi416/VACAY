@@ -1,12 +1,14 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ArrowLeft, CalendarDays, Check, ChevronLeft } from "lucide-react";
+import { HeroFrame } from "@/components/layout/HeroFrame";
 import { CtaBand, RailCards } from "@/components/sections/shared";
 import { Photo } from "@/components/ui/Photo";
 import { Reveal } from "@/components/ui/Reveal";
 import type { ImageValue } from "@/lib/content/fields";
 import { detailHref, type Detail, type DetailBase } from "@/lib/details";
-import { contactHref } from "@/lib/links";
+import { getContent } from "@/lib/content/get";
+import { contactHref, navLinks } from "@/lib/links";
 
 type Props = {
   item: Detail;
@@ -21,7 +23,9 @@ type Props = {
 
 
 /** The page behind a card: what it is, what is included, and only then the way to ask for an offer. */
-export function DetailPage({ item, siblings, base, parentLabel, topic, cta, labels, homeLabel }: Props) {
+export async function DetailPage({ item, siblings, base, parentLabel, topic, cta, labels, homeLabel }: Props) {
+  const content = await getContent();
+  const { brand } = content.settings;
   const paragraphs = item.body.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
   const [opening, ...rest] = paragraphs;
   const gallery = item.gallery.filter((image) => image.src);
@@ -29,25 +33,19 @@ export function DetailPage({ item, siblings, base, parentLabel, topic, cta, labe
 
   return (
     <>
-      <section className="relative isolate flex min-h-[82svh] flex-col justify-end bg-navy-900 pt-20 text-white">
-        <div className="absolute inset-0 -z-10 overflow-hidden">
-          <Photo image={item.heroImage.src ? item.heroImage : item.image} sizes="100vw" priority className="slide-drift" />
-          <div className="absolute inset-0 bg-gradient-to-t from-navy-950/95 via-navy-950/45 to-navy-950/30" />
-        </div>
-        <div className="shell pb-14 pt-24 lg:pb-20">
-          <nav aria-label="מיקום באתר" className="hero-rise">
-            <ol className="flex flex-wrap items-center gap-1.5 text-white/75">
-              <li><Link href="/" className="inline-block py-1 hover:text-white">{homeLabel}</Link></li>
-              <li aria-hidden="true"><ChevronLeft className="size-4" /></li>
-              <li><Link href={base} className="inline-block py-1 hover:text-white">{parentLabel}</Link></li>
-              <li aria-hidden="true"><ChevronLeft className="size-4" /></li>
-              <li aria-current="page" className="font-semibold text-white">{item.title}</li>
-            </ol>
-          </nav>
-          <h1 className="hero-rise mt-6 max-w-5xl text-[clamp(3.25rem,10vw,9rem)] leading-[0.98]" style={{ "--delay": "120ms" } as CSSProperties}>{item.title}</h1>
-          {item.lead ? <p className="hero-rise mt-7 max-w-2xl text-xl leading-relaxed text-white/85 sm:text-2xl" style={{ "--delay": "240ms" } as CSSProperties}>{item.lead}</p> : null}
-        </div>
-      </section>
+      <HeroFrame images={[item.heroImage.src ? item.heroImage : item.image]} logo={brand.logo} brandName={brand.name} links={navLinks(content)} searchLabel={content.ui.search.button}>
+        <nav aria-label="מיקום באתר" className="hero-rise">
+          <ol className="flex flex-wrap items-center gap-1.5 text-white/80">
+            <li><Link href="/" className="inline-block py-1 hover:text-white">{homeLabel}</Link></li>
+            <li aria-hidden="true"><ChevronLeft className="size-4" /></li>
+            <li><Link href={base} className="inline-block py-1 hover:text-white">{parentLabel}</Link></li>
+            <li aria-hidden="true"><ChevronLeft className="size-4" /></li>
+            <li aria-current="page" className="font-semibold text-white">{item.title}</li>
+          </ol>
+        </nav>
+        <h1 className="hero-rise mt-4 max-w-4xl text-[clamp(2.9rem,8vw,7rem)] leading-[1]" style={{ "--delay": "120ms" } as CSSProperties}>{item.title}</h1>
+        {item.lead ? <p className="hero-rise mt-5 max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl" style={{ "--delay": "240ms" } as CSSProperties}>{item.lead}</p> : null}
+      </HeroFrame>
 
       <section className="bg-ice py-16 sm:py-24 lg:py-32">
         <div className="shell">
@@ -87,7 +85,7 @@ export function DetailPage({ item, siblings, base, parentLabel, topic, cta, labe
           <ul className={`grid gap-4 ${gallery.length === 1 ? "" : "swipe lg:grid-cols-2"} ${gallery.length >= 3 ? "lg:grid-cols-3" : ""}`}>
             {gallery.slice(0, 6).map((image, index) => (
               <li key={index} className={`${gallery.length >= 4 && index === 0 ? "lg:col-span-2" : ""} ${index % 2 ? "lg:mt-12" : ""}`}>
-                <Reveal kind="wipe" delay={(index % 3) * 120} className="relative h-72 overflow-hidden rounded-sm bg-foam sm:h-96"><Photo image={image} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" /></Reveal>
+                <Reveal kind="wipe" delay={(index % 3) * 120} className="relative h-72 overflow-hidden rounded-2xl bg-foam sm:h-96 lg:rounded-[1.5rem]"><Photo image={image} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" /></Reveal>
               </li>
             ))}
           </ul>

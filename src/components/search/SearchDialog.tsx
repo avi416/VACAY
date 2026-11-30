@@ -58,7 +58,7 @@ export function SearchDialog({ items, texts }: { items: SearchItem[]; texts: Tex
 
   return (
     <div className="fixed inset-0 z-[90] flex items-start justify-center bg-navy-950/70 backdrop-blur-sm sm:p-6 sm:pt-[12vh]" onMouseDown={(event) => { if (event.target === event.currentTarget) close(); }}>
-      <div role="dialog" aria-modal="true" aria-label={texts.title} className="flex h-dvh w-full flex-col bg-white sm:h-auto sm:max-h-[76vh] sm:max-w-2xl sm:rounded-sm sm:shadow-[0_40px_90px_-30px_rgb(0_0_0/0.6)]">
+      <div role="dialog" aria-modal="true" aria-label={texts.title} className="flex h-dvh w-full flex-col bg-white sm:h-auto sm:max-h-[76vh] sm:max-w-2xl sm:overflow-hidden sm:rounded-[1.5rem] sm:shadow-[0_40px_90px_-30px_rgb(0_0_0/0.6)]">
         <div className="flex items-center gap-3 border-b border-navy-800/10 px-4 py-3 sm:px-6">
           <Search className="size-6 shrink-0 text-teal-600" aria-hidden="true" />
           <input ref={input} type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={texts.placeholder} aria-label={texts.title}
@@ -83,8 +83,8 @@ export function SearchDialog({ items, texts }: { items: SearchItem[]; texts: Tex
                 <ul className="grid grid-cols-1 gap-1">
                   {results.map((item) => (
                     <li key={item.href + item.title}>
-                      <Link href={item.href} onClick={() => setOpen(false)} className="group flex items-center gap-4 rounded-sm p-2 hover:bg-ice">
-                        <span className="relative size-16 shrink-0 overflow-hidden rounded-sm bg-foam">
+                      <Link href={item.href} onClick={() => setOpen(false)} className="group flex items-center gap-4 rounded-xl p-2 hover:bg-ice">
+                        <span className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-foam">
                           {item.image ? <Image src={item.image} alt="" fill sizes="64px" className="object-cover" /> : <Placeholder kind={item.kind} />}
                         </span>
                         <span className="min-w-0 flex-1">
@@ -112,22 +112,11 @@ function Placeholder({ kind }: { kind: SearchItem["kind"] }) {
   return <Glyph className="absolute inset-0 m-auto size-7 text-teal-600" strokeWidth={1.6} aria-hidden="true" />;
 }
 
-/** A button that looks like a search box: tapping it opens the search. */
-export function SearchTrigger({ placeholder, button, className = "" }: { placeholder: string; button: string; className?: string }) {
-  return (
-    <button type="button" onClick={() => openSearch()} className={`flex w-full items-center gap-3 bg-white p-2 ps-5 text-right text-navy-800 shadow-[0_30px_70px_-30px_rgb(2_20_33/0.7)] ${className}`}>
-      <Search className="size-6 shrink-0 text-teal-600" aria-hidden="true" />
-      <span className="flex-1 truncate text-lg text-slate">{placeholder}</span>
-      <span className="btn btn-primary !min-h-12 !px-6">{button}</span>
-    </button>
-  );
-}
-
-/** The small search icon in the header. `hidden` keeps its place in the bar so nothing shifts when it appears. */
-export function SearchButton({ label, light, hidden = false }: { label: string; light: boolean; hidden?: boolean }) {
+/** The search icon in the white header bar. */
+export function SearchButton({ label }: { label: string }) {
   return (
     <button type="button" onClick={() => openSearch()} aria-label={label}
-      className={`grid size-11 place-items-center rounded-md border transition-[opacity,visibility,background-color,color] duration-300 ${hidden ? "invisible opacity-0" : "visible opacity-100"} ${light ? "border-white/50 text-white hover:bg-white/10" : "border-navy-800/25 text-navy-800 hover:bg-foam"}`}>
+      className="grid size-11 place-items-center rounded-full border border-navy-800/20 text-navy-800 transition-colors hover:bg-ice">
       <Search className="size-5" aria-hidden="true" />
     </button>
   );

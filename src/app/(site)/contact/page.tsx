@@ -20,7 +20,7 @@ export default async function ContactPage() {
   const { contact, brand } = settings;
   const whatsapp = whatsappHref(contact);
   const tel = telHref(contact);
-  const tile = "group relative flex min-h-36 flex-col justify-between overflow-hidden rounded-sm p-6 text-white transition-transform duration-500 hover:-translate-y-1";
+  const tile = "group relative flex min-h-36 flex-col justify-between overflow-hidden rounded-2xl p-6 text-white transition-transform duration-500 hover:-translate-y-1";
 
   return (
     <>
@@ -37,7 +37,7 @@ export default async function ContactPage() {
             </Reveal>
           </div>
 
-          <div className="rounded-sm bg-white p-6 shadow-card sm:p-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:p-12">
+          <div className="rounded-2xl bg-white p-6 sm:p-10 lg:col-start-2 lg:rounded-[1.75rem] lg:row-span-2 lg:row-start-1 lg:self-start lg:p-12">
             <ContactForm tripTypes={page.form.tripTypes} button={page.form.button} note={page.form.note} whatsappNumber={whatsapp ? contact.whatsapp : ""} brand={brand.name} t={content.ui.form} />
           </div>
 
@@ -63,7 +63,7 @@ export default async function ContactPage() {
                 ) : null}
                 {contact.email ? (
                   <li className="sm:col-span-2">
-                    <a href={`mailto:${contact.email}`} className="group flex items-center gap-4 rounded-sm bg-white p-5 text-navy-800 shadow-card">
+                    <a href={`mailto:${contact.email}`} className="group flex items-center gap-4 rounded-2xl bg-white p-5 text-navy-800">
                       <Mail className="size-7 shrink-0 text-teal-600" aria-hidden="true" /><span dir="ltr" className="break-all font-display text-2xl">{contact.email}</span>
                     </a>
                   </li>
@@ -73,13 +73,13 @@ export default async function ContactPage() {
             </Reveal>
 
             {page.side.items.length ? (
-              <Reveal delay={200} className="relative mt-10 overflow-hidden rounded-sm bg-navy-900 p-7 text-white">
-                <div className="absolute inset-0 opacity-35"><Photo image={{ src: page.side.image.src, alt: "" }} sizes="(min-width: 1024px) 40vw, 100vw" /></div>
-                <div className="relative">
-                  <h2 className="text-3xl">{page.side.title}</h2>
+              <Reveal delay={200} className="mt-10 overflow-hidden rounded-2xl bg-white lg:rounded-[1.5rem]">
+                {page.side.image.src ? <div className="relative m-2 aspect-[16/7] overflow-hidden rounded-xl bg-foam"><Photo image={page.side.image} sizes="(min-width: 1024px) 40vw, 100vw" /></div> : null}
+                <div className="p-7 pt-5">
+                  <h2 className="text-3xl text-navy-800">{page.side.title}</h2>
                   <ul className="mt-5 grid gap-3 sm:grid-cols-2">
                     {page.side.items.map((item, index) => (
-                      <li key={index} className="flex items-start gap-3 text-lg text-white/90"><span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-teal-400 text-navy-950"><Check className="size-3.5" strokeWidth={3} aria-hidden="true" /></span>{item}</li>
+                      <li key={index} className="flex items-start gap-3 text-lg text-ink"><span className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-teal-500 text-white"><Check className="size-3.5" strokeWidth={3} aria-hidden="true" /></span>{item}</li>
                     ))}
                   </ul>
                 </div>

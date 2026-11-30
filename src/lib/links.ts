@@ -4,6 +4,18 @@ export const routes = { home: "/", vacations: "/vacations", cruises: "/cruises",
 
 type Contact = SiteContent["settings"]["contact"];
 
+/** The main menu, in the order it appears everywhere. Items with no label are left out. */
+export function navLinks(content: SiteContent): { href: string; label: string }[] {
+  const { navigation } = content.settings;
+  return [
+    { href: routes.home, label: navigation.home },
+    { href: routes.vacations, label: navigation.vacations },
+    { href: routes.cruises, label: navigation.cruises },
+    { href: routes.about, label: navigation.about },
+    { href: routes.contact, label: navigation.contact },
+  ].filter((item) => item.label);
+}
+
 /** Empty when no number is configured, so callers can hide the button. */
 export function whatsappHref(contact: Contact, message = contact.whatsappMessage): string {
   if (!/^[0-9]{8,20}$/.test(contact.whatsapp)) return "";

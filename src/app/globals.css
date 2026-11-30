@@ -39,12 +39,27 @@ p { text-wrap: pretty; }
 
 .shell { width: 100%; max-width: 82rem; margin-inline: auto; padding-inline: var(--gutter); }
 
+/* Framed photographs: rounded corners inside a white margin. A notch is a white corner piece cut into the
+   photograph (the logo at the top right, the two cards at the bottom left), joined to it by concave curves. */
+.frame { --frame-r: 1.25rem; border-radius: var(--frame-r); }
+@media (min-width: 1024px) { .frame { --frame-r: 1.75rem; } }
+.notch { position: absolute; z-index: 10; background: #fff; }
+.notch::before, .notch::after { content: ""; position: absolute; width: var(--frame-r); height: var(--frame-r); pointer-events: none; }
+.notch-tr { top: 0; right: 0; border-bottom-left-radius: var(--frame-r); }
+.notch-tr::before { top: 0; right: 100%; }
+.notch-tr::after { top: 100%; right: 0; }
+.notch-tr::before, .notch-tr::after { background: radial-gradient(circle at 0 100%, transparent calc(var(--frame-r) - 0.5px), #fff var(--frame-r)); }
+.notch-bl { bottom: 0; left: 0; border-top-right-radius: var(--frame-r); }
+.notch-bl::before { bottom: 100%; left: 0; }
+.notch-bl::after { bottom: 0; left: 100%; }
+.notch-bl::before, .notch-bl::after { background: radial-gradient(circle at 100% 0, transparent calc(var(--frame-r) - 0.5px), #fff var(--frame-r)); }
+
 /* Brand navy with a quiet steel sheen. */
 .metal { background: linear-gradient(165deg, #06406a 0%, #023251 42%, #031d30 100%); color: #fff; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
-  min-height: 3.25rem; padding: 0.75rem 1.6rem; border-radius: 4px;
+  min-height: 3.25rem; padding: 0.75rem 1.7rem; border-radius: 999px;
   font-weight: 600; font-size: 1.05rem; line-height: 1.2; text-align: center;
   border: 1.5px solid transparent;
   transition: background-color 0.25s, color 0.25s, border-color 0.25s;
@@ -80,13 +95,6 @@ p { text-wrap: pretty; }
 @keyframes slide-drift { from { transform: scale(1.1); } to { transform: scale(1); } }
 .slide-progress { width: 0; animation: slide-progress 6.5s linear forwards; }
 @keyframes slide-progress { to { width: 100%; } }
-.marquee-track { animation: marquee 48s linear infinite; }
-.marquee-track:hover { animation-play-state: paused; }
-@keyframes marquee { to { transform: translateX(-50%); } }
-@media (min-width: 1024px) {
-  .world-panel { transition: flex-grow 0.9s var(--ease-out-soft); }
-  .world-panel:hover, .world-panel:focus-visible { flex-grow: 1.7; }
-}
 
 /* Below desktop width, a `swipe` list is one row of cards moved with a thumb; the next card peeks in to show there is more. */
 @media (max-width: 1023px) {

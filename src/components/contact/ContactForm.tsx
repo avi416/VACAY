@@ -28,7 +28,7 @@ const typeIcons: LucideIcon[] = [Plane, Ship, Compass];
 /** Which question asks for each field, so a validation problem opens the right screen. */
 const fieldStep: Partial<Record<keyof LeadValues, Step>> = { tripType: "type", destination: "where", travelers: "when", party: "when", dates: "when", flexible: "when", name: "contact", phone: "contact", email: "contact", notes: "contact" };
 
-const input = "mt-2 block w-full rounded-sm border border-navy-800/20 bg-ice px-4 py-3.5 text-xl text-navy-800 placeholder:text-lg placeholder:text-slate/55 transition-colors focus:border-teal-600 focus:outline-none focus:ring-0 aria-[invalid=true]:border-red-600";
+const input = "mt-2 block w-full rounded-xl border border-navy-800/20 bg-ice px-4 py-3.5 text-xl text-navy-800 placeholder:text-lg placeholder:text-slate/55 transition-colors focus:border-teal-600 focus:outline-none focus:ring-0 aria-[invalid=true]:border-red-600";
 const chip = (on: boolean) => `inline-flex min-h-12 items-center gap-2 rounded-full border px-5 text-lg font-semibold transition-colors ${on ? "border-navy-800 bg-navy-800 text-white" : "border-navy-800/30 text-navy-800 hover:border-navy-800"}`;
 const label = "block text-sm font-semibold tracking-wide text-teal-700";
 
@@ -138,7 +138,7 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand, t,
               const on = values.tripType === option;
               return (
                 <button key={option} type="button" aria-pressed={on} onClick={() => { set("tripType", option); go(step + 1); }}
-                  className={`flex min-h-20 items-center gap-4 rounded-sm border-2 px-5 text-right transition-colors ${on ? "border-navy-800 bg-navy-800 text-white" : "border-navy-800/15 bg-ice text-navy-800 hover:border-navy-800"}`}>
+                  className={`flex min-h-20 items-center gap-4 rounded-xl border-2 px-5 text-right transition-colors ${on ? "border-navy-800 bg-navy-800 text-white" : "border-navy-800/15 bg-ice text-navy-800 hover:border-navy-800"}`}>
                   <span className={`grid size-12 shrink-0 place-items-center rounded-full ${on ? "bg-white/15" : "bg-white"}`}><Glyph className="size-6" aria-hidden="true" /></span>
                   <span className="flex-1 text-xl font-semibold">{option}</span>
                   <ArrowLeft className="size-5 opacity-50" aria-hidden="true" />

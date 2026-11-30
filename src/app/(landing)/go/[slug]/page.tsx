@@ -44,7 +44,7 @@ async function Landing({ params }: Pick<Props, "params">) {
           {landing.subtitle ? <p className="hero-rise mt-5 max-w-xl text-xl leading-relaxed text-white/85">{landing.subtitle}</p> : null}
         </div>
 
-        <div className="rounded-sm bg-white p-6 text-ink shadow-[0_30px_70px_-30px_rgb(0_0_0/0.7)] sm:p-9 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="rounded-2xl bg-white p-6 text-ink lg:rounded-[1.75rem] shadow-[0_30px_70px_-30px_rgb(0_0_0/0.7)] sm:p-9 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           {landing.formTitle ? <p className="mb-6 font-display text-2xl text-navy-800">{landing.formTitle}</p> : null}
           <ContactForm tripTypes={content.contact.form.tripTypes} button={content.contact.form.button} note={content.contact.form.note}
             whatsappNumber={whatsapp ? contact.whatsapp : ""} brand={brand.name} t={content.ui.form}
