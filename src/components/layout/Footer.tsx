@@ -55,14 +55,19 @@ export function Footer({ content, year }: { content: SiteContent; year: number }
         </div>
       ) : null}
       <div className="relative border-t border-white/15">
-        <div className="shell flex flex-col items-center justify-between gap-3 py-5 text-sm text-white/70 md:flex-row">
+        <div className="shell flex flex-col items-center justify-between gap-3 pb-24 pt-5 text-sm text-white/70 md:flex-row">
           <p>© {year} {brand.name}. כל הזכויות שמורות.</p>
           <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1">
             <li><Link href={routes.privacy} className="inline-block py-2 hover:text-white">מדיניות פרטיות</Link></li>
             <li><Link href={routes.accessibility} className="inline-block py-2 hover:text-white">הצהרת נגישות</Link></li>
             <li><CookieSettingsButton /></li>
           </ul>
-          {footer.credit ? <p>עיצוב ופיתוח: {footer.credit}</p> : null}
+          {footer.credit ? (
+            <a href="https://akd-web-studio.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 py-2 hover:text-white">
+              <span className="whitespace-nowrap">עיצוב ופיתוח: {footer.credit}</span>
+              <Image src="/brand/akd.png" alt="" width={66} height={24} className="h-6 w-auto opacity-80" />
+            </a>
+          ) : null}
         </div>
       </div>
     </footer>
