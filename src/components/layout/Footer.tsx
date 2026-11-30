@@ -29,7 +29,7 @@ export function Footer({ content, year }: { content: SiteContent; year: number }
           {social.length ? (
             <ul className="mt-6 flex gap-3">
               {social.map(([name, href, label]) => (
-                <li key={name}><a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid size-11 place-items-center rounded-md border border-white/30 transition-colors hover:bg-white hover:text-navy-800"><BrandIcon name={name} className="size-5" /></a></li>
+                <li key={name}><a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid size-11 place-items-center rounded-full border border-white/30 transition-colors hover:bg-white hover:text-navy-800"><BrandIcon name={name} className="size-5" /></a></li>
               ))}
             </ul>
           ) : null}

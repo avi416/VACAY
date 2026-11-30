@@ -93,7 +93,7 @@ export const defaultContent: SiteContent = {
       whatsappMessage: "שלום VACAY, אשמח לקבל פרטים על חופשה או קרוז.",
       email: "",
       hours: "",
-      instagram: "",
+      instagram: "https://www.instagram.com/vacay.cruises.il/",
       facebook: "",
       tiktok: "",
     },
