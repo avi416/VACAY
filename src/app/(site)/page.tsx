@@ -46,19 +46,19 @@ export default async function HomePage() {
           <path fill="currentColor" d="M100 76l6.5 17.5L124 100l-17.5 6.5L100 124l-6.5-17.5L76 100l17.5-6.5z" />
         </svg>
 
-        <div className="shell pb-10 pt-40">
+        <div className="shell pb-8 pt-32 sm:pb-10 sm:pt-40">
           {home.hero.eyebrow ? <p className="eyebrow on-dark hero-rise">{home.hero.eyebrow}</p> : null}
-          <h1 className="hero-rise mt-5 max-w-5xl text-[clamp(3.1rem,9.2vw,8.75rem)] leading-[0.98]" style={{ "--delay": "120ms" } as CSSProperties}>{home.hero.title}</h1>
+          <h1 className="hero-rise mt-5 max-w-5xl text-[clamp(2.75rem,7.4vw,7rem)] leading-[1.02]" style={{ "--delay": "120ms" } as CSSProperties}>{home.hero.title}</h1>
           {home.hero.subtitle ? <p className="hero-rise mt-8 max-w-xl text-xl leading-relaxed text-white/85 sm:text-2xl" style={{ "--delay": "260ms" } as CSSProperties}>{home.hero.subtitle}</p> : null}
         </div>
 
         {/* A plain GET form: works without JavaScript and hands the answers to the contact page. */}
-        <div className="shell pb-12 lg:pb-16">
-          <form action={routes.contact} className="hero-rise grid max-w-4xl bg-white text-navy-800 shadow-[0_30px_70px_-30px_rgb(2_20_33/0.7)] sm:grid-cols-[1.3fr_1fr_0.8fr_auto]" style={{ "--delay": "420ms" } as CSSProperties}>
-            <label className="border-b border-navy-800/10 px-6 py-4 sm:border-b-0 sm:border-e"><span className="block text-sm font-bold text-teal-700">לאן?</span><input name="topic" type="text" maxLength={80} placeholder="יוון, קרוז, סקי…" className={field} /></label>
-            <label className="border-b border-navy-800/10 px-6 py-4 sm:border-b-0 sm:border-e"><span className="block text-sm font-bold text-teal-700">מתי?</span><input name="dates" type="text" maxLength={60} placeholder="אוגוסט" className={field} /></label>
-            <label className="border-b border-navy-800/10 px-6 py-4 sm:border-b-0 sm:border-e"><span className="block text-sm font-bold text-teal-700">נוסעים</span><input name="travelers" type="text" inputMode="numeric" maxLength={3} placeholder="2" className={field} /></label>
-            <button type="submit" className="btn btn-primary !min-h-full !rounded-none px-8">קבלו הצעה<ArrowLeft className="size-5" aria-hidden="true" /></button>
+        <div className="shell pb-24 sm:pb-12 lg:pb-16">
+          <form action={routes.contact} className="hero-rise grid max-w-4xl grid-cols-[1fr_auto] bg-white text-navy-800 shadow-[0_30px_70px_-30px_rgb(2_20_33/0.7)] sm:grid-cols-[1.3fr_1fr_0.8fr_auto]" style={{ "--delay": "420ms" } as CSSProperties}>
+            <label className="px-5 py-3.5 sm:border-e sm:border-navy-800/10 sm:px-6 sm:py-4"><span className="block text-sm font-bold text-teal-700">לאן?</span><input name="topic" type="text" maxLength={80} placeholder="יוון, קרוז, סקי…" className={field} /></label>
+            <label className="hidden border-e border-navy-800/10 px-6 py-4 sm:block"><span className="block text-sm font-bold text-teal-700">מתי?</span><input name="dates" type="text" maxLength={60} placeholder="אוגוסט" className={field} /></label>
+            <label className="hidden border-e border-navy-800/10 px-6 py-4 sm:block"><span className="block text-sm font-bold text-teal-700">נוסעים</span><input name="travelers" type="text" inputMode="numeric" maxLength={3} placeholder="2" className={field} /></label>
+            <button type="submit" className="btn btn-primary !min-h-full !rounded-none !px-5 sm:!px-8">קבלו הצעה<ArrowLeft className="size-5" aria-hidden="true" /></button>
           </form>
         </div>
       </section>

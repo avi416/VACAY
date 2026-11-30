@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Bellefair, Google_Sans } from "next/font/google";
+import { Google_Sans } from "next/font/google";
 import { siteUrl } from "@/lib/site-url";
 import "./globals.css";
 
-// Headings: Bellefair, a fine high-contrast serif. Text: Google Sans (open licence, loaded through Google Fonts).
+// One family for headings and text: Google Sans (open licence, loaded through Google Fonts).
 const body = Google_Sans({ variable: "--font-body-face", subsets: ["hebrew", "latin"], display: "swap" });
-const display = Bellefair({ variable: "--font-display-face", subsets: ["hebrew", "latin"], weight: "400", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: siteUrl ? new URL(siteUrl) : undefined,
@@ -17,7 +16,7 @@ export const viewport: Viewport = { themeColor: "#023251", width: "device-width"
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="he" dir="rtl" className={`${body.variable} ${display.variable}`}>
+    <html lang="he" dir="rtl" className={body.variable}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );
