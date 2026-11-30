@@ -29,9 +29,9 @@ export function SectionHeading({ eyebrow, title, intro, dark = false }: { eyebro
 type HeroContent = { eyebrow: string; title: string; subtitle: string; image: ImageValue };
 
 /** Hero for the inner pages: the photograph fills the screen and the words sit at its foot. */
-export function PageHero({ hero, logo, children }: { hero: HeroContent; logo?: ImageValue; children?: ReactNode }) {
+export function PageHero({ hero, logo, children, compact = false }: { hero: HeroContent; logo?: ImageValue; children?: ReactNode; compact?: boolean }) {
   return (
-    <section className="relative isolate flex min-h-[86svh] flex-col justify-end bg-navy-900 pt-20 text-white">
+    <section className={`relative isolate flex flex-col justify-end bg-navy-900 pt-20 text-white ${compact ? "min-h-[48svh] lg:min-h-[70svh]" : "min-h-[86svh]"}`}>
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <Photo image={hero.image} sizes="100vw" priority className="slide-drift" />
         <div className="absolute inset-0 bg-gradient-to-t from-navy-950/95 via-navy-950/55 to-navy-950/10 lg:via-navy-950/30" />

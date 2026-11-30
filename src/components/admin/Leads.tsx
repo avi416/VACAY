@@ -49,7 +49,8 @@ export function Leads() {
       <ul className="mt-6 grid gap-4">
         {leads?.map((lead) => {
           const status = statuses.find((item) => item.value === lead.status) ?? statuses[0];
-          const rows = [["מה מתכננים", lead.tripType], ["יעד או סגנון", lead.destination], ["נוסעים", [lead.travelers, lead.party].filter(Boolean).join(" · ")], ["מועד", [lead.dates, lead.flexible ? `גמישות: ${lead.flexible}` : ""].filter(Boolean).join(" · ")], ["בקשות", lead.notes], ["אימייל", lead.email]].filter(([, value]) => value);
+          const origin = lead.source?.startsWith("landing:") ? `עמוד נחיתה: ${decodeURIComponent(lead.source.slice(8)).replace(/-/g, " ")}` : "";
+          const rows = [["הגיעה מ", origin], ["מה מתכננים", lead.tripType], ["יעד או סגנון", lead.destination], ["נוסעים", [lead.travelers, lead.party].filter(Boolean).join(" · ")], ["מועד", [lead.dates, lead.flexible ? `גמישות: ${lead.flexible}` : ""].filter(Boolean).join(" · ")], ["בקשות", lead.notes], ["אימייל", lead.email]].filter(([, value]) => value);
           return (
             <li key={lead.id} className="rounded-2xl border border-navy-800/10 bg-white p-5">
               <div className="flex flex-wrap items-center gap-3">

@@ -1,49 +1,91 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, ArrowRight, Check, Compass, Minus, Plane, Plus, Ship, type LucideIcon } from "lucide-react";
 import { saveLead } from "@/app/(site)/contact/actions";
 import { BrandIcon } from "@/components/ui/Icon";
 import { emptyLead, leadMessage, validateLead, type LeadErrors, type LeadValues } from "@/lib/lead";
 import type { SiteContent } from "@/lib/content/model";
 import { trackMetaLead } from "@/lib/meta-pixel";
 
-type Props = { tripTypes: string[]; button: string; note: string; whatsappNumber: string; brand: string; t: SiteContent["ui"]["form"] };
+type Props = {
+  tripTypes: string[];
+  button: string;
+  note: string;
+  whatsappNumber: string;
+  brand: string;
+  t: SiteContent["ui"]["form"];
+  /** A campaign page already knows what the visitor wants, so the first question is skipped. */
+  presetTripType?: string;
+  presetDestination?: string;
+  /** Recorded with the inquiry so the admin shows which page it came from. */
+  source?: string;
+};
 
-const inputClass = "mt-2 block w-full rounded-sm border border-navy-800/20 bg-ice px-4 py-3.5 text-xl text-navy-800 placeholder:text-lg placeholder:text-slate/55 transition-colors focus:border-teal-600 focus:outline-none focus:ring-0 aria-[invalid=true]:border-red-600";
+type Step = "type" | "where" | "when" | "contact";
+const FLEXIBLE = ["כן", "לא", "טרם החלטנו"] as const;
+const typeIcons: LucideIcon[] = [Plane, Ship, Compass];
+/** Which question asks for each field, so a validation problem opens the right screen. */
+const fieldStep: Partial<Record<keyof LeadValues, Step>> = { tripType: "type", destination: "where", travelers: "when", party: "when", dates: "when", flexible: "when", name: "contact", phone: "contact", email: "contact", notes: "contact" };
 
-export function ContactForm({ tripTypes, button, note, whatsappNumber, brand, t }: Props) {
+const input = "mt-2 block w-full rounded-sm border border-navy-800/20 bg-ice px-4 py-3.5 text-xl text-navy-800 placeholder:text-lg placeholder:text-slate/55 transition-colors focus:border-teal-600 focus:outline-none focus:ring-0 aria-[invalid=true]:border-red-600";
+const chip = (on: boolean) => `inline-flex min-h-12 items-center gap-2 rounded-full border px-5 text-lg font-semibold transition-colors ${on ? "border-navy-800 bg-navy-800 text-white" : "border-navy-800/30 text-navy-800 hover:border-navy-800"}`;
+const label = "block text-sm font-semibold tracking-wide text-teal-700";
+
+/** The inquiry, one question per screen: a tap to answer, a short form only at the end. */
+export function ContactForm({ tripTypes, button, note, whatsappNumber, brand, t, presetTripType, presetDestination, source }: Props) {
   const id = useId();
-  const [values, setValues] = useState<LeadValues>({ ...emptyLead, tripType: tripTypes[0] ?? "" });
+  const steps: Step[] = [...(tripTypes.length && !presetTripType ? (["type"] as const) : []), "where", "when", "contact"];
+  const [step, setStep] = useState(0);
+  const [values, setValues] = useState<LeadValues>({ ...emptyLead, travelers: "2", tripType: presetTripType ?? "", destination: presetDestination ?? "" });
   const [errors, setErrors] = useState<LeadErrors>({});
   const [trap, setTrap] = useState("");
   const [sent, setSent] = useState("");
   const [busy, setBusy] = useState(false);
-  const summary = useRef<HTMLDivElement>(null);
-  const done = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
+  const current = steps[Math.min(step, steps.length - 1)];
 
   useEffect(() => {
-    // A link such as /contact?topic=מלונות arrives with the subject already filled in.
+    // A link such as /contact?topic=מלונות&dates=אוגוסט&travelers=4 arrives with the answers filled in.
     const query = new URLSearchParams(window.location.search);
     const topic = query.get("topic")?.trim().slice(0, 160) ?? "";
     const dates = query.get("dates")?.trim().slice(0, 120) ?? "";
     const travelers = (query.get("travelers") ?? "").replace(/[^0-9]/g, "").slice(0, 3);
     if (!topic && !dates && !travelers) return;
     const type = tripTypes.find((option) => topic.startsWith(option));
+    const destination = type === topic ? "" : topic.replace(/^קרוז: /, "");
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setValues((current) => ({ ...current, dates, travelers, tripType: type ?? current.tripType, destination: type === topic ? "" : topic.replace(/^קרוז: /, "") }));
-  }, [tripTypes]);
+    setValues((previous) => ({ ...previous, dates: dates || previous.dates, travelers: travelers || previous.travelers, tripType: type ?? previous.tripType, destination: destination || previous.destination }));
+    if (type && steps[0] === "type") setStep(1);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read the address once, on arrival
+  }, []);
+
+  useEffect(() => {
+    if (!moved.current) return;
+    heading.current?.focus({ preventScroll: true });
+    // On a phone the next question may start above the screen; bring its top into view.
+    const top = root.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0 || top > window.innerHeight * 0.4) root.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [step]);
 
   const set = <K extends keyof LeadValues>(key: K, value: LeadValues[K]) => {
-    setValues((current) => ({ ...current, [key]: value }));
-    if (errors[key]) setErrors((current) => ({ ...current, [key]: undefined }));
+    setValues((previous) => ({ ...previous, [key]: value }));
+    if (errors[key]) setErrors((previous) => ({ ...previous, [key]: undefined }));
   };
+  const go = (next: number) => { moved.current = true; setStep(Math.max(0, Math.min(steps.length - 1, next))); };
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (current !== "contact") { go(step + 1); return; }
     const result = validateLead(values);
     if (!result.data) {
       setErrors(result.errors);
-      requestAnimationFrame(() => summary.current?.focus());
+      const first = (Object.keys(result.errors) as (keyof LeadValues)[])[0];
+      const where = first ? steps.indexOf(fieldStep[first] ?? "contact") : -1;
+      if (where >= 0 && where !== step) go(where);
+      else requestAnimationFrame(() => document.getElementById(`${id}-${first}`)?.focus());
       return;
     }
     const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(leadMessage(result.data, brand))}`;
@@ -51,125 +93,158 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, brand, t 
     const opened = whatsappNumber ? window.open(url, "_blank") : null;
     if (opened) opened.opener = null;
     setBusy(true);
-    try { await saveLead(result.data, trap); } catch { /* WhatsApp is the main channel; saving is a bonus. */ }
+    try { await saveLead(result.data, trap, source); } catch { /* WhatsApp is the main channel; saving is a bonus. */ }
     trackMetaLead();
     setBusy(false);
     setSent(url);
-    requestAnimationFrame(() => done.current?.focus());
     if (whatsappNumber && !opened) window.location.assign(url);
   }
 
   if (sent) {
     return (
-      <div ref={done} tabIndex={-1} role="status" className="border-t-2 border-navy-800 py-12 text-center outline-none">
+      <div role="status" className="py-10 text-center">
         <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#128c4b] text-white"><BrandIcon name="whatsapp" className="size-9" /></span>
         <h2 className="mt-6 text-4xl font-medium text-navy-800">{t.successTitle}</h2>
         <p className="mx-auto mt-3 max-w-md text-xl leading-relaxed text-slate">{t.successText}</p>
         {whatsappNumber ? <a href={sent} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp mt-8"><BrandIcon name="whatsapp" className="size-5" />{t.successButton}</a> : null}
-        <div><button type="button" onClick={() => { setSent(""); setValues({ ...emptyLead, tripType: tripTypes[0] ?? "" }); }} className="mt-5 inline-block py-2 font-semibold text-teal-700 underline underline-offset-4">{t.again}</button></div>
+        <div><button type="button" onClick={() => { setSent(""); setStep(0); setValues({ ...emptyLead, travelers: "2", tripType: presetTripType ?? "", destination: presetDestination ?? "" }); }} className="mt-5 inline-block py-2 font-semibold text-teal-700 underline underline-offset-4">{t.again}</button></div>
       </div>
     );
   }
 
-  const failed = Object.entries(errors).filter(([, message]) => message) as [keyof LeadValues, string][];
-  const field = (key: keyof LeadValues) => ({
-    id: `${id}-${key}`, name: key, "aria-invalid": Boolean(errors[key]), "aria-describedby": errors[key] ? `${id}-${key}-error` : undefined,
-  });
-  const error = (key: keyof LeadValues) => errors[key] ? <p id={`${id}-${key}-error`} className="mt-1.5 font-semibold text-red-700">{errors[key]}</p> : null;
-  const label = "block text-sm font-semibold tracking-wide text-teal-700";
-  const step = (number: string, title: string) => (
-    <div className="flex items-baseline gap-4 border-t-2 border-navy-800 pt-5 sm:col-span-2">
-      <span className="text-sm font-semibold tabular-nums text-teal-700">{number}</span>
-      <h3 className="font-display text-3xl text-navy-800 sm:text-4xl">{title}</h3>
-    </div>
-  );
+  const field = (key: keyof LeadValues) => ({ id: `${id}-${key}`, name: key, "aria-invalid": Boolean(errors[key]), "aria-describedby": errors[key] ? `${id}-${key}-error` : undefined });
+  const error = (key: keyof LeadValues) => (errors[key] ? <p id={`${id}-${key}-error`} className="mt-1.5 font-semibold text-red-700">{errors[key]}</p> : null);
+  const titles: Record<Step, string> = { type: t.tripType, where: t.destinationQuestion, when: t.whenQuestion, contact: t.contactQuestion };
+  const travelers = Number(values.travelers) || 1;
 
   return (
-    <form onSubmit={submit} noValidate className="relative">
-      {failed.length ? (
-        <div ref={summary} tabIndex={-1} role="alert" className="mb-6 rounded-md border border-red-600/40 bg-red-50 p-4 text-red-800 outline-none">
-          <p className="font-bold">כדי להמשיך צריך לתקן {failed.length === 1 ? "שדה אחד" : `${failed.length} שדות`}:</p>
-          <ul className="mt-1 list-inside list-disc">{failed.map(([key, message]) => <li key={key}><a href={`#${id}-${key}`} className="underline">{message}</a></li>)}</ul>
-        </div>
-      ) : null}
+    <div ref={root} className="scroll-mt-28">
+      {/* Progress */}
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-sm font-semibold tabular-nums text-teal-700" aria-live="polite">{t.stepWord} {step + 1} {t.ofWord} {steps.length}</p>
+        {step > 0 ? <button type="button" onClick={() => go(step - 1)} className="inline-flex min-h-11 items-center gap-1.5 px-1 font-semibold text-navy-800 hover:text-teal-700"><ArrowRight className="size-4" aria-hidden="true" />{t.back}</button> : <span />}
+      </div>
+      <div aria-hidden="true" className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
+        {steps.map((name, index) => <span key={name} className={`h-1.5 rounded-full transition-colors duration-500 ${index <= step ? "bg-teal-500" : "bg-navy-800/10"}`} />)}
+      </div>
 
-      <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
-        {step("01", t.step1)}
-        <div>
-          <label htmlFor={`${id}-name`} className={label}>{t.name} <span aria-hidden="true" className="text-teal-600">*</span></label>
-          <input {...field("name")} type="text" required autoComplete="name" value={values.name} onChange={(event) => set("name", event.target.value)} className={inputClass} />
-          {error("name")}
-        </div>
-        <div>
-          <label htmlFor={`${id}-phone`} className={label}>{t.phone} <span aria-hidden="true" className="text-teal-600">*</span></label>
-          <input {...field("phone")} type="tel" required dir="ltr" inputMode="tel" autoComplete="tel" value={values.phone} onChange={(event) => set("phone", event.target.value)} className={`${inputClass} text-right`} />
-          {error("phone")}
-        </div>
-        <div className="sm:col-span-2">
-          <label htmlFor={`${id}-email`} className={label}>{t.email}</label>
-          <input {...field("email")} type="email" dir="ltr" autoComplete="email" value={values.email} onChange={(event) => set("email", event.target.value)} className={`${inputClass} text-right`} />
-          {error("email")}
-        </div>
+      <form onSubmit={submit} noValidate className="relative mt-8">
+        <h3 ref={heading} tabIndex={-1} className="font-display text-3xl leading-tight text-navy-800 outline-none sm:text-4xl">{titles[current]}</h3>
 
-        <div className="mt-6 sm:col-span-2" />
-        {step("02", t.step2)}
-        {tripTypes.length ? (
-          <fieldset className="sm:col-span-2">
-            <legend className={label}>{t.tripType}</legend>
-            <div className="mt-2 flex flex-wrap gap-3">
-              {tripTypes.map((option) => (
-                <label key={option} className="cursor-pointer">
-                  <input type="radio" name="tripType" value={option} checked={values.tripType === option} onChange={() => set("tripType", option)} className="peer sr-only" />
-                  <span className="inline-flex min-h-12 items-center rounded-full border border-navy-800/35 px-6 text-lg font-semibold text-navy-800 transition-colors hover:border-navy-800 peer-checked:border-navy-800 peer-checked:bg-navy-800 peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-teal-400/50">{option}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+        {current === "type" ? (
+          <div className="mt-6 grid gap-3">
+            {tripTypes.map((option, index) => {
+              const Glyph = typeIcons[index % typeIcons.length];
+              const on = values.tripType === option;
+              return (
+                <button key={option} type="button" aria-pressed={on} onClick={() => { set("tripType", option); go(step + 1); }}
+                  className={`flex min-h-20 items-center gap-4 rounded-sm border-2 px-5 text-right transition-colors ${on ? "border-navy-800 bg-navy-800 text-white" : "border-navy-800/15 bg-ice text-navy-800 hover:border-navy-800"}`}>
+                  <span className={`grid size-12 shrink-0 place-items-center rounded-full ${on ? "bg-white/15" : "bg-white"}`}><Glyph className="size-6" aria-hidden="true" /></span>
+                  <span className="flex-1 text-xl font-semibold">{option}</span>
+                  <ArrowLeft className="size-5 opacity-50" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
         ) : null}
 
-        <div className="sm:col-span-2">
-          <label htmlFor={`${id}-destination`} className={label}>{t.destination}</label>
-          <input {...field("destination")} type="text" value={values.destination} onChange={(event) => set("destination", event.target.value)} placeholder={t.destinationPlaceholder} className={inputClass} />
-          {error("destination")}
-        </div>
-        <div className="mt-6 sm:col-span-2" />
-        {step("03", t.step3)}
-        <div>
-          <label htmlFor={`${id}-travelers`} className={label}>{t.travelers} <span aria-hidden="true" className="text-teal-600">*</span></label>
-          <input {...field("travelers")} type="text" required inputMode="numeric" value={values.travelers} onChange={(event) => set("travelers", event.target.value.replace(/[^0-9]/g, "").slice(0, 3))} className={inputClass} />
-          {error("travelers")}
-        </div>
-        <div>
-          <label htmlFor={`${id}-party`} className={label}>{t.party}</label>
-          <input {...field("party")} type="text" value={values.party} onChange={(event) => set("party", event.target.value)} placeholder={t.partyPlaceholder} className={inputClass} />
-          {error("party")}
-        </div>
-        <div>
-          <label htmlFor={`${id}-dates`} className={label}>{t.dates}</label>
-          <input {...field("dates")} type="text" value={values.dates} onChange={(event) => set("dates", event.target.value)} placeholder={t.datesPlaceholder} className={inputClass} />
-          {error("dates")}
-        </div>
-        <div>
-          <label htmlFor={`${id}-flexible`} className={label}>{t.flexible}</label>
-          <select {...field("flexible")} value={values.flexible} onChange={(event) => set("flexible", event.target.value as LeadValues["flexible"])} className={inputClass}>
-            <option value="">בחירה</option><option value="כן">כן</option><option value="לא">לא</option><option value="טרם החלטנו">טרם החלטנו</option>
-          </select>
-        </div>
-        <div className="sm:col-span-2">
-          <label htmlFor={`${id}-notes`} className={label}>{t.notes}</label>
-          <textarea {...field("notes")} rows={4} value={values.notes} onChange={(event) => set("notes", event.target.value)} className={inputClass} />
-          {error("notes")}
-        </div>
-      </div>
+        {current === "where" ? (
+          <div className="mt-6">
+            <div className="flex flex-wrap gap-2.5">
+              {t.destinationOptions.map((option) => (
+                <button key={option} type="button" aria-pressed={values.destination === option} onClick={() => set("destination", values.destination === option ? "" : option)} className={chip(values.destination === option)}>
+                  {values.destination === option ? <Check className="size-4" aria-hidden="true" /> : null}{option}
+                </button>
+              ))}
+              {t.notSure ? (
+                <button type="button" aria-pressed={values.destination === t.notSure} onClick={() => set("destination", values.destination === t.notSure ? "" : t.notSure)} className={chip(values.destination === t.notSure)}>
+                  {values.destination === t.notSure ? <Check className="size-4" aria-hidden="true" /> : null}{t.notSure}
+                </button>
+              ) : null}
+            </div>
+            <label htmlFor={`${id}-destination`} className={`${label} mt-7`}>{t.destination}</label>
+            <input {...field("destination")} type="text" value={values.destination} onChange={(event) => set("destination", event.target.value)} placeholder={t.destinationPlaceholder} className={input} />
+            {error("destination")}
+          </div>
+        ) : null}
 
-      <div aria-hidden="true" className="absolute size-px overflow-hidden opacity-0 [clip-path:inset(50%)]">
-        <label>נא להשאיר ריק<input type="text" tabIndex={-1} autoComplete="off" value={trap} onChange={(event) => setTrap(event.target.value)} /></label>
-      </div>
+        {current === "when" ? (
+          <div className="mt-6 grid gap-7">
+            <div>
+              <p id={`${id}-travelers-label`} className={label}>{t.travelers}</p>
+              <div className="mt-2 inline-flex items-center rounded-full border border-navy-800/20 bg-ice p-1.5" role="group" aria-labelledby={`${id}-travelers-label`}>
+                <button type="button" onClick={() => set("travelers", String(Math.max(1, travelers - 1)))} disabled={travelers <= 1} aria-label="פחות נוסעים" className="grid size-12 place-items-center rounded-full bg-white text-navy-800 shadow-card disabled:opacity-40"><Minus className="size-5" aria-hidden="true" /></button>
+                <output id={`${id}-travelers`} aria-live="polite" className="min-w-16 text-center font-display text-3xl tabular-nums text-navy-800">{travelers}</output>
+                <button type="button" onClick={() => set("travelers", String(Math.min(99, travelers + 1)))} disabled={travelers >= 99} aria-label="יותר נוסעים" className="grid size-12 place-items-center rounded-full bg-white text-navy-800 shadow-card disabled:opacity-40"><Plus className="size-5" aria-hidden="true" /></button>
+              </div>
+              {error("travelers")}
+            </div>
+            {t.partyOptions.length ? (
+              <fieldset>
+                <legend className={label}>{t.party}</legend>
+                <div className="mt-2 flex flex-wrap gap-2.5">
+                  {t.partyOptions.map((option) => (
+                    <button key={option} type="button" aria-pressed={values.party === option} onClick={() => set("party", values.party === option ? "" : option)} className={chip(values.party === option)}>{option}</button>
+                  ))}
+                </div>
+              </fieldset>
+            ) : null}
+            <div>
+              <label htmlFor={`${id}-dates`} className={label}>{t.dates}</label>
+              <input {...field("dates")} type="text" value={values.dates} onChange={(event) => set("dates", event.target.value)} placeholder={t.datesPlaceholder} className={input} />
+              {error("dates")}
+            </div>
+            <fieldset>
+              <legend className={label}>{t.flexible}</legend>
+              <div className="mt-2 flex flex-wrap gap-2.5">
+                {FLEXIBLE.map((option) => (
+                  <button key={option} type="button" aria-pressed={values.flexible === option} onClick={() => set("flexible", values.flexible === option ? "" : option)} className={chip(values.flexible === option)}>{option}</button>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+        ) : null}
 
-      <button type="submit" disabled={busy} className="btn btn-whatsapp mt-12 w-full !min-h-16 !text-xl disabled:opacity-70">
-        <BrandIcon name="whatsapp" className="size-6" />{busy ? "רגע…" : button}
-      </button>
-      {note ? <p className="mt-4 text-center leading-relaxed text-slate">{note}</p> : null}
-    </form>
+        {current === "contact" ? (
+          <div className="mt-6 grid gap-6">
+            <div>
+              <label htmlFor={`${id}-name`} className={label}>{t.name} <span aria-hidden="true" className="text-teal-600">*</span></label>
+              <input {...field("name")} type="text" required autoComplete="name" value={values.name} onChange={(event) => set("name", event.target.value)} className={input} />
+              {error("name")}
+            </div>
+            <div>
+              <label htmlFor={`${id}-phone`} className={label}>{t.phone} <span aria-hidden="true" className="text-teal-600">*</span></label>
+              <input {...field("phone")} type="tel" required dir="ltr" inputMode="tel" autoComplete="tel" value={values.phone} onChange={(event) => set("phone", event.target.value)} className={`${input} text-right`} />
+              {error("phone")}
+            </div>
+            <div>
+              <label htmlFor={`${id}-email`} className={label}>{t.email}</label>
+              <input {...field("email")} type="email" dir="ltr" autoComplete="email" value={values.email} onChange={(event) => set("email", event.target.value)} className={`${input} text-right`} />
+              {error("email")}
+            </div>
+            <div>
+              <label htmlFor={`${id}-notes`} className={label}>{t.notes}</label>
+              <textarea {...field("notes")} rows={3} value={values.notes} onChange={(event) => set("notes", event.target.value)} className={input} />
+              {error("notes")}
+            </div>
+          </div>
+        ) : null}
+
+        <div aria-hidden="true" className="absolute size-px overflow-hidden opacity-0 [clip-path:inset(50%)]">
+          <label>נא להשאיר ריק<input type="text" tabIndex={-1} autoComplete="off" value={trap} onChange={(event) => setTrap(event.target.value)} /></label>
+        </div>
+
+        {current === "type" ? null : current === "contact" ? (
+          <>
+            <button type="submit" disabled={busy} className="btn btn-whatsapp mt-9 w-full !min-h-16 !text-xl disabled:opacity-70">
+              <BrandIcon name="whatsapp" className="size-6" />{busy ? t.sending : button}
+            </button>
+            {note ? <p className="mt-4 text-center leading-relaxed text-slate">{note}</p> : null}
+          </>
+        ) : (
+          <button type="submit" className="btn btn-primary mt-9 w-full !min-h-14 !text-lg">{t.next}<ArrowLeft className="size-5" aria-hidden="true" /></button>
+        )}
+      </form>
+    </div>
   );
 }

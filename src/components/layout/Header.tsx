@@ -95,11 +95,6 @@ export function Header({ links, logo, logoLight, brandName, whatsappHref, whatsa
               </li>
             ))}
           </ul>
-          {whatsappHref ? (
-            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp mt-auto">
-              <BrandIcon name="whatsapp" className="size-5" />{whatsappLabel}
-            </a>
-          ) : null}
         </nav>
       </div>
     </header>

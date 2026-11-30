@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import { Anchor, ArrowRight, ExternalLink, FileText, Home, Inbox, LogOut, MessageCircle, Plane, Save, Search, Send, Settings, Sparkles, Type, Users, type LucideIcon } from "lucide-react";
+import { Anchor, ArrowRight, ExternalLink, FileText, Home, Inbox, LogOut, Megaphone, MessageCircle, Plane, Save, Search, Send, Settings, Sparkles, Type, Users, type LucideIcon } from "lucide-react";
 import { publishAction, saveDraftAction, type EditorState, type SaveResult } from "@/app/admin/actions";
 import { FieldEditor } from "@/components/admin/FieldEditor";
 import { Leads } from "@/components/admin/Leads";
 import { findText, type Hit } from "@/components/admin/search";
 import type { Field, Issue } from "@/lib/content/fields";
 import { siteModel, type SectionKey, type SiteContent } from "@/lib/content/model";
+import { routes, slugify } from "@/lib/links";
 
 const sections = Object.entries(siteModel.fields) as [SectionKey, Field][];
 type Tab = "start" | SectionKey | "leads";
@@ -23,10 +24,11 @@ const guide: Record<SectionKey, { icon: LucideIcon; about: string; page?: string
   contact: { icon: MessageCircle, about: "הטקסטים שמסביב לשאלון ההתאמה.", page: "/contact" },
   services: { icon: Sparkles, about: "טיסות, מלונות, רכב ועוד, כולל עמוד הפירוט של כל שירות.", page: "/services" },
   settings: { icon: Settings, about: "טלפון, וואטסאפ, רשתות חברתיות, לוגו ושמות התפריט." },
+  landings: { icon: Megaphone, about: "עמוד קצר לכל קמפיין בפייסבוק ובאינסטגרם, עם קישור מוכן למודעה." },
   ui: { icon: Type, about: "מילים קטנות שחוזרות באתר: כפתורים, שדות הטופס, חלונית העוגיות ועמוד ״לא נמצא״." },
   legal: { icon: FileText, about: "מדיניות הפרטיות והצהרת הנגישות.", page: "/privacy" },
 };
-const order: SectionKey[] = ["home", "vacations", "cruises", "about", "contact", "services", "settings", "ui", "legal"];
+const order: SectionKey[] = ["home", "vacations", "cruises", "about", "contact", "services", "landings", "settings", "ui", "legal"];
 
 const when = (iso: string) => { try { return new Intl.DateTimeFormat("he-IL", { dateStyle: "short", timeStyle: "short" }).format(new Date(iso)); } catch { return ""; } };
 
@@ -190,6 +192,7 @@ export function AdminApp({ initial, email, local, newLeads }: { initial: EditorS
               {guide[current[0]].page ? <a href={guide[current[0]].page} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-navy-800/20 bg-white px-4 font-semibold text-navy-800 hover:bg-foam"><ExternalLink className="size-4" aria-hidden="true" />לראות את העמוד באתר</a> : null}
             </div>
             <p className="mt-1 text-lg text-slate">{found && found.section === current[0] ? "השדה שחיפשתם מסומן בצהוב." : "לוחצים על שורה כדי לפתוח אותה ולערוך."}</p>
+            {current[0] === "landings" ? <LandingLinks content={state.content} /> : null}
             <div className="mt-5">
               <FieldEditor field={current[1]} value={content[current[0]]} reveal={found && found.section === current[0] ? found.keys : undefined} onChange={(next) => { setContent((previous) => ({ ...previous, [current[0]]: next }) as SiteContent); setDirty(true); }} />
             </div>
@@ -210,6 +213,33 @@ export function AdminApp({ initial, email, local, newLeads }: { initial: EditorS
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** The published address of each campaign page, ready to paste into an ad. */
+function LandingLinks({ content }: { content: SiteContent }) {
+  const [copied, setCopied] = useState("");
+  const items = content.landings.items.filter((item) => slugify(item.title));
+  if (!items.length) return null;
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  return (
+    <div className="mt-5 rounded-2xl border border-teal-600/30 bg-teal-100/40 p-5">
+      <p className="text-lg font-extrabold text-navy-800">הקישורים להדבקה במודעות</p>
+      <p className="text-slate">אלה הכתובות של העמודים כפי שהם מפורסמים עכשיו. עמוד חדש מקבל כתובת אחרי ״פרסום באתר״.</p>
+      <ul className="mt-3 grid gap-2">
+        {items.map((item) => {
+          const url = `${origin}${routes.landing}/${encodeURIComponent(slugify(item.title))}`;
+          return (
+            <li key={url} className="flex flex-wrap items-center gap-2 rounded-xl bg-white p-3">
+              <span className="font-bold text-navy-800">{item.title}</span>
+              <a href={url} target="_blank" rel="noopener noreferrer" dir="ltr" className="min-w-0 flex-1 truncate text-left text-sm text-teal-700 underline">{decodeURIComponent(url)}</a>
+              <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(decodeURIComponent(url)); setCopied(url); } catch { /* Copying is a convenience. */ } }}
+                className="min-h-10 rounded-xl border border-navy-800/20 px-4 font-semibold text-navy-800 hover:bg-foam">{copied === url ? "הועתק" : "העתקה"}</button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

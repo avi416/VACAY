@@ -126,25 +126,26 @@ export default async function HomePage() {
 
       {/* Why: the photograph stays in place while the reasons scroll past it. */}
       <section className="metal on-dark">
-        <div className="shell grid gap-14 py-16 sm:py-24 lg:grid-cols-2 lg:gap-24 lg:py-32">
-          <div className="relative pb-16 pe-10 lg:sticky lg:top-28 lg:self-start lg:pe-16">
-            <Reveal kind="wipe" className="relative aspect-[4/5] overflow-hidden rounded-sm bg-navy-900"><Photo image={home.why.image} sizes="(min-width: 1024px) 42vw, 90vw" /></Reveal>
-            <Reveal kind="wipe" delay={250} className="absolute bottom-0 end-0 aspect-[4/3] w-[52%] overflow-hidden rounded-sm bg-navy-900 ring-8 ring-navy-800"><Photo image={home.why.image2} sizes="(min-width: 1024px) 22vw, 48vw" /></Reveal>
+        <div className="shell grid gap-10 py-16 sm:py-24 lg:grid-cols-2 lg:gap-24 lg:py-32">
+          {/* Phones: words and reasons first, then one wide photograph. Desktop: two photographs pinned beside the reasons. */}
+          <div className="relative order-last lg:order-none lg:sticky lg:top-28 lg:self-start lg:pb-16 lg:pe-16">
+            <Reveal kind="wipe" className="relative aspect-[16/10] overflow-hidden rounded-sm bg-navy-900 lg:aspect-[4/5]"><Photo image={home.why.image} sizes="(min-width: 1024px) 42vw, 90vw" /></Reveal>
+            <Reveal kind="wipe" delay={250} className="absolute bottom-0 end-0 hidden aspect-[4/3] w-[52%] overflow-hidden rounded-sm bg-navy-900 ring-8 ring-navy-800 lg:block"><Photo image={home.why.image2} sizes="22vw" /></Reveal>
             <p aria-hidden="true" className="absolute start-0 top-8 hidden font-display text-[clamp(4rem,9vw,8rem)] leading-none text-white/10 [writing-mode:vertical-rl] lg:block">VACAY</p>
           </div>
           <div>
             <Reveal>
               {home.why.eyebrow ? <p className="eyebrow on-dark">{home.why.eyebrow}</p> : null}
               <h2 className="mt-4 text-[clamp(2.4rem,5.4vw,4.75rem)] leading-[1.05] text-white">{home.why.title}</h2>
-              <p className="mt-8 text-xl leading-relaxed text-white/80 sm:text-2xl">{home.why.text}</p>
+              <p className="mt-6 text-lg leading-relaxed text-white/80 sm:text-2xl lg:mt-8">{home.why.text}</p>
             </Reveal>
             {home.why.points.length ? (
-              <ul className="mt-14">
+              <ul className="mt-8 grid grid-cols-2 gap-3 lg:mt-14 lg:block">
                 {home.why.points.map((point, index) => (
                   <li key={index}>
-                    <Reveal className="grid grid-cols-[auto_1fr] items-baseline gap-5 border-t border-white/20 py-6 lg:gap-6 lg:py-9">
-                      <span className="font-display text-3xl leading-none text-teal-300 lg:text-5xl">{two(index)}</span>
-                      <span className="font-display text-xl leading-snug text-white sm:text-3xl">{point}</span>
+                    <Reveal className="flex h-full flex-col gap-3 rounded-sm bg-white/[0.07] p-4 ring-1 ring-white/15 lg:grid lg:grid-cols-[auto_1fr] lg:items-baseline lg:gap-6 lg:rounded-none lg:border-t lg:border-white/20 lg:bg-transparent lg:p-0 lg:py-9 lg:ring-0">
+                      <span className="font-display text-2xl leading-none text-teal-300 lg:text-5xl">{two(index)}</span>
+                      <span className="text-base leading-snug text-white lg:font-display lg:text-3xl">{point}</span>
                     </Reveal>
                   </li>
                 ))}

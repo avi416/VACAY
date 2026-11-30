@@ -24,19 +24,25 @@ export default async function ContactPage() {
 
   return (
     <>
-      <PageHero hero={page.hero} />
+      <PageHero hero={page.hero} compact />
 
       <section className="bg-ice py-16 sm:py-24 lg:py-32">
-        <div className="shell grid gap-14 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
-          {/* Stays in view beside the form: who you are writing to, and the direct ways to reach them. */}
-          <div className="lg:sticky lg:top-28 lg:self-start">
+        <div className="shell grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-x-20 lg:gap-y-0">
+          {/* Phones: heading, form, then the direct channels. Desktop: heading and channels beside the form. */}
+          <div className="lg:col-start-1 lg:row-start-1">
             <Reveal>
               {page.form.eyebrow ? <p className="eyebrow">{page.form.eyebrow}</p> : null}
               <h2 className="mt-4 text-[clamp(2.4rem,5vw,4.5rem)] leading-[1.04] text-navy-800">{page.form.title}</h2>
               {page.form.intro ? <p className="mt-6 max-w-lg text-xl leading-relaxed text-slate">{page.form.intro}</p> : null}
             </Reveal>
+          </div>
 
-            <Reveal delay={120} className="mt-10">
+          <div className="rounded-sm bg-white p-6 shadow-card sm:p-10 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start lg:p-12">
+            <ContactForm tripTypes={page.form.tripTypes} button={page.form.button} note={page.form.note} whatsappNumber={whatsapp ? contact.whatsapp : ""} brand={brand.name} t={content.ui.form} />
+          </div>
+
+          <div className="lg:col-start-1 lg:row-start-2 lg:pt-10">
+            <Reveal delay={120}>
               <h2 className="eyebrow font-sans">{page.side.directTitle}</h2>
               <ul className="mt-4 grid gap-4 sm:grid-cols-2">
                 {whatsapp ? (
@@ -79,10 +85,6 @@ export default async function ContactPage() {
                 </div>
               </Reveal>
             ) : null}
-          </div>
-
-          <div className="rounded-sm bg-white p-6 shadow-card sm:p-10 lg:p-12">
-            <ContactForm tripTypes={page.form.tripTypes} button={page.form.button} note={page.form.note} whatsappNumber={whatsapp ? contact.whatsapp : ""} brand={brand.name} t={content.ui.form} />
           </div>
         </div>
       </section>
