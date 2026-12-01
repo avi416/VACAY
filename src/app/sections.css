@@ -1,0 +1,179 @@
+/*
+ * The page sections, ported from the reference design: headings, rows of photo cards, the services strip,
+ * why us and the questions, the values, pills, lists, the closing invitation and the footer.
+ * Sizes come from the shared scale in hero.css (:root), so they grow with the screen exactly as there.
+ */
+
+/* A section: the page's width and side margins, with room above it. */
+.sx-section { inline-size: 100%; max-inline-size: 120rem; margin-inline: auto; padding-inline: var(--page-gutter); padding-block-start: var(--section-y); scroll-margin-top: 6rem; }
+/* The first section under the opening photograph on the vacations page sits close to it. */
+.sx-section.sx-flush { padding-block-start: 0; margin-block-end: var(--cube-gap); }
+.sx-head { display: flex; flex-direction: column; align-items: center; gap: var(--hx-space-s); margin-block-end: var(--hx-space-xl); text-align: center; }
+.sx-title {
+  inline-size: fit-content; max-inline-size: 100%; font-size: var(--hx-text-h2); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance;
+  background-image: linear-gradient(100deg, #013250 0%, #1f5f86 50%, #013250 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+#main .sx-title { font-weight: 800; }
+/* The heading that sits right under the opening photograph keeps the type's own line height, as there. */
+.sx-flush .sx-title { line-height: 1.2; }
+.sx-intro { color: var(--hx-subtle); font-size: var(--hx-text-small); line-height: 1.5; }
+.sx-intro-wide { max-inline-size: 65ch; }
+
+/* A row of photo cards: swiped with a thumb on phones, side by side across the whole frame on wide screens. */
+.sx-rail-frame { container: tiles / inline-size; margin-inline: calc(var(--hx-space-2xs) - var(--page-gutter)); }
+.sx-rail {
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(70%, 20rem); grid-auto-rows: auto; gap: var(--cube-gap);
+  padding: var(--hx-space-2xs); overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline mandatory; scroll-padding-inline: var(--hx-space-2xs);
+}
+.sx-rail > li { aspect-ratio: 3 / 4; scroll-snap-align: start; }
+.sx-rail > li > .sx-card { border-radius: var(--hx-radius-inner); }
+@container tiles (min-width: 60rem) {
+  .sx-rail { --u: min(1cqw, 1.6svh); grid-auto-columns: minmax(0, 1fr); gap: calc(.75 * var(--u)); margin-inline: calc(.75 * var(--u)); padding: 0; overflow-x: visible; }
+  .sx-rail > li > .sx-card { border-radius: calc(1.12 * var(--u)); }
+}
+
+/* A photo card: the photograph fills it, the name and a line of text on a navy band at its foot. */
+.sx-card {
+  position: relative; display: grid; grid-template-rows: minmax(0, 1fr); align-content: start; block-size: 100%; min-inline-size: 0; overflow: hidden;
+  border: 1px solid var(--hx-edge); border-radius: var(--hx-radius-card); background: #fff; box-shadow: 0 8px 24px #0132501f;
+  transition: transform .2s cubic-bezier(.2, .7, .2, 1);
+}
+.sx-card-blank { background: var(--hx-navy); }
+@media (any-hover: hover) { .sx-card:hover { border-color: #17b8af; transform: translateY(-2px); } }
+.sx-card:active { transform: translateY(0); }
+.sx-card:has(.sx-card-action:focus-visible) { outline: 2px solid var(--hx-navy); outline-offset: 3px; }
+.sx-card-action:focus-visible { outline: none; }
+.sx-card-photo { object-fit: cover; }
+.sx-card-body {
+  position: absolute; inset-inline: 0; inset-block-end: 0; display: flex; flex-direction: column; gap: var(--hx-space-3xs);
+  padding: var(--hx-space-s); padding-block-start: var(--hx-space-l);
+  background: linear-gradient(to top, color-mix(in srgb, var(--hx-navy) 70%, transparent) 0, color-mix(in srgb, var(--hx-navy) 70%, transparent) calc(100% - var(--hx-space-l)), transparent 100%);
+}
+#main .sx-card-title { color: #fff; font-size: var(--hx-text-h4); font-weight: 800; line-height: 1.25; }
+.sx-card-action { display: flex; align-items: center; justify-content: space-between; gap: var(--hx-space-2xs); inline-size: 100%; min-block-size: 44px; color: inherit; text-align: start; text-decoration: none; }
+.sx-card-action::after { content: ""; position: absolute; inset: 0; }
+.sx-card-arrow { display: flex; flex-shrink: 0; color: #fff; }
+.sx-card-arrow svg { inline-size: 1.2em; block-size: 1.2em; }
+.sx-card-text { color: #fff; font-size: var(--hx-text-body); }
+@media (prefers-reduced-motion: reduce) { .sx-card { transition: none; transform: none !important; } }
+html[data-motion="reduce"] .sx-card { transition: none; transform: none !important; }
+
+/* About us on the home page: two short paragraphs and a wide photograph. */
+.sx-about-text { display: flex; flex-direction: column; gap: var(--hx-space-m); max-inline-size: 65ch; margin-inline: auto; text-align: center; font-size: var(--hx-text-body); }
+.sx-about-photo { position: relative; display: block; aspect-ratio: 21 / 9; inline-size: 100%; max-inline-size: 64rem; margin-inline: auto; margin-block-start: var(--hx-space-xl); overflow: hidden; border-radius: var(--hx-radius-media); }
+
+/* The services moving along a tilted band. */
+.sx-strip { margin-block-end: var(--cube-gap); scroll-margin-top: 6rem; }
+#main .sx-strip-title {
+  inline-size: 100%; max-inline-size: 120rem; margin-inline: auto; margin-block-end: var(--hx-space-s); padding-inline: var(--page-gutter);
+  color: var(--hx-navy); font-size: var(--hx-text-h2); font-weight: 800; line-height: 1.15; text-align: center; text-wrap: balance;
+}
+.sx-strip-stage { position: relative; isolation: isolate; overflow: hidden; padding-block: var(--hx-space-s); }
+.sx-strip-rail { position: relative; inline-size: calc(100% + 4rem); margin-inline: -2rem; transform: rotate(-1.2deg); }
+.sx-strip-rail::after { content: ""; position: absolute; z-index: 1; inset-block: 0; inset-inline-end: 0; inline-size: 9rem; pointer-events: none; background: linear-gradient(to right, #c8eeeb calc(2rem + 4rem), transparent); }
+.sx-strip-band { overflow: hidden; direction: ltr; background: #c8eeeb; color: var(--hx-navy); }
+.sx-strip-track { display: flex; inline-size: max-content; direction: ltr; animation: sx-marquee 45s linear infinite; }
+.sx-strip-track[data-paused="true"], .sx-strip-band:hover .sx-strip-track { animation-play-state: paused; }
+.sx-strip-band:focus-within .sx-strip-track { animation: none; }
+@keyframes sx-marquee { from { transform: translate(0); } to { transform: translate(-50%); } }
+.sx-strip-run, .sx-strip-list { display: flex; flex: 0 0 auto; align-items: center; direction: rtl; }
+.sx-strip-item { display: inline-flex; flex: 0 0 auto; align-items: center; padding-inline-end: var(--hx-space-l); font-size: var(--hx-text-body); font-weight: 600; line-height: 1.15; white-space: nowrap; }
+.sx-strip-link { display: inline-flex; align-items: center; gap: .3em; min-block-size: 44px; color: var(--hx-navy); text-decoration: none; }
+.sx-strip-band :focus-visible { outline-color: var(--hx-navy); outline-offset: 2px; }
+.sx-strip-toggle { position: absolute; z-index: 2; inset-block: 0; inset-inline-end: calc(2rem + var(--hx-space-2xs)); display: grid; place-items: center; inline-size: 44px; block-size: 44px; margin-block: auto; padding: 0; border: 0; background: none; color: #c8eeeb; cursor: pointer; }
+.sx-strip-disk { display: grid; place-items: center; inline-size: 2.25rem; block-size: 2.25rem; border-radius: 9999px; background: var(--hx-navy); }
+.sx-strip-disk svg { inline-size: .75rem; block-size: .75rem; }
+@media (prefers-reduced-motion: reduce) { .sx-strip-track { animation: none; } .sx-strip-toggle { display: none; } }
+html[data-motion="reduce"] .sx-strip-track { animation: none; }
+html[data-motion="reduce"] .sx-strip-toggle { display: none; }
+
+/* Why us beside the common questions. */
+.sx-whyfaq { display: grid; align-items: start; gap: var(--hx-space-2xl); inline-size: 100%; max-inline-size: 120rem; margin-inline: auto; padding-inline: var(--page-gutter); padding-block: var(--section-y); scroll-margin-top: 6rem; }
+@media (min-width: 80rem) { .sx-whyfaq { grid-template-columns: 1.15fr 1fr; } }
+.sx-why { display: flex; flex-direction: column; align-items: center; gap: var(--hx-space-m); max-inline-size: 60rem; margin-inline: auto; text-align: center; }
+#main .sx-why-title { color: var(--hx-navy); font-size: var(--hx-text-h2); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; }
+.sx-why-text { max-inline-size: 65ch; color: var(--hx-muted); font-size: var(--hx-text-lead); line-height: 1.7; text-wrap: pretty; }
+.sx-why-list { display: grid; grid-template-columns: minmax(0, 24rem); grid-auto-rows: 1fr; justify-content: center; gap: var(--hx-space-s) var(--hx-space-l); inline-size: 100%; text-align: start; }
+@media (min-width: 48rem) { .sx-why-list { grid-template-columns: repeat(2, minmax(0, 24rem)); } }
+@media (min-width: 80rem) {
+  .sx-why { align-items: flex-start; text-align: start; }
+  .sx-why-list { grid-template-columns: minmax(0, max-content); justify-content: start; }
+}
+.sx-why-item { display: flex; align-items: center; gap: var(--hx-space-xs); color: var(--hx-navy); font-size: var(--hx-text-body); font-weight: 600; line-height: 1.5; }
+.sx-why-mark { display: grid; place-items: center; flex-shrink: 0; inline-size: 1.75em; block-size: 1.75em; border-radius: 50%; background: var(--hx-edge); color: #fff; }
+.sx-why-mark svg { inline-size: 1em; block-size: 1em; }
+.sx-faq { display: flex; flex-direction: column; align-items: center; }
+#main .sx-faq-title {
+  max-inline-size: 100%; font-size: var(--hx-text-h2); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; text-align: center; text-wrap: balance;
+  background-image: linear-gradient(100deg, #013250 0%, #1f5f86 50%, #013250 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+@media (min-width: 80rem) { .sx-faq { align-items: flex-start; } #main .sx-faq-title { text-align: start; } }
+.sx-faq-list { inline-size: 100%; max-inline-size: 60rem; margin-inline: auto; margin-block-start: var(--hx-space-m); border-block-start: 1px solid var(--hx-edge); }
+.sx-faq-item { border-block-end: 1px solid var(--hx-edge); }
+.sx-faq-summary { display: flex; align-items: center; justify-content: space-between; gap: var(--hx-space-s); min-block-size: 2.75rem; padding-block: var(--hx-space-xs); color: var(--hx-navy); font-size: var(--hx-text-body); font-weight: 500; line-height: 1.65; list-style: none; cursor: pointer; }
+.sx-faq-summary::-webkit-details-marker { display: none; }
+.sx-faq-icon { flex-shrink: 0; inline-size: 1.25em; block-size: 1.25em; color: var(--hx-edge); transition: transform .2s cubic-bezier(.2, .7, .2, 1); }
+.sx-faq-item[open] .sx-faq-icon { transform: rotate(45deg); }
+.sx-faq-answer { max-inline-size: 70ch; padding-block-end: var(--hx-space-s); color: var(--hx-muted); }
+
+/* What guides us: four values in a row with thin lines between them. */
+.sx-values-wrap { inline-size: 100%; max-inline-size: 120rem; margin-inline: auto; padding-inline: var(--page-gutter); padding-block: var(--section-y-compact); }
+.sx-values { container: benefits / inline-size; --benefits-rule: color-mix(in srgb, var(--hx-edge) 25%, transparent); }
+.sx-values-list { display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; align-items: stretch; row-gap: var(--hx-space-l); }
+.sx-values-item { display: flex; flex-direction: column; align-items: center; gap: var(--hx-space-xs); padding-inline: var(--hx-space-s); color: var(--hx-navy); font-size: var(--hx-text-h4); font-weight: 700; line-height: 1.35; text-align: center; }
+.sx-values-plate { display: grid; place-items: center; inline-size: 3.5rem; block-size: 3.5rem; border-radius: 50%; background: #e5f5f4; color: var(--hx-teal); }
+.sx-values-plate svg { inline-size: 1.75rem; block-size: 1.75rem; }
+.sx-values-text { min-block-size: 2lh; text-wrap: balance; }
+@container benefits (min-width: 16rem) {
+  .sx-values-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sx-values-item:nth-child(2n) { border-inline-start: 1px solid var(--benefits-rule); }
+}
+@container benefits (min-width: 60rem) {
+  .sx-values-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sx-values-item:not(:first-child) { border-inline-start: 1px solid var(--benefits-rule); }
+}
+
+/* Round word buttons that wrap and stay centred (ports, quick topics). */
+.sx-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--grid-gap-tight); max-inline-size: 64rem; margin-inline: auto; }
+.sx-chip {
+  display: flex; align-items: center; justify-content: center; min-block-size: 44px; min-inline-size: 44px; padding: var(--hx-space-2xs) var(--hx-space-s);
+  border: 1px solid var(--hx-teal); border-radius: 9999px; background: #fff; color: var(--hx-navy); font-size: var(--hx-text-nav); text-align: center; text-decoration: none;
+  cursor: pointer; transition: scale .2s cubic-bezier(.2, .7, .2, 1);
+}
+.sx-chip:is(:hover, :focus-visible) { scale: 1.1; }
+@media (any-hover: hover) { .sx-chip:hover { background: #e5f5f4; } }
+.sx-chip:active { scale: .97; }
+
+/* The cruise lines' logos. */
+.sx-lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--grid-gap-tight); max-inline-size: 64rem; margin-inline: auto; }
+@media (min-width: 48rem) { .sx-lines { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sx-line {
+  display: flex; align-items: center; justify-content: center; block-size: 6rem; padding-inline: var(--hx-space-s); border: 1px solid var(--hx-teal); border-radius: var(--hx-radius-media);
+  background: #fff; color: var(--hx-navy); font-size: var(--hx-text-nav); font-weight: 700; text-align: center; transition: transform .2s cubic-bezier(.2, .7, .2, 1);
+}
+.sx-line-logo { position: relative; display: block; block-size: 2.5rem; inline-size: min(100%, 10rem); }
+@media (any-hover: hover) { .sx-line:hover { transform: translateY(-2px); } }
+
+/* Lists of short items, each under a thin line (sailings to come, tips). */
+.sx-list { display: grid; gap: var(--hx-space-xl); }
+@media (min-width: 80rem) { .sx-list-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 48rem) { .sx-list-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 80rem) { .sx-list-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.sx-list > li { display: grid; align-content: start; gap: var(--hx-space-2xs); padding-block-start: var(--hx-space-s); border-block-start: 1px solid var(--hx-edge); }
+#main .sx-list h3 { color: var(--hx-navy); font-size: var(--hx-text-h3); font-weight: 800; line-height: 1.3; }
+.sx-list-link { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--hx-teal); text-decoration: underline; text-underline-offset: 4px; }
+
+/* The closing invitation of a page. */
+.sx-cta { inline-size: 100%; max-inline-size: 120rem; margin-inline: auto; padding-inline: var(--page-gutter); padding-block: var(--section-y); }
+.sx-cta-inner { display: flex; flex-direction: column; align-items: center; gap: var(--hx-space-m); text-align: center; }
+.sx-cta-inner .btn { margin-block-start: var(--hx-space-2xs); }
+
+/* The footer: a thin line, the logo, and one row of small print. */
+.sx-footer { inline-size: 100%; max-inline-size: 120rem; margin-inline: auto; margin-block-end: max(var(--cube-gap), env(safe-area-inset-bottom)); padding-inline: var(--page-gutter); }
+.sx-footer-inner { display: flex; flex-direction: column; align-items: center; gap: var(--hx-space-xs); padding-block-start: var(--section-y-compact); border-block-start: 1px solid var(--hx-edge); color: var(--hx-navy); font-size: var(--hx-text-small); line-height: 1.5; text-align: center; }
+.sx-footer-logo { display: inline-flex; align-items: center; min-block-size: 44px; }
+.sx-footer-logo img { block-size: var(--hx-logo-footer); max-block-size: 112px; inline-size: auto; }
+.sx-footer-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: var(--hx-space-s); }
+.sx-footer-row > * { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: var(--hx-space-2xs); }
+.sx-footer-row a:hover { color: var(--hx-teal); }
+.sx-footer-credit { gap: var(--hx-space-2xs); }

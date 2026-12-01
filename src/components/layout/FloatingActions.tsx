@@ -73,22 +73,18 @@ export function FloatingActions({ whatsappHref }: { whatsappHref: string }) {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* Still applies to this page. */ }
   };
 
+  // Two small round buttons stacked at the bottom-right corner, as in the reference design: accessibility above, WhatsApp below.
+  // Each is 36px across, with an invisible ring that makes the tap area 44px.
+  const control = "relative grid size-9 place-items-center rounded-full border border-[#05979b] shadow-[0_12px_24px_#01325033] after:absolute after:-inset-1 after:rounded-full after:content-[''] active:scale-[0.97]";
   return (
-    <>
-      {whatsappHref ? (
-        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="שליחת הודעה בוואטסאפ"
-          className="fixed bottom-[calc(1.25rem+var(--consent-offset))] left-5 z-[70] grid size-14 place-items-center rounded-full bg-[#128c4b] text-white shadow-lg">
-          <BrandIcon name="whatsapp" className="relative size-8" />
-        </a>
-      ) : null}
-
-      <div ref={rootRef} className="fixed bottom-[calc(1.25rem+var(--consent-offset))] right-5 z-[70]">
+    <div className="pointer-events-none fixed bottom-[calc(max(clamp(1rem,calc(.8846rem+.5128vw),1.5rem),env(safe-area-inset-bottom))+var(--consent-offset))] right-[clamp(1rem,calc(.8846rem+.5128vw),1.5rem)] z-[70] flex flex-col items-end gap-[clamp(.5rem,calc(.4423rem+.2564vw),.75rem)] [&>*]:pointer-events-auto">
+      <div ref={rootRef} className="relative">
         <button ref={toggleRef} type="button" aria-expanded={open} aria-controls={panelId} aria-label="אפשרויות נגישות" onClick={() => setOpen((value) => !value)}
-          className="grid size-12 place-items-center rounded-full bg-navy-800 text-white shadow-[0_14px_30px_-12px_rgb(2_50_81/0.9)] ring-2 ring-white">
-          <PersonStanding className="size-7" aria-hidden="true" />
+          className={`${control} bg-white text-navy-800`}>
+          <PersonStanding className="size-5" strokeWidth={1.75} aria-hidden="true" />
         </button>
         <section id={panelId} hidden={!open} role="dialog" aria-label="אפשרויות נגישות"
-          className="absolute bottom-16 right-0 w-[min(20rem,calc(100vw-2.5rem))] rounded-md bg-white p-5 text-navy-800 shadow-[0_30px_70px_-20px_rgb(2_20_33/0.6)] ring-1 ring-navy-800/10">
+          className="absolute bottom-full right-0 mb-3 w-[min(20rem,calc(100vw-2.5rem))] rounded-md bg-white p-5 text-navy-800 shadow-[0_30px_70px_-20px_rgb(2_20_33/0.6)] ring-1 ring-navy-800/10">
           <div className="flex items-center justify-between">
             <h2 className="font-sans text-xl font-extrabold">אפשרויות נגישות</h2>
             <button ref={closeRef} type="button" onClick={close} aria-label="סגירת אפשרויות נגישות" className="grid size-10 place-items-center rounded-full hover:bg-foam"><X className="size-5" aria-hidden="true" /></button>
@@ -104,6 +100,12 @@ export function FloatingActions({ whatsappHref }: { whatsappHref: string }) {
           </div>
         </section>
       </div>
-    </>
+
+      {whatsappHref ? (
+        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="יצירת קשר בוואטסאפ (נפתח בלשונית חדשה)" className={`${control} bg-[#1a9e4f] text-white`}>
+          <BrandIcon name="whatsapp" className="relative size-5" />
+        </a>
+      ) : null}
+    </div>
   );
 }

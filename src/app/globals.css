@@ -25,10 +25,10 @@
   /* Pale mint: the panels that group a section (cards, ideas, cruise lines). */
   --color-mint: #e5f5f4;
   --color-mint-200: #c8eeeb;
-  --color-ink: #0b2233;
-  --color-slate: #48606f;
-  --font-display: var(--font-display-face), system-ui, sans-serif;
-  --font-sans: var(--font-body-face), system-ui, sans-serif;
+  --color-ink: #013250;
+  --color-slate: #2b5874;
+  --font-display: var(--font-display-face), Arial, sans-serif;
+  --font-sans: var(--font-display-face), Arial, sans-serif;
   --shadow-card: 0 18px 50px -22px rgb(2 50 81 / 0.45);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -36,10 +36,10 @@
 :root { --gutter: clamp(1.25rem, 5vw, 4rem); --consent-offset: 0px; }
 
 html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
-body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); line-height: 1.7; -webkit-font-smoothing: antialiased; }
+body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); font-size: var(--hx-text-body); line-height: 1.65; -webkit-font-smoothing: antialiased; }
 h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; text-wrap: balance; }
-/* Headings in bold; the face has the full range, so nothing is faked. */
-#main :is(h1, h2, h3):not(.font-sans), #main .font-display, header .font-display, footer h2 { font-weight: 700; }
+/* Headings in the heaviest weight, as in the reference design (Google Sans tops out at 700, so it shows as bold). */
+#main :is(h1, h2, h3):not(.font-sans), #main .font-display, header .font-display, footer h2 { font-weight: 800; }
 /* Section headings in deep navy with a quiet steel sheen across the words. */
 .text-metal { background-image: linear-gradient(100deg, #013250 0%, #1f5f86 50%, #013250 100%); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -0.02em; }
 p { text-wrap: pretty; }
@@ -74,15 +74,17 @@ p { text-wrap: pretty; }
 .metal { background: linear-gradient(165deg, #127f9c 0%, #0d6582 45%, #0b4f6c 100%); color: #fff; }
 
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
-  min-height: 3.25rem; padding: 0.75rem 1.7rem; border-radius: 999px;
-  font-weight: 600; font-size: 1.05rem; line-height: 1.2; text-align: center;
-  border: 1.5px solid transparent;
-  transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--hx-space-xs);
+  inline-size: fit-content; max-inline-size: 100%; min-height: 44px; padding: var(--button-pad-block) var(--button-pad-inline); border-radius: 999px;
+  font-family: var(--font-display); font-weight: 400; font-size: var(--hx-text-button); line-height: 1; text-align: center; text-decoration: none;
+  border: 1px solid transparent; cursor: pointer;
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s, scale .2s cubic-bezier(.2, .7, .2, 1);
 }
+.btn:not(:disabled):is(:hover, :focus-visible) { scale: 1.1; }
+.btn:not(:disabled):active { scale: .97; }
+.btn svg { inline-size: 1.2em; block-size: 1.2em; flex: none; }
 /* The main action: a sea-glass pill with navy words. */
-.btn-primary, .btn-navy { background: linear-gradient(155deg, #c8eeeb, #17b8af 75%, #5fd0c9); color: var(--color-navy-800); border: 1px solid #05979b; box-shadow: 0 3px 12px rgb(1 50 80 / 0.15); font-weight: 700; }
-.btn-primary:hover, .btn-navy:hover { background: linear-gradient(155deg, #dcf5f3, #14aaa1 75%, #4cc9c1); }
+.btn-primary, .btn-navy { background: #17b8af linear-gradient(155deg, #c8eeeb, #17b8af 75%, #5fd0c9); color: #013250; border: 1px solid #05979b; box-shadow: 0 3px 12px #01325026; font-weight: 700; }
 .btn-light { background: #fff; color: var(--color-navy-800); }
 .btn-light:hover { background: var(--color-teal-100); }
 .btn-ghost { border-color: rgb(255 255 255 / 0.6); color: #fff; }
@@ -137,12 +139,6 @@ noscript ~ * [data-reveal] { opacity: 1; transform: none; }
 
 .porthole { border-radius: 999px; padding: 6px; background: #fff; box-shadow: 0 0 0 1.5px var(--color-navy-800); }
 
-/* The moving strip of services: two identical runs, so it loops without a seam. It moves from right to left
-   (the way Hebrew reads). Stops on hover, while a link in it has keyboard focus, and when paused. */
-.strip-track { animation: strip-run 38s linear infinite; }
-.strip-track:hover, .strip-track:focus-within, .strip-track[data-paused="true"] { animation-play-state: paused; }
-@keyframes strip-run { from { transform: translateX(50%); } to { transform: translateX(0); } }
-
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 
@@ -158,6 +154,7 @@ html[data-focus="on"] :focus { outline: 4px solid #ffbf00; outline-offset: 3px; 
 html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 html[data-motion="reduce"] [data-reveal], html[data-motion="reduce"] [data-reveal] > * { opacity: 1; transform: none; clip-path: none; }
 html[data-motion="reduce"] .hero-rise { opacity: 1; }
+html[data-motion="reduce"] .btn { scale: none !important; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   [data-reveal], [data-reveal] > * { opacity: 1; transform: none; clip-path: none; }

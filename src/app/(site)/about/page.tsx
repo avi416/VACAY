@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { ServiceStrip } from "@/components/sections/ServiceStrip";
-import { PageHero, SectionHeading, ServicesGrid, ValuesRow } from "@/components/sections/shared";
-import { Photo } from "@/components/ui/Photo";
-import { Reveal } from "@/components/ui/Reveal";
+import { PageHero, PageInvite, Section, ServicesGrid, ValuesRow } from "@/components/sections/shared";
 import { getContent } from "@/lib/content/get";
 import { detailHref } from "@/lib/details";
-import { routes } from "@/lib/links";
+import { routes, tripContactHref } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,9 +12,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata(content, content.about.seo, routes.about);
 }
 
+/** Who we are, in the same look as the other pages: the values, the story beside a wide photograph, the services. */
 export default async function AboutPage() {
   const content = await getContent();
-  const { about, services } = content;
+  const { about, services, vacations } = content;
 
   return (
     <>
@@ -23,42 +23,32 @@ export default async function AboutPage() {
 
       {/* What guides us, in one row under the opening. */}
       {about.values.items.length ? (
-        <section className="bg-white py-12 sm:py-16">
-          <div className="shell">
-            {about.values.title ? <div className="mb-10"><SectionHeading eyebrow={about.values.eyebrow} title={about.values.title} /></div> : null}
-            <ValuesRow items={about.values.items} withText />
-          </div>
-        </section>
+        <div className="sx-values-wrap">
+          {about.values.title ? <h2 className="sx-title mx-auto mb-[var(--hx-space-xl)] text-center">{about.values.title}</h2> : null}
+          <ValuesRow items={about.values.items} withText />
+        </div>
       ) : null}
 
-      {/* The story on a deep navy card: a wide strip of photographs on top, a faint map behind the words. */}
-      <section className="bg-white pb-12 sm:pb-16">
-        <div className="shell">
-          <Reveal className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[1.5rem] bg-navy-800 text-white shadow-[0_12px_24px_rgb(1_50_80/0.2)] lg:rounded-[1.75rem]">
-            {about.story.image.src ? <div className="relative m-2 h-32 overflow-hidden rounded-[1.1rem] sm:m-3 sm:h-44 lg:h-52"><Photo image={about.story.image} sizes="(min-width: 1152px) 72rem, 100vw" /></div> : null}
-            {about.story.backdrop.src ? <div aria-hidden="true" className="absolute inset-x-0 bottom-0 top-1/3 -z-10 opacity-[0.12]"><Photo image={{ src: about.story.backdrop.src, alt: "" }} sizes="(min-width: 1152px) 72rem, 100vw" tone={false} /></div> : null}
-            <div className="grid gap-5 p-6 sm:p-10 lg:grid-cols-[minmax(0,16rem)_minmax(0,1fr)] lg:gap-12 lg:p-12">
-              <div>
-                {about.story.eyebrow ? <p className="eyebrow on-dark">{about.story.eyebrow}</p> : null}
-                <h2 className="bg-[linear-gradient(100deg,#7ddadd,#c8eeeb_55%,#5fd0c9)] bg-clip-text text-[clamp(2rem,3.4vw,2.9rem)] leading-[1.1] text-transparent">{about.story.title}</h2>
-              </div>
-              <div className="grid gap-4">
-                {about.story.paragraphs.map((paragraph, index) => <p key={index} className="text-base leading-relaxed text-white/90 sm:text-lg">{paragraph}</p>)}
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      {/* The story: short paragraphs and a wide photograph. */}
+      {about.story.title || about.story.paragraphs.length ? (
+        <Section title={about.story.title}>
+          {about.story.paragraphs.length ? <div className="sx-about-text">{about.story.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div> : null}
+          {about.story.image.src ? (
+            <div className="sx-about-photo"><Image src={about.story.image.src} alt={about.story.image.alt} fill sizes="(min-width: 1024px) 64rem, 100vw" className="object-cover" /></div>
+          ) : null}
+        </Section>
+      ) : null}
 
-      {/* What can be planned with us: the services on the moving strip. */}
+      {/* What can be planned with us: the services on the moving band. */}
       {services.items.length ? (
-        <section className="bg-white pt-4">
-          {about.plan.title ? <div className="shell"><SectionHeading title={about.plan.title} /></div> : null}
-          <ServiceStrip items={services.items.map((item) => ({ icon: item.icon, title: item.title, href: detailHref(routes.services, item) }))} />
-        </section>
+        <div className="pt-[var(--section-y)]">
+          <ServiceStrip title={about.plan.title} items={services.items.map((item) => ({ icon: item.icon, title: item.title, href: detailHref(routes.services, item) }))} />
+        </div>
       ) : null}
 
       <ServicesGrid services={services} />
+
+      <PageInvite title={vacations.invite.title} button={vacations.invite.button} href={tripContactHref(content, "חופשה")} />
     </>
   );
 }

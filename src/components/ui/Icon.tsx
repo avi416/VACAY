@@ -1,19 +1,19 @@
 import {
-  Anchor, Baby, Building2, Bus, CalendarDays, Car, Compass, Flower2, Gem, Globe, Headset, Heart, Hotel, Map as MapIcon,
-  Mountain, Music, Plane, ShieldCheck, Ship, Snowflake, Sparkles, Ticket, TreePalm, Users, type LucideIcon,
+  Anchor, Award, Baby, BedDouble, Building2, Bus, CalendarDays, Car, Compass, Flower2, Gem, Globe, Headset, Heart, Hotel, Map as MapIcon,
+  Mountain, Music, Plane, ShieldCheck, Ship, Snowflake, Sparkles, Tickets, TreePalm, Users, type LucideIcon,
 } from "lucide-react";
 import type { IconName } from "@/lib/content/model";
 
 const icons: Record<IconName, LucideIcon> = {
-  plane: Plane, ship: Ship, hotel: Hotel, car: Car, bus: Bus, ticket: Ticket, snow: Snowflake, palm: TreePalm,
+  plane: Plane, ship: Ship, hotel: BedDouble, car: Car, bus: Bus, ticket: Tickets, snow: Snowflake, palm: TreePalm,
   mountain: Mountain, city: Building2, heart: Heart, users: Users, family: Baby, gem: Gem, spa: Flower2,
   shield: ShieldCheck, compass: Compass, anchor: Anchor, headset: Headset, sparkles: Sparkles, map: MapIcon,
-  calendar: CalendarDays, music: Music, globe: Globe,
+  calendar: CalendarDays, music: Music, globe: Globe, award: Award, building: Hotel,
 };
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {
   const Glyph = icons[name] ?? Sparkles;
-  return <Glyph aria-hidden="true" strokeWidth={1.6} className={className} />;
+  return <Glyph aria-hidden="true" strokeWidth={1.75} className={className} />;
 }
 
 const brandPaths = {

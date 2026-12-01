@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
 import { ArrowLeft, CalendarDays, Check, ChevronLeft } from "lucide-react";
 import { HeroFrame } from "@/components/layout/HeroFrame";
 import { RailCards } from "@/components/sections/shared";
@@ -31,19 +30,18 @@ export async function DetailPage({ item, siblings, base, parentLabel, topic, lab
 
   return (
     <>
-      <HeroFrame images={[item.heroImage.src ? item.heroImage : item.image]} logo={brand.logo} brandName={brand.name} links={navLinks(content)} searchLabel={content.ui.search.button}>
-        <nav aria-label="מיקום באתר" className="hero-rise">
-          <ol className="flex flex-wrap items-center gap-1.5 text-white/80">
-            <li><Link href="/" className="inline-block py-1 hover:text-white">{homeLabel}</Link></li>
-            <li aria-hidden="true"><ChevronLeft className="size-4" /></li>
-            <li><Link href={base} className="inline-block py-1 hover:text-white">{parentLabel}</Link></li>
-            <li aria-hidden="true"><ChevronLeft className="size-4" /></li>
-            <li aria-current="page" className="font-semibold text-white">{item.title}</li>
-          </ol>
-        </nav>
-        <h1 className="hero-rise mt-4 max-w-4xl text-[clamp(2.9rem,8vw,7rem)] leading-[1]" style={{ "--delay": "120ms" } as CSSProperties}>{item.title}</h1>
-        {item.lead ? <p className="hero-rise mt-5 max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl" style={{ "--delay": "240ms" } as CSSProperties}>{item.lead}</p> : null}
-      </HeroFrame>
+      <HeroFrame images={[item.heroImage.src ? item.heroImage : item.image]} logo={brand.logo} brandName={brand.name} links={navLinks(content)} title={item.title} subtitle={item.lead}
+        above={(
+          <nav aria-label="מיקום באתר" className="mb-2">
+            <ol className="flex flex-wrap items-center justify-center gap-1.5 text-sm text-white/85 sm:text-base min-[52em]:justify-start">
+              <li><Link href="/" className="inline-block py-1 hover:text-white">{homeLabel}</Link></li>
+              <li aria-hidden="true"><ChevronLeft className="size-4" /></li>
+              <li><Link href={base} className="inline-block py-1 hover:text-white">{parentLabel}</Link></li>
+              <li aria-hidden="true"><ChevronLeft className="size-4" /></li>
+              <li aria-current="page" className="font-semibold text-white">{item.title}</li>
+            </ol>
+          </nav>
+        )} />
 
       <section className="bg-ice py-16 sm:py-24 lg:py-32">
         <div className="shell">

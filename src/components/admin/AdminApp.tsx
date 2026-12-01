@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import { Anchor, ArrowRight, Compass, ExternalLink, FileText, Home, Inbox, LogOut, Megaphone, MessageCircle, Plane, Save, Search, Send, Settings, Sparkles, Type, Users, type LucideIcon } from "lucide-react";
+import { Anchor, ArrowRight, ExternalLink, FileText, Home, Inbox, LogOut, Megaphone, MessageCircle, Plane, Save, Search, Send, Settings, Sparkles, Type, Users, type LucideIcon } from "lucide-react";
 import { publishAction, saveDraftAction, type EditorState, type SaveResult } from "@/app/admin/actions";
 import { FieldEditor } from "@/components/admin/FieldEditor";
 import { Leads } from "@/components/admin/Leads";
@@ -20,7 +20,6 @@ const guide: Record<SectionKey, { icon: LucideIcon; about: string; page?: string
   home: { icon: Home, about: "הכותרת הראשית, התמונות, היעדים, השאלות הנפוצות וכל מה שרואים בעמוד הראשון.", page: "/" },
   vacations: { icon: Plane, about: "סוגי החופשות והיעדים, כולל עמוד הפירוט של כל אחד מהם.", page: "/vacations" },
   cruises: { icon: Anchor, about: "סוגי הקרוזים, אזורי ההפלגה וחברות השייט, כולל עמודי הפירוט.", page: "/cruises" },
-  destinations: { icon: Compass, about: "אזורים ורעיונות לחופשה, בעמוד ״יעדים והשראה״.", page: "/destinations" },
   about: { icon: Users, about: "הסיפור של העסק והערכים שלו.", page: "/about" },
   contact: { icon: MessageCircle, about: "הטקסטים שמסביב לשאלון ההתאמה.", page: "/contact" },
   services: { icon: Sparkles, about: "טיסות, מלונות, רכב ועוד, כולל עמוד הפירוט של כל שירות.", page: "/services" },
@@ -29,7 +28,7 @@ const guide: Record<SectionKey, { icon: LucideIcon; about: string; page?: string
   ui: { icon: Type, about: "מילים קטנות שחוזרות באתר: כפתורים, שדות הטופס, חלונית העוגיות ועמוד ״לא נמצא״." },
   legal: { icon: FileText, about: "מדיניות הפרטיות והצהרת הנגישות.", page: "/privacy" },
 };
-const order: SectionKey[] = ["home", "vacations", "cruises", "destinations", "about", "contact", "services", "landings", "settings", "ui", "legal"];
+const order: SectionKey[] = ["home", "vacations", "cruises", "about", "contact", "services", "landings", "settings", "ui", "legal"];
 
 const when = (iso: string) => { try { return new Intl.DateTimeFormat("he-IL", { dateStyle: "short", timeStyle: "short" }).format(new Date(iso)); } catch { return ""; } };
 

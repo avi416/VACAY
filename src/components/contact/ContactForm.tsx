@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, Compass, Minus, Plane, Plus, Ship, type LucideIcon } from "lucide-react";
 import { saveLead } from "@/app/(site)/contact/actions";
+import { ArrowIcon } from "@/components/layout/HeroFrame";
 import { BrandIcon } from "@/components/ui/Icon";
 import { emptyLead, leadMessage, validateLead, type LeadErrors, type LeadValues } from "@/lib/lead";
 import type { SiteContent } from "@/lib/content/model";
@@ -23,6 +24,9 @@ type Props = {
   source?: string;
   /** `steps`: one question per screen (campaign pages). `sheet`: every field on one screen, in two groups (the contact page). */
   layout?: "steps" | "sheet";
+  /** Sheet only: the form's own heading and intro, shown on phones and read out on a desktop. */
+  title?: string;
+  intro?: string;
 };
 
 type Step = "type" | "where" | "when" | "contact";
@@ -35,12 +39,14 @@ const chip = (on: boolean) => `inline-flex min-h-12 items-center gap-2 rounded-f
 const label = "block text-sm font-semibold tracking-wide text-teal-700";
 
 /** The inquiry, one question per screen: a tap to answer, a short form only at the end. */
-export function ContactForm({ tripTypes, button, note, whatsappNumber, t, presetTripType, presetDestination, source, layout = "steps" }: Props) {
+export function ContactForm({ tripTypes, button, note, whatsappNumber, t, presetTripType, presetDestination, source, layout = "steps", title, intro }: Props) {
   const sheet = layout === "sheet";
   const id = useId();
   const steps: Step[] = [...(tripTypes.length && !presetTripType ? (["type"] as const) : []), "where", "when", "contact"];
   const [step, setStep] = useState(0);
-  const [values, setValues] = useState<LeadValues>({ ...emptyLead, travelers: "2", tripType: presetTripType ?? "", destination: presetDestination ?? "" });
+  // The full form leaves the number of travellers empty, with 2 shown as a hint and used when nothing is typed.
+  const startTravelers = sheet ? "" : "2";
+  const [values, setValues] = useState<LeadValues>({ ...emptyLead, travelers: startTravelers, tripType: presetTripType ?? "", destination: presetDestination ?? "" });
   const [errors, setErrors] = useState<LeadErrors>({});
   const [trap, setTrap] = useState("");
   const [sent, setSent] = useState("");
@@ -83,7 +89,7 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, t, preset
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!sheet && current !== "contact") { go(step + 1); return; }
-    const result = validateLead(values, { name: t.errorName, phone: t.errorPhone, email: t.errorEmail, travelers: t.errorTravelers, other: t.errorOther });
+    const result = validateLead(values.travelers ? values : { ...values, travelers: "2" }, { name: t.errorName, phone: t.errorPhone, email: t.errorEmail, travelers: t.errorTravelers, other: t.errorOther });
     if (!result.data) {
       setErrors(result.errors);
       const first = (Object.keys(result.errors) as (keyof LeadValues)[])[0];
@@ -111,13 +117,13 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, t, preset
         <h2 className="mt-6 text-4xl font-medium text-navy-800">{t.successTitle}</h2>
         <p className="mx-auto mt-3 max-w-md text-xl leading-relaxed text-slate">{t.successText}</p>
         {whatsappNumber ? <a href={sent} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp mt-8"><BrandIcon name="whatsapp" className="size-5" />{t.successButton}</a> : null}
-        <div><button type="button" onClick={() => { setSent(""); setStep(0); setValues({ ...emptyLead, travelers: "2", tripType: presetTripType ?? "", destination: presetDestination ?? "" }); }} className="mt-5 inline-block py-2 font-semibold text-teal-700 underline underline-offset-4">{t.again}</button></div>
+        <div><button type="button" onClick={() => { setSent(""); setStep(0); setValues({ ...emptyLead, travelers: startTravelers, tripType: presetTripType ?? "", destination: presetDestination ?? "" }); }} className="mt-5 inline-block py-2 font-semibold text-teal-700 underline underline-offset-4">{t.again}</button></div>
       </div>
     );
   }
 
   const field = (key: keyof LeadValues) => ({ id: `${id}-${key}`, name: key, "aria-invalid": Boolean(errors[key]), "aria-describedby": errors[key] ? `${id}-${key}-error` : undefined });
-  const error = (key: keyof LeadValues) => (errors[key] ? <p id={`${id}-${key}-error`} className={`mt-1.5 font-semibold text-red-700 ${sheet ? "lg:text-red-200" : ""}`}>{errors[key]}</p> : null);
+  const error = (key: keyof LeadValues) => (errors[key] ? <p id={`${id}-${key}-error`} className={sheet ? "hx-error" : "mt-1.5 font-semibold text-red-700"}>{errors[key]}</p> : null);
   const titles: Record<Step, string> = { type: t.tripType, where: t.destinationQuestion, when: t.whenQuestion, contact: t.contactQuestion };
   const travelers = Number(values.travelers) || 1;
   const trapField = (
@@ -127,99 +133,103 @@ export function ContactForm({ tripTypes, button, note, whatsappNumber, t, preset
   );
 
   if (sheet) {
-    // Every field at once, in two groups: how to reach you, and the trip.
+    // Every field at once, in two groups: how to reach you, and the trip. The look follows the reference design (app/hero.css):
+    // phones, navy words on the white page; desktop, white words straight on the darkened photograph.
     const s = t.sheet;
-    // Phones: navy words on white. Desktop: white words straight on the darkened photograph, light fields with a sea-green rim.
-    const box = "mt-1.5 block h-12 w-full rounded-[0.95rem] border border-[#05979b] bg-white px-4 text-base text-navy-800 placeholder:text-slate/70 transition-shadow focus:outline-none focus:ring-2 focus:ring-teal-400/60 aria-[invalid=true]:border-red-600 lg:rounded-full lg:bg-white/92 lg:px-5";
-    const tag = "block text-base font-bold text-navy-800 lg:text-white";
     const star = <span aria-hidden="true"> *</span>;
-    const group = "text-xl font-extrabold text-navy-800 lg:text-[1.35rem] lg:text-white";
+    const notice = `${id}-notice`;
     return (
-      <form onSubmit={submit} noValidate className="relative grid gap-7 lg:max-w-[72rem] lg:gap-5">
+      <form onSubmit={submit} noValidate aria-labelledby={title ? `${id}-title` : undefined} className="hx-form">
+        {title ? <h2 id={`${id}-title`} className="hx-form-title">{title}</h2> : null}
+        {intro ? <p className="hx-form-intro">{intro}</p> : null}
+        {/* Kept even when empty, like the reference design: a place for a message about the whole form. */}
+        <div role="alert" className="hx-alert" />
+
         <fieldset>
-          <legend className={group}>{s.contactGroup}</legend>
-          <div className="mt-3 grid gap-4 sm:grid-cols-3 lg:mt-1.5 lg:gap-x-4 lg:gap-y-3">
-            <div>
-              <label htmlFor={`${id}-name`} className={tag}>{s.name}{star}</label>
-              <input {...field("name")} type="text" required autoComplete="name" value={values.name} onChange={(event) => set("name", event.target.value)} placeholder={s.namePlaceholder} className={box} />
+          <legend className="hx-legend">{s.contactGroup}</legend>
+          <div className="hx-fields">
+            <div className="hx-field">
+              <label htmlFor={`${id}-name`} className="hx-label">{s.name}{star}</label>
+              <input {...field("name")} type="text" required maxLength={90} autoComplete="name" value={values.name} onChange={(event) => set("name", event.target.value)} placeholder={s.namePlaceholder} className="hx-input" />
               {error("name")}
             </div>
-            <div>
-              <label htmlFor={`${id}-phone`} className={tag}>{s.phone}{star}</label>
-              <input {...field("phone")} type="tel" required dir="ltr" inputMode="tel" autoComplete="tel" value={values.phone} onChange={(event) => set("phone", event.target.value)} placeholder={s.phonePlaceholder} className={`${box} text-right`} />
+            <div className="hx-field">
+              <label htmlFor={`${id}-phone`} className="hx-label">{s.phone}{star}</label>
+              <input {...field("phone")} type="tel" required dir="ltr" inputMode="tel" maxLength={23} autoComplete="tel" value={values.phone} onChange={(event) => set("phone", event.target.value)} placeholder={s.phonePlaceholder} className="hx-input text-right" />
               {error("phone")}
             </div>
-            <div>
-              <label htmlFor={`${id}-email`} className={tag}>{s.email}</label>
-              <input {...field("email")} type="email" dir="ltr" autoComplete="email" value={values.email} onChange={(event) => set("email", event.target.value)} placeholder={s.emailPlaceholder} className={`${box} text-right`} />
+            <div className="hx-field">
+              <label htmlFor={`${id}-email`} className="hx-label">{s.email}</label>
+              <input {...field("email")} type="email" dir="ltr" maxLength={120} autoComplete="email" value={values.email} onChange={(event) => set("email", event.target.value)} placeholder={s.emailPlaceholder} className="hx-input text-right" />
               {error("email")}
             </div>
           </div>
         </fieldset>
 
         <fieldset>
-          <legend className={group}>{s.tripGroup}</legend>
-          <div className="mt-3 grid gap-4 sm:grid-cols-3 lg:mt-1.5 lg:gap-x-4 lg:gap-y-3">
+          <legend className="hx-legend">{s.tripGroup}</legend>
+          <div className="hx-fields">
             {tripTypes.length ? (
-              <div>
-                <label htmlFor={`${id}-tripType`} className={tag}>{s.tripType}</label>
-                <select {...field("tripType")} value={values.tripType} onChange={(event) => set("tripType", event.target.value)} className={box}>
+              <div className="hx-field">
+                <label htmlFor={`${id}-tripType`} className="hx-label">{s.tripType}</label>
+                <select {...field("tripType")} value={values.tripType} onChange={(event) => set("tripType", event.target.value)} className="hx-input">
                   <option value="">{s.chooseType}</option>
                   {tripTypes.map((option) => <option key={option} value={option}>{option}</option>)}
                 </select>
                 {error("tripType")}
               </div>
             ) : null}
-            <div>
-              <label htmlFor={`${id}-destination`} className={tag}>{s.destination}</label>
-              <input {...field("destination")} type="text" value={values.destination} onChange={(event) => set("destination", event.target.value)} placeholder={s.destinationPlaceholder} className={box} />
+            <div className="hx-field">
+              <label htmlFor={`${id}-destination`} className="hx-label">{s.destination}</label>
+              <input {...field("destination")} type="text" maxLength={160} value={values.destination} onChange={(event) => set("destination", event.target.value)} placeholder={s.destinationPlaceholder} className="hx-input" />
               {error("destination")}
             </div>
-            <div>
-              <label htmlFor={`${id}-travelers`} className={tag}>{s.travelers}</label>
-              <input {...field("travelers")} type="number" min={1} max={99} inputMode="numeric" value={values.travelers} onChange={(event) => set("travelers", event.target.value.replace(/[^0-9]/g, "").slice(0, 2))} className={box} />
+            <div className="hx-field">
+              <label htmlFor={`${id}-travelers`} className="hx-label">{s.travelers}</label>
+              <input {...field("travelers")} type="number" min={1} max={50} inputMode="numeric" placeholder="2" value={values.travelers} onChange={(event) => set("travelers", event.target.value.replace(/[^0-9]/g, "").slice(0, 2))} className="hx-input" />
               {error("travelers")}
             </div>
-            <div>
-              <label htmlFor={`${id}-party`} className={tag}>{s.party}</label>
-              <input {...field("party")} type="text" value={values.party} onChange={(event) => set("party", event.target.value)} placeholder={s.partyPlaceholder} className={box} />
+            <div className="hx-field">
+              <label htmlFor={`${id}-party`} className="hx-label">{s.party}</label>
+              <input {...field("party")} type="text" maxLength={120} value={values.party} onChange={(event) => set("party", event.target.value)} placeholder={s.partyPlaceholder} className="hx-input" />
               {error("party")}
             </div>
-            <div>
-              <label htmlFor={`${id}-dates`} className={tag}>{s.dates}</label>
-              <input {...field("dates")} type="text" value={values.dates} onChange={(event) => set("dates", event.target.value)} placeholder={s.datesPlaceholder} className={box} />
+            <div className="hx-field">
+              <label htmlFor={`${id}-dates`} className="hx-label">{s.dates}</label>
+              <input {...field("dates")} type="text" maxLength={80} value={values.dates} onChange={(event) => set("dates", event.target.value)} placeholder={s.datesPlaceholder} className="hx-input" />
               {error("dates")}
             </div>
             {t.flexibleOptions.length ? (
-              <div>
-                <label htmlFor={`${id}-flexible`} className={tag}>{s.flexible}</label>
-                <select {...field("flexible")} value={values.flexible} onChange={(event) => set("flexible", event.target.value)} className={box}>
+              <div className="hx-field">
+                <label htmlFor={`${id}-flexible`} className="hx-label">{s.flexible}</label>
+                <select {...field("flexible")} value={values.flexible} onChange={(event) => set("flexible", event.target.value)} className="hx-input">
                   <option value="">{s.choose}</option>
                   {t.flexibleOptions.map((option) => <option key={option} value={option}>{option}</option>)}
                 </select>
               </div>
             ) : null}
+            <div className="hx-field hx-field-full">
+              <label htmlFor={`${id}-notes`} className="hx-label">{s.notes}</label>
+              <textarea {...field("notes")} rows={4} maxLength={500} aria-describedby={s.notesHint ? `${id}-notes-hint` : undefined} value={values.notes} onChange={(event) => set("notes", event.target.value)} placeholder={s.notesPlaceholder} className="hx-input" />
+              {s.notesHint ? <p id={`${id}-notes-hint`} className="hx-hint">{s.notesHint}</p> : null}
+              {error("notes")}
+            </div>
           </div>
         </fieldset>
 
-        <div>
-          <label htmlFor={`${id}-notes`} className={tag}>{s.notes}</label>
-          <textarea {...field("notes")} rows={2} value={values.notes} onChange={(event) => set("notes", event.target.value)} placeholder={s.notesPlaceholder} className={`${box} !h-auto py-3 lg:!rounded-[1.5rem]`} />
-          {s.notesHint ? <p className="mt-1.5 text-sm text-slate lg:sr-only">{s.notesHint}</p> : null}
-          {error("notes")}
-        </div>
-
         {trapField}
 
-        <div className="text-center">
-          <button type="submit" disabled={busy} className="btn btn-primary group w-full disabled:opacity-70 sm:w-auto sm:min-w-80">
-            {busy ? t.sending : button}<ArrowLeft className="size-5 transition-transform duration-300 group-hover:-translate-x-1" aria-hidden="true" />
-          </button>
-          {note || s.privacy ? (
-            <p className="mx-auto mt-3 max-w-2xl text-xs leading-relaxed text-slate lg:text-white">
-              {note}{note && s.privacy ? " " : ""}{s.privacy ? <Link href={routes.privacy} className="underline underline-offset-2">{s.privacy}</Link> : null}
-            </p>
+        <div className="hx-end">
+          {s.dataNote || note || s.privacy ? (
+            <div id={notice} className="hx-notice">
+              {s.dataNote ? <p className="hx-data-note">{s.dataNote}</p> : null}
+              {note || s.privacy ? <p>{note}{note && s.privacy ? " " : ""}{s.privacy ? <Link href={routes.privacy}>{s.privacy}</Link> : null}</p> : null}
+            </div>
           ) : null}
+          <button type="submit" disabled={busy} aria-describedby={s.dataNote || note || s.privacy ? notice : undefined} className="hx-submit">
+            <span>{busy ? t.sending : button}</span><ArrowIcon />
+          </button>
+          <div role="status" className="hx-status" />
         </div>
       </form>
     );
