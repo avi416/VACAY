@@ -4,6 +4,7 @@
 // `{ ok: false, error, issues? }`; the log gets the action, the key and the code only, never a body or a stack.
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { adminLogin, adminLogout, requireAdmin, type LoginError } from "@/lib/admin/auth";
 import { takeWrite } from "@/lib/admin/limits";
 import { adminMode } from "@/lib/admin/mode";
@@ -25,6 +26,7 @@ import { DEV_UPLOAD_SRC, type ContentIssue } from "@/lib/content/schema";
 import { deleteDevImage, devImagesAvailable, saveDevImage } from "@/lib/images/dev-local";
 import { deleteStorageImage, saveStorageImage, storageImageName, storageImagesAvailable } from "@/lib/images/firebase-storage";
 import { inspectImage, MAX_IMAGE_BYTES } from "@/lib/images/inspect";
+import { warmPublishedImages } from "@/lib/images/warm";
 
 export type ActionError =
   | "unauthorized" | "invalid" | "conflict" | "read_only" | "unavailable" | "rate_limited" | "forbidden_origin" | "no_draft"
@@ -120,7 +122,17 @@ export async function saveDraft<K extends ContentKey>(key: K, value: ContentMap[
 
 /** draft -> published, then updateTag (inside the content layer). */
 export async function publish(key: ContentKey, baseVersion: number): Promise<Result<{ version: number }>> {
-  return guarded("publish", logKey(key), async () => checkInput(key, baseVersion) ?? { ok: true, version: await publishStored(key, baseVersion) });
+  return guarded("publish", logKey(key), async () => {
+    const invalid = checkInput(key, baseVersion);
+    if (invalid) return invalid;
+    const version = await publishStored(key, baseVersion);
+    // After the answer is sent: prepare the optimized sizes of the key's images, so the first visitor gets them fast.
+    // Never fails the publish: without a request to run after (a test, a script) the warm-up is simply skipped.
+    try {
+      after(() => warmPublishedImages(key));
+    } catch {}
+    return { ok: true, version };
+  });
 }
 
 export async function discardDraft(key: ContentKey, baseVersion: number): Promise<Result<{ version: number }>> {
