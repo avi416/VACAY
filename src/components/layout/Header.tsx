@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Menu, X } from "lucide-react";
 import type { ImageValue } from "@/lib/content/fields";
+import { Logo } from "@/components/ui/Logo";
 
 const MENU_EVENT = "vacay:menu";
 
@@ -81,9 +82,8 @@ export function Header({ links, logo, brandName }: Props) {
       {links.map((item) => <li key={item.href}><Link href={item.href} aria-current={isActive(item.href) ? "page" : undefined} className="hx-navlink">{item.label}</Link></li>)}
     </ul>
   );
-  const logoImage = (height: string) => logo.src
-    // eslint-disable-next-line @next/next/no-img-element -- the logo keeps its own proportions at a height set in CSS
-    ? <img src={logo.src} alt="" />
+  const logoImage = (height: string, eager: boolean) => logo.src
+    ? <Logo src={logo.src} sizes="180px" eager={eager} />
     : <span className={`font-display font-bold text-navy-800 ${height}`}>{brandName}</span>;
 
   return (
@@ -93,7 +93,7 @@ export function Header({ links, logo, brandName }: Props) {
       {!framed ? (
         <div className="hx-barroot">
           <div className="hx-bar hx-bar-plain">
-            <div className="hx-tab"><Link href="/" aria-label={`${brandName}, לעמוד הבית`} className="hx-logo-link">{logoImage("text-xl")}</Link></div>
+            <div className="hx-tab"><Link href="/" aria-label={`${brandName}, לעמוד הבית`} className="hx-logo-link">{logoImage("text-xl", true)}</Link></div>
             <nav aria-label="תפריט ראשי" className="hx-nav">{navList}</nav>
           </div>
         </div>
@@ -101,7 +101,7 @@ export function Header({ links, logo, brandName }: Props) {
 
       <div className="hx-strip" data-shown={scrolled}>
         <div className="hx-strip-inner">
-          <Link href="/" aria-label={`${brandName}, לעמוד הבית`} className="hx-strip-logo">{logoImage("text-2xl")}</Link>
+          <Link href="/" aria-label={`${brandName}, לעמוד הבית`} className="hx-strip-logo">{logoImage("text-2xl", false)}</Link>
           <nav aria-label="תפריט ראשי">{navList}</nav>
         </div>
       </div>

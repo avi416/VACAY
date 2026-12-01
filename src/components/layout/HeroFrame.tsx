@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { useReducedMotion } from "@/components/ui/useReducedMotion";
 import type { ImageValue } from "@/lib/content/fields";
+import { Logo } from "@/components/ui/Logo";
 
 /** How long each photograph of the home slideshow stays. */
 const INTERVAL = 6000;
@@ -77,8 +78,7 @@ export function HeroFrame({ images, logo, brandName, links, title, subtitle, abo
         <div className="hx-bar">
           <div className="hx-tab">
             <Link href="/" aria-label={`${brandName}, לעמוד הבית`} className="hx-logo-link">
-              {/* eslint-disable-next-line @next/next/no-img-element -- the logo keeps its own proportions at a height set in CSS */}
-              {logo.src ? <img src={logo.src} alt="" /> : <span className="font-display text-2xl font-bold text-navy-800">{brandName}</span>}
+              {logo.src ? <Logo src={logo.src} sizes="180px" eager /> : <span className="font-display text-2xl font-bold text-navy-800">{brandName}</span>}
             </Link>
           </div>
           <nav aria-label="תפריט ראשי" className="hx-nav">

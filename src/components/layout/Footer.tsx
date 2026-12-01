@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { SiteContent } from "@/lib/content/model";
 import { routes } from "@/lib/links";
+import { Logo } from "@/components/ui/Logo";
 
 /** The footer, as in the reference design: a thin line, the logo, and one row of small print. */
 export function Footer({ content, year }: { content: SiteContent; year: number }) {
@@ -9,8 +10,7 @@ export function Footer({ content, year }: { content: SiteContent; year: number }
     <footer className="sx-footer">
       <div className="sx-footer-inner">
         <Link href="/" aria-label={`${brand.name}, לעמוד הבית`} className="sx-footer-logo">
-          {/* eslint-disable-next-line @next/next/no-img-element -- the logo keeps its own proportions at a height set in CSS */}
-          {brand.logo.src ? <img src={brand.logo.src} alt="" /> : <span className="font-display text-3xl font-bold">{brand.name}</span>}
+          {brand.logo.src ? <Logo src={brand.logo.src} sizes="240px" /> : <span className="font-display text-3xl font-bold">{brand.name}</span>}
         </Link>
         <div className="sx-footer-row">
           {footer.legalLabel ? (

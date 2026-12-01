@@ -9,6 +9,7 @@ import { getContent } from "@/lib/content/get";
 import { cardHref, windowHref } from "@/lib/details";
 import { navLinks, routes, tripContactHref } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
+import { Logo } from "@/components/ui/Logo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const content = await getContent();
@@ -32,8 +33,7 @@ export default async function HomePage() {
         <li key={world.href}>
           <Link href={world.href} className="hx-world">
             <span className="hx-panel">
-              {/* eslint-disable-next-line @next/next/no-img-element -- a logo at its own proportions, sized in CSS */}
-              {world.logo.src ? <img src={world.logo.src} alt="" className="hx-logo" /> : null}
+              {world.logo.src ? <Logo src={world.logo.src} sizes="(min-width: 1600px) 200px, 150px" eager className="hx-logo" /> : null}
               <span className="hx-title">{world.title}</span>
               {world.button ? <span className="hx-action">{world.button}<ArrowIcon /></span> : null}
             </span>

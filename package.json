@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "check": "npm run lint -- --max-warnings=0 && npm run typecheck && npm run build"
+    "check": "npm run lint -- --max-warnings=0 && npm run typecheck && npm run build",
+    "images:upload": "tsx --conditions=react-server scripts/upload-site-images.mts"
   },
   "dependencies": {
     "firebase": "^13.4.0",
@@ -28,6 +29,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5"
   },
   "engines": {
