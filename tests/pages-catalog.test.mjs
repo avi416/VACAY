@@ -87,7 +87,8 @@ test("TC-E1-321/322/327/329: /vacations sections, 6 category buttons, regions, i
   // No photo twice on the page (the hero, the category, region and service tiles).
   assert.equal(regions.querySelectorAll("img").length, 6);
   // updated 2026-12-01: the owner's own photos, one per region (Europe = home-europe); the dialogs keep right-place photos.
-  assert.deepEqual([...regions.querySelectorAll("img")].map((img) => decodeURIComponent(img.getAttribute("src"))),
+  // The src goes through the image optimizer (/_next/image?url=…&w=…&q=…): the photo is its `url`.
+  assert.deepEqual([...regions.querySelectorAll("img")].map((img) => new URL(img.getAttribute("src"), "http://x").searchParams.get("url")),
     ["home-europe", "region-asia", "region-america", "region-middle-east", "region-oceania", "region-africa"].map((f) => `/images/cards/owner/${f}.webp`));
   // The Israel placeholder (one brand-blue block, data: URL) is not a photo.
   const srcs = [...main(doc).querySelectorAll("img:not([src^='data:'])")].map((img) => decodeURIComponent(img.getAttribute("src")).replace(/^.*url=([^&]+).*$/, "$1"));

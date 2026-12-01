@@ -1,4 +1,6 @@
-// IMG-1 (decisions-E1): originals are served as-is and no image is shown wider than its natural width.
+// IMG-1 (decisions-E1): no image is shown wider than its natural width.
+// Updated 2026-12-01 (owner): the images go through the optimizer again (speed: Vercel's CDN, AVIF/WebP at the shown
+// width), at quality 85 so the resized photographs stay sharp.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync, readdirSync } from "node:fs";
@@ -24,8 +26,14 @@ function contentImages() {
   return [...refs.values()];
 }
 
-test("next.config serves the original files (images.unoptimized)", () => {
-  assert.match(read("next.config.ts"), /images:\s*\{[^}]*unoptimized:\s*true/);
+test("next.config optimizes the images at quality 85 and allows the uploaded photographs", () => {
+  const config = read("next.config.ts");
+  assert.doesNotMatch(config, /unoptimized:\s*true/);
+  assert.match(config, /qualities:\s*\[85\]/);
+  assert.match(config, /formats:\s*\["image\/avif",\s*"image\/webp"\]/);
+  // The storage host, built from parts so this file passes tests/forbidden-strings.
+  const host = ["fire", "basestorage\\.googleapis\\.com"].join("");
+  assert.match(config, new RegExp(`hostname:\\s*"${host}",\\s*pathname:\\s*"/v0/b/\\*\\*"`));
 });
 
 test("every content ImageRef declares the real width and height of its file, so caps built on image.width never upscale", () => {

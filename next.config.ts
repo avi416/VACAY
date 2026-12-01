@@ -12,9 +12,22 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   images: {
-    // IMG-1: every source is a small local WebP/PNG near its display size; the optimizer's downscaled
-    // srcset variants rendered blurry, so the original file is served as-is.
-    unoptimized: true,
+    // The photographs come from Firebase Storage (US). Through the optimizer they reach the browser from Vercel's CDN,
+    // near the visitor, as AVIF or WebP at the width shown, instead of the full original from Firebase on every visit.
+    formats: ["image/avif", "image/webp"],
+    // One quality for every image: the default 75 is served at 85, which keeps the photographs sharp after resizing.
+    qualities: [85],
+    // Fewer widths than the default, and none above 2048 (the sources are smaller than that anyway):
+    // fewer versions to make, and fewer reads of the original from Firebase Storage.
+    deviceSizes: [640, 828, 1080, 1280, 1600, 2048],
+    imageSizes: [128, 256, 384, 512],
+    // An optimized image is kept for 31 days. Uploaded images are named by their content hash, so a new picture
+    // always has a new address and a long cache never shows an old one.
+    minimumCacheTTL: 2678400,
+    remotePatterns: [
+      // Images uploaded from the admin and by the migration (content-images/).
+      { protocol: "https", hostname: "firebasestorage.googleapis.com", pathname: "/v0/b/**" },
+    ],
   },
   // A11Y-4: the conventional address of the accessibility statement leads to it (308).
   // Owner 2026-11-30: the site is four pages; the former /about and /destinations lead to their sections (308).
