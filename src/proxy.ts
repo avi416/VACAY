@@ -5,7 +5,8 @@ import { hostKind } from "@/lib/hosts";
 // Host routing only (architecture-E4 §7, baseline HOST-01). Not a security boundary: requireAdmin() is.
 // E4-R1 (EM HIGH 2): on the admin host, / and /login REDIRECT (307) to /admin and /admin/login. A rewrite kept the
 // browser path at / , so usePathname() on the client disagreed with the server (public chrome + hydration mismatch).
-// The Location is a fixed relative path plus the query, never a request value, so it cannot leave this origin.
+// The Location is absolute (a relative one makes the proxy answer 500): this request's own origin, whose host was
+// just matched against ADMIN_HOST, plus a fixed path and the query, so it cannot leave this origin.
 const ADMIN_HEADERS: Record<string, string> = {
   "X-Robots-Tag": "noindex, nofollow",
   "Cache-Control": "private, no-store",
@@ -40,7 +41,7 @@ export function proxy(request: NextRequest): NextResponse {
     if (isAdminPath) return adminResponse();
     const target = ADMIN_ROUTES[pathname];
     if (!target) return withAdminHeaders(notFound());
-    return adminResponse(target + request.nextUrl.search);
+    return adminResponse(request.nextUrl.origin + target + request.nextUrl.search);
   }
   if (isAdminPath) return kind === "local" ? adminResponse() : notFound();
   return NextResponse.next();

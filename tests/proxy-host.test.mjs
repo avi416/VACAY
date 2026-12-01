@@ -31,7 +31,13 @@ const rewriteOf = (response) => {
   const target = response.headers.get("x-middleware-rewrite");
   return target && new URL(target).pathname + new URL(target).search;
 };
-const locationOf = (response) => (response.status === 307 ? response.headers.get("location") : null);
+// The Location is absolute, on the admin host itself (a relative one made the proxy answer 500): path + query here.
+const locationOf = (response) => {
+  if (response.status !== 307) return null;
+  const target = new URL(response.headers.get("location"));
+  assert.equal(target.hostname, "admin.example.com", "the redirect stays on the admin host");
+  return target.pathname + target.search;
+};
 const passes = (response) => response.headers.get("x-middleware-next") === "1";
 
 function assertAdminHeaders(response) {
@@ -53,7 +59,7 @@ test("hosts default to the reserved placeholders and reject anything but a bare 
   }
 });
 
-// updated 2026-12-01 (E4-R1, EM HIGH 2): / and /login REDIRECT (307, relative Location) instead of rewriting, so the
+// updated 2026-12-01 (E4-R1, EM HIGH 2): / and /login REDIRECT (307, absolute Location on the admin host) instead of rewriting, so the
 // browser path is /admin and usePathname() agrees with the server.
 test("admin host: / and /login redirect (307) into /admin, query kept, always noindex", () => {
   for (const [path, target] of [["/", "/admin"], ["/login", "/admin/login"], ["/?tab=cruises", "/admin?tab=cruises"]]) {
