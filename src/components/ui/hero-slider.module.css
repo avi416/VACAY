@@ -1,0 +1,75 @@
+@layer properties, theme, base, components, utilities;
+
+/* Home hero photo layer (hero-v4): stacked slides that cross-fade on opacity only, filling the hero's rounded stage
+   (the stage is the containing block and clips the corners). The px cap is set inline from the image data (natural
+   width x 1.05, F13). */
+@layer components {
+  .slider {
+    position: absolute;
+    z-index: var(--layer-media, 0);
+    inset: 0;
+    margin-inline: auto; /* max-inline-size: inline from frameWidth() */
+  }
+
+  /* The slides are stacked inside a clipped frame on navy-900; each image covers it whole. */
+  .frame {
+    position: relative;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: clip;
+    background: var(--color-navy-900);
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--duration-state) var(--ease-in);
+  }
+
+  .slide[data-active="true"] {
+    opacity: 1;
+    transition-timing-function: var(--ease-out);
+  }
+
+  .image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* WCAG 2.2.2: the one pause/play control, a white 44px circle in the dock (on the scrim below 52em, in the white cut
+     from 52em), never on the bare photo (hero-v4 §5, mobile-v4 §1). */
+  .toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-button);
+    background: var(--color-surface);
+    color: var(--color-gold-light);
+    cursor: pointer;
+  }
+
+  .toggle:focus-visible {
+    outline: 2px solid var(--color-on-cream);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-mist);
+  }
+
+  .icon {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+
+  /* Reduced motion: no cross-fade (the component also stops the autoplay and shows the first slide only). */
+  :global(html[data-motion="reduce"]) .slide { transition: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .slide { transition: none; }
+  }
+}

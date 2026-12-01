@@ -1,40 +1,61 @@
 import type { NextConfig } from "next";
+import { siteCsp } from "./src/lib/admin/csp";
+import { assertNoDevOnlyFlagsInProduction } from "./src/lib/admin/env";
+import { ADMIN_HOST_PATTERN } from "./src/lib/hosts";
+
+// FC-03: no admin mock and no emulator in a production build or server (architecture-E4 §6, §8.5).
+assertNoDevOnlyFlagsInProduction();
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
   poweredByHeader: false,
+  productionBrowserSourceMaps: false,
   images: {
-    formats: ["image/avif", "image/webp"],
-    // 85 for photographs (see Photo) and logos (see Logo), 75 for everything else.
-    qualities: [75, 85],
-    // Fewer widths than the default, and none above 2048 (the photographs are smaller than that anyway):
-    // fewer versions to make, and fewer reads of the original from Firebase Storage.
-    deviceSizes: [640, 828, 1080, 1280, 1600, 2048],
-    imageSizes: [128, 256, 384, 512],
-    // An optimized image is kept for 31 days. Images uploaded from the admin get a new address when replaced,
-    // so a long cache never shows an old picture; their own one-year header applies to them anyway.
-    minimumCacheTTL: 2678400,
-    remotePatterns: [
-      // Placeholder photography until the client's own photos are uploaded from the admin.
-      { protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-**" },
-      // Images uploaded from the admin.
-      { protocol: "https", hostname: "firebasestorage.googleapis.com", pathname: "/v0/b/**" },
-    ],
+    // IMG-1: every source is a small local WebP/PNG near its display size; the optimizer's downscaled
+    // srcset variants rendered blurry, so the original file is served as-is.
+    unoptimized: true,
   },
-  experimental: { serverActions: { bodySizeLimit: "4mb" } },
-  // Older addresses, as on the reference site: the legal documents live on one page, and the about and inspiration parts on their pages.
+  // A11Y-4: the conventional address of the accessibility statement leads to it (308).
+  // Owner 2026-11-30: the site is four pages; the former /about and /destinations lead to their sections (308).
   async redirects() {
     return [
       { source: "/accessibility", destination: "/legal#accessibility-statement", permanent: true },
-      { source: "/privacy", destination: "/legal#privacy-policy", permanent: true },
       { source: "/about", destination: "/#about", permanent: true },
       { source: "/destinations", destination: "/vacations#inspiration", permanent: true },
     ];
   },
+  async headers() {
+    const production = process.env.NODE_ENV === "production";
+    return [{ source: "/:path*", headers: [
+      { key: "Content-Security-Policy", value: siteCsp(production) }, // HDR-A1; HDR-A2 amendment: the admin host too
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()" },
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+      { key: "Cross-Origin-Resource-Policy", value: "same-origin" }, // HDR-A5
+      ...(production ? [{ key: "Strict-Transport-Security", value: "max-age=63072000" }] : []),
+      ...(process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production" ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
+    ] }, {
+      // HDR-A3: the admin host is never indexed, cached or leaked as a referrer, whatever the indexing flag says.
+      // Later rules win for the same key. src/proxy.ts sets the same values on the responses it produces itself.
+      source: "/:path*",
+      has: [{ type: "host", value: ADMIN_HOST_PATTERN }],
+      headers: [
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        { key: "Cache-Control", value: "private, no-store" },
+        { key: "Referrer-Policy", value: "no-referrer" },
+      ],
+    }];
+  },
+  cacheComponents: true,
+  partialPrefetching: true,
   turbopack: {
+    // Resolve this project independently of lockfiles in parent directories.
+    root: __dirname,
     rules: {
+      // Keep CSS Modules on Next's native pipeline (including :global selectors).
       "*.css": {
+        condition: { not: { path: "*.module.css" } },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

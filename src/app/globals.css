@@ -1,162 +1,294 @@
 @import "tailwindcss";
 
+/* Variants used by the site (Tailwind configuration, no component styles). */
+@custom-variant scripting (@media (scripting: enabled));
+
+/* VACAY design tokens (.claude/org/design/tokens.json v2.2): palette, font stacks, fluid type, radii, motion. */
 @theme {
-  --color-navy-950: #021421;
-  /* Deep lagoon blue: the shade over turquoise photographs, so they stay turquoise instead of going grey. */
-  --color-lagoon-900: #073a50;
-  --color-lagoon-800: #0b4f6c;
-  --color-navy-900: #031d30;
-  --color-navy-800: #023251;
-  --color-navy-700: #0a4a72;
-  --color-navy-600: #17689a;
-  --color-teal-700: #066a72;
-  --color-teal-600: #087f87;
-  --color-teal-500: #0a98a0;
-  --color-teal-400: #2bbcc2;
-  --color-teal-300: #7ddadd;
-  --color-teal-100: #dff5f5;
-  --color-gold-500: #b28a3e;
-  --color-gold-400: #cda85a;
-  --color-gold-300: #e3c88a;
-  --color-gold-700: #7d5f26;
-  /* Light aqua: the background of the alternating sections, so the site reads bright and sunny. */
-  --color-ice: #eef8fa;
-  --color-foam: #d6edf2;
-  /* Pale mint: the panels that group a section (cards, ideas, cruise lines). */
-  --color-mint: #e5f5f4;
-  --color-mint-200: #c8eeeb;
+  /* Both stacks point at Google Sans (fonts.ts); kept separate so display and text can split again. */
+  --font-sans: var(--font-brand), Arial, sans-serif;
+  --font-display: var(--font-brand), Arial, sans-serif;
+
+  /* Palette v5 (light, sky and sea). The key names (wine-*, navy-*, gold*, cream, mist ...) are historical
+     and no longer describe the hue; each key keeps its role per palette-v5-proposal.md section 1. */
+  --color-ground: #ffffff; /* owner 2026-11-30: the page is white; the cubes are light blue (--cube-surface) */
+  --color-wine-800: #e5f5f4;
+  --color-wine-900: #e5f5f4;
+  --color-wine-950: #ffffff;
+  --color-navy-950: #e5f5f4;
+  --color-navy-900: #ffffff;
+  --color-navy-800: #e5f5f4;
+  --color-surface: #ffffff;
+  --color-sky: #cfe9f7;
+  --color-gold: #17b8af;
+  --color-gold-soft: #5fd0c9;
+  --color-gold-pale: #c8eeeb;
+  --color-gold-light: #08716c;
+  --color-brass: #1f5f86;
+  --color-edge: #05979b;
+  --color-mist: #013250;
+  --color-muted: #2b5874;
+  --color-subtle: #48697f;
+  --color-accent-gold: #a8822e; /* E5: dialog lines only, never text (3.56:1 on white) */
   --color-ink: #013250;
-  --color-slate: #2b5874;
-  --font-display: var(--font-display-face), Arial, sans-serif;
-  --font-sans: var(--font-display-face), Arial, sans-serif;
-  --shadow-card: 0 18px 50px -22px rgb(2 50 81 / 0.45);
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --color-cream: #013250;
+  --color-on-cream: #ffffff;
+  --color-on-cream-accent: #17b8af;
+  --color-on-cream-muted: #e5f5f4;
+  --color-focus: #013250;
+  --color-danger: #b3261e;
+  --color-whatsapp: #1a9e4f;
+  --color-teal: #08716c;
+  --color-white: #ffffff;
+
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
 }
 
-:root { --gutter: clamp(1.25rem, 5vw, 4rem); --consent-offset: 0px; }
+/* Fluid design tokens (tokens.json v2.2, D9). Every size is clamp(<rem>, calc(<rem> + <vw>), <rem>)
+   between a 360px and a 1920px viewport; rem parts follow the root size (zoom, data-text="large"). */
+@theme {
+  --radius-button: 9999px;
+  --radius-card: clamp(1.5rem, calc(1.1538rem + 1.5385vw), 3rem); /* style-v4 §1: 24-48 */
+  --radius-panel: clamp(1.375rem, calc(1.1731rem + 0.8974vw), 2.25rem); /* 22-36 */
+  --radius-media: clamp(0.875rem, calc(0.7308rem + 0.641vw), 1.5rem); /* 14-24 */
+  /* A box inside a padded cube follows the cube corner (site-cubes-spec §3). */
+  --radius-inner: calc(var(--radius-card) - var(--cube-pad));
+  --container-page: 120rem;
 
-html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
-body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); font-size: var(--hx-text-body); line-height: 1.65; -webkit-font-smoothing: antialiased; }
-h1, h2, h3 { font-family: var(--font-display); line-height: 1.12; text-wrap: balance; }
-/* Headings in the heaviest weight, as in the reference design (Google Sans tops out at 700, so it shows as bold). */
-#main :is(h1, h2, h3):not(.font-sans), #main .font-display, header .font-display, footer h2 { font-weight: 800; }
-/* Section headings in deep navy with a quiet steel sheen across the words. */
-.text-metal { background-image: linear-gradient(100deg, #013250 0%, #1f5f86 50%, #013250 100%); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -0.02em; }
-p { text-wrap: pretty; }
-/* Answers that slide open where the browser can animate to an automatic height; elsewhere they simply open. */
-:root { interpolate-size: allow-keywords; }
-.faq details::details-content { block-size: 0; overflow: hidden; transition: block-size 0.4s var(--ease-out-soft), content-visibility 0.4s allow-discrete; }
-.faq details[open]::details-content { block-size: auto; }
-:focus-visible { outline: 3px solid var(--color-teal-400); outline-offset: 3px; border-radius: 4px; }
-/* Headings and regions focused from code (tabindex=-1) so a screen reader reads them: no ring, they are not controls. */
-[tabindex="-1"]:focus-visible { outline: none; }
-::selection { background: var(--color-teal-300); color: var(--color-navy-950); }
-
-/* As wide as the framed photograph at the top on most screens, so the sections line up with it instead of leaving wide margins. */
-.shell { width: 100%; max-width: 120rem; margin-inline: auto; padding-inline: var(--gutter); }
-
-/* Framed photographs: rounded corners inside a white margin. A notch is a white corner piece cut into the
-   photograph (the logo at the top right, the two cards at the bottom left), joined to it by concave curves. */
-.frame { --frame-r: 1.25rem; border-radius: var(--frame-r); }
-@media (min-width: 1024px) { .frame { --frame-r: 1.75rem; } }
-.notch { position: absolute; z-index: 10; background: #fff; }
-.notch::before, .notch::after { content: ""; position: absolute; width: var(--frame-r); height: var(--frame-r); pointer-events: none; }
-.notch-tr { top: 0; right: 0; border-bottom-left-radius: var(--frame-r); }
-.notch-tr::before { top: 0; right: 100%; }
-.notch-tr::after { top: 100%; right: 0; }
-.notch-tr::before, .notch-tr::after { background: radial-gradient(circle at 0 100%, transparent calc(var(--frame-r) - 0.5px), #fff var(--frame-r)); }
-.notch-bl { bottom: 0; left: 0; border-top-right-radius: var(--frame-r); }
-.notch-bl::before { bottom: 100%; left: 0; }
-.notch-bl::after { bottom: 0; left: 100%; }
-.notch-bl::before, .notch-bl::after { background: radial-gradient(circle at 100% 0, transparent calc(var(--frame-r) - 0.5px), #fff var(--frame-r)); }
-
-/* Brand navy with a quiet steel sheen. */
-.metal { background: linear-gradient(165deg, #127f9c 0%, #0d6582 45%, #0b4f6c 100%); color: #fff; }
-
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--hx-space-xs);
-  inline-size: fit-content; max-inline-size: 100%; min-height: 44px; padding: var(--button-pad-block) var(--button-pad-inline); border-radius: 999px;
-  font-family: var(--font-display); font-weight: 400; font-size: var(--hx-text-button); line-height: 1; text-align: center; text-decoration: none;
-  border: 1px solid transparent; cursor: pointer;
-  transition: background-color 0.25s, color 0.25s, border-color 0.25s, scale .2s cubic-bezier(.2, .7, .2, 1);
-}
-.btn:not(:disabled):is(:hover, :focus-visible) { scale: 1.1; }
-.btn:not(:disabled):active { scale: .97; }
-.btn svg { inline-size: 1.2em; block-size: 1.2em; flex: none; }
-/* The main action: a sea-glass pill with navy words. */
-.btn-primary, .btn-navy { background: #17b8af linear-gradient(155deg, #c8eeeb, #17b8af 75%, #5fd0c9); color: #013250; border: 1px solid #05979b; box-shadow: 0 3px 12px #01325026; font-weight: 700; }
-.btn-light { background: #fff; color: var(--color-navy-800); }
-.btn-light:hover { background: var(--color-teal-100); }
-.btn-ghost { border-color: rgb(255 255 255 / 0.6); color: #fff; }
-.btn-ghost:hover { background: #fff; color: var(--color-navy-800); }
-.btn-outline { border-color: var(--color-navy-800); color: var(--color-navy-800); }
-.btn-outline:hover { background: var(--color-navy-800); color: #fff; }
-.btn-whatsapp { background: #128c4b; color: #fff; }
-.btn-whatsapp:hover { background: #0e7740; }
-
-/* Section labels: gold words after a small teal wave, the ribbon from the logo. No letter-spacing: it breaks Hebrew. */
-.eyebrow { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; font-size: 1rem; letter-spacing: 0; color: var(--color-gold-700); }
-.eyebrow::before { content: ""; flex: none; width: 26px; height: 10px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 10'%3E%3Cpath d='M1 7c4-5 8-5 12 0s8 5 12 0' fill='none' stroke='%230a98a0' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain; }
-.eyebrow.on-dark { color: var(--color-gold-300); }
-.eyebrow.on-dark::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 10'%3E%3Cpath d='M1 7c4-5 8-5 12 0s8 5 12 0' fill='none' stroke='%237ddadd' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
-
-/* Text link with a line that grows on hover */
-.text-link { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 700; font-size: 1.1rem; padding-block: 0.4rem; border-bottom: 2px solid currentColor; transition: gap 0.3s var(--ease-out-soft), color 0.25s; }
-.text-link:hover { gap: 1rem; color: var(--color-teal-700); }
-.on-dark .text-link:hover, .text-link.on-dark:hover { color: var(--color-teal-300); }
-
-/* Type drawn as an outline */
-.outline-text { color: transparent; -webkit-text-stroke: 1px var(--color-navy-800); }
-.outline-text-light { color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / 0.75); }
-
-/* Motion */
-.slide-drift { animation: slide-drift 9s ease-out forwards; }
-@keyframes slide-drift { from { transform: scale(1.1); } to { transform: scale(1); } }
-.slide-progress { width: 0; animation: slide-progress 6.5s linear forwards; }
-@keyframes slide-progress { to { width: 100%; } }
-
-/* Below desktop width, a `swipe` list is one row of cards moved with a thumb; the next card peeks in to show there is more. */
-@media (max-width: 1023px) {
-  .swipe { display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); padding-bottom: 0.5rem; scroll-padding-inline: var(--gutter); overscroll-behavior-x: contain; }
-  .swipe::-webkit-scrollbar { display: none; }
-  .swipe > li { flex: 0 0 82%; max-width: 24rem; scroll-snap-align: start; }
+  /* Only these ten steps exist as text-* utilities (Tailwind's default size scale is reset). */
+  --text-*: initial;
+  /* Owner 2026-12-01: photo-tile descriptions one step under --text-small, so they fit one line. */
+  --text-caption: clamp(0.8125rem, calc(0.7981rem + 0.0641vw), 0.875rem);
+  --text-caption--line-height: 1.45;
+  --text-small: clamp(0.875rem, calc(0.8606rem + 0.0641vw), 0.9375rem);
+  --text-small--line-height: 1.5;
+  --text-body: clamp(1rem, calc(0.9712rem + 0.1282vw), 1.125rem);
+  --text-body--line-height: 1.65;
+  --text-nav: clamp(1rem, calc(0.9712rem + 0.1282vw), 1.125rem);
+  --text-nav--line-height: 1.3;
+  --text-lead: clamp(1.0625rem, calc(1.0048rem + 0.2564vw), 1.3125rem);
+  --text-lead--line-height: 1.7;
+  --text-button: clamp(1.0625rem, calc(0.9471rem + 0.5128vw), 1.5625rem);
+  --text-button--line-height: 1.15;
+  --text-h4: clamp(1.125rem, calc(1.0817rem + 0.1923vw), 1.3125rem);
+  --text-h4--line-height: 1.35;
+  --text-h3: clamp(1.25rem, calc(1.1923rem + 0.2564vw), 1.5rem);
+  --text-h3--line-height: 1.3;
+  --text-h2: clamp(2rem, calc(1.7115rem + 1.2821vw), 3.25rem);
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h1: clamp(2.5rem, calc(2.0385rem + 2.0513vw), 4.5rem);
+  --text-h1--line-height: 1.15;
+  --text-h1--letter-spacing: -0.02em;
+  --text-hero: clamp(3rem, calc(2.4231rem + 2.5641vw), 5.5rem);
+  --text-hero--line-height: 1.1;
+  --text-hero--letter-spacing: -0.02em;
 }
 
-/* Scroll reveal */
-[data-reveal] { opacity: 0; transform: translateY(18px); transition: opacity 0.9s var(--ease-out-soft), transform 0.9s var(--ease-out-soft); transition-delay: var(--reveal-delay, 0ms); }
-[data-reveal="in"] { opacity: 1; transform: none; }
-/* A photograph uncovered from the bottom up */
-[data-reveal][data-kind="wipe"] { opacity: 1; transform: none; }
-[data-reveal][data-kind="wipe"] > * { clip-path: inset(100% 0 0 0); transition: clip-path 1.4s var(--ease-out-soft); transition-delay: var(--reveal-delay, 0ms); }
-[data-reveal="in"][data-kind="wipe"] > * { clip-path: inset(0); }
-noscript ~ * [data-reveal] { opacity: 1; transform: none; }
+:root {
+  --space-3xs: clamp(0.25rem, calc(0.2212rem + 0.1282vw), 0.375rem);
+  --space-2xs: clamp(0.5rem, calc(0.4423rem + 0.2564vw), 0.75rem);
+  --space-xs: clamp(0.75rem, calc(0.6635rem + 0.3846vw), 1.125rem);
+  --space-s: clamp(1rem, calc(0.8846rem + 0.5128vw), 1.5rem);
+  --space-m: clamp(1.5rem, calc(1.3269rem + 0.7692vw), 2.25rem);
+  --space-l: clamp(2rem, calc(1.7692rem + 1.0256vw), 3rem);
+  --space-xl: clamp(3rem, calc(2.6538rem + 1.5385vw), 4.5rem);
+  --space-2xl: clamp(4rem, calc(3.3077rem + 3.0769vw), 7rem);
+  --space-3xl: clamp(4.5rem, calc(3.2308rem + 5.641vw), 10rem);
+  --page-gutter: clamp(1.25rem, calc(0.1538rem + 4.8718vw), 6rem);
+  --section-y: var(--space-2xl); /* v2.2: was space-3xl */
+  --section-y-compact: var(--space-xl); /* v2.2: CTA boxes, why-VACAY, benefits, services band, short cruise sections */
+  --hero-pad-block: calc(var(--header-block) + var(--space-xl)) var(--space-xl); /* v2.2: no hero has a min height */
+  --hero-pad-block-contact: calc(var(--header-block) + var(--space-xl)) var(--space-l);
+  --grid-gap: var(--space-m);
+  --grid-gap-tight: var(--space-2xs);
+  --stack-gap: var(--space-s);
+  --flow-gap: var(--space-l);
+  /* Cubes (site-cubes-spec §3): white rounded surfaces on the light-blue page, one gap between them. */
+  --cube-pad: var(--space-2xs); /* the home hero only */
+  --cube-pad-text: var(--space-xl) var(--space-l);
+  --cube-gap: var(--space-s);
+  --cube-surface: var(--color-navy-800); /* light blue on the white page: the fill sets a cube apart, the shadow adds depth */
+  --cube-shadow: var(--shadow-card); /* the fill is ~1.12:1 on the page, so a clickable cube adds an edge border (>= 3:1 on both) */
 
-.hero-rise { opacity: 0; animation: hero-rise 0.9s var(--ease-out-soft) forwards; animation-delay: var(--delay, 0ms); }
-@keyframes hero-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
-
-.card-zoom img { transition: transform 1.1s var(--ease-out-soft); }
-.card-zoom:hover img, .card-zoom:focus-within img { transform: scale(1.04); }
-
-.porthole { border-radius: 999px; padding: 6px; background: #fff; box-shadow: 0 0 0 1.5px var(--color-navy-800); }
-
-.no-scrollbar { scrollbar-width: none; }
-.no-scrollbar::-webkit-scrollbar { display: none; }
-
-/* Accessibility preferences (set from the accessibility menu) */
-html[data-text="large"] { font-size: 118%; }
-html[data-contrast="high"] body { color: #000; }
-html[data-contrast="high"] .text-slate { color: #1a1a1a; }
-html[data-links="highlight"] a { text-decoration: underline; text-underline-offset: 4px; }
-html[data-readable="on"] body, html[data-readable="on"] h1, html[data-readable="on"] h2, html[data-readable="on"] h3 { font-family: Arial, sans-serif; }
-html[data-spacing="on"] body { line-height: 2; letter-spacing: 0.03em; word-spacing: 0.12em; }
-html[data-focus="on"] :focus { outline: 4px solid #ffbf00; outline-offset: 3px; }
-
-html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-html[data-motion="reduce"] [data-reveal], html[data-motion="reduce"] [data-reveal] > * { opacity: 1; transform: none; clip-path: none; }
-html[data-motion="reduce"] .hero-rise { opacity: 1; }
-html[data-motion="reduce"] .btn { scale: none !important; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-  [data-reveal], [data-reveal] > * { opacity: 1; transform: none; clip-path: none; }
-  .hero-rise { opacity: 1; }
+  --logo-header: clamp(33px, calc(30.4615px + 0.7051vw), 44px); /* px+vw on purpose: a raster logo that does not grow with text zoom (design-spec v2.1) */
+  --logo-footer: clamp(2.5rem, calc(2.2692rem + 1.0256vw), 3.5rem);
+  --logo-hero: clamp(11.25rem, calc(10.0962rem + 5.1282vw), 16.25rem);
+  --logo-hero-cruises: clamp(13.75rem, calc(12.3077rem + 6.4103vw), 20rem);
+  --header-block: clamp(3.5rem, calc(3.2692rem + 1.0256vw), 4.5rem);
+  --button-pad-block: clamp(0.875rem, calc(0.7596rem + 0.5128vw), 1.375rem);
+  --button-pad-inline: clamp(1.5rem, calc(1.1538rem + 1.5385vw), 3rem);
+  --button-pad-inline-hero: clamp(2rem, calc(1.5385rem + 2.0513vw), 4rem);
+  --icon-size: 1.25em;
+  --icon-size-button: 1.2em;
+  --dialog-inline: min(100% - 2 * var(--page-gutter), 60rem);
+  --dialog-padding: var(--space-l);
+  --dialog-max-block: calc(100dvh - 2 * var(--space-m));
+  /* Clearance of a page's first block below the fixed header (header strip + its padding + air). */
+  --page-top: calc(var(--header-block) + var(--space-2xl));
 }
+
+/* Space steps as Tailwind utilities (p-m, gap-l, py-3xl ...). */
+@theme inline {
+  --spacing-3xs: var(--space-3xs);
+  --spacing-2xs: var(--space-2xs);
+  --spacing-xs: var(--space-xs);
+  --spacing-s: var(--space-s);
+  --spacing-m: var(--space-m);
+  --spacing-l: var(--space-l);
+  --spacing-xl: var(--space-xl);
+  --spacing-2xl: var(--space-2xl);
+  --spacing-3xl: var(--space-3xl);
+}
+
+/* Gradients, alpha mixes and shadows from tokens.json (not colours, so outside @theme). */
+:root {
+  --gradient-page: none; /* owner 2026-11-30: a plain white page, no sky on top */
+  --gradient-button-gold: linear-gradient(155deg, var(--color-gold-pale), var(--color-gold) 75%, var(--color-gold-soft));
+  /* Metal in blue: deep blue -> steel -> deep blue (palette v5 exception C); every stop >= 6.15:1 on the light surfaces. */
+  --gradient-heading-metal: linear-gradient(100deg, var(--color-mist) 0%, var(--color-brass) 50%, var(--color-mist) 100%);
+  --gradient-heading-soft: linear-gradient(90deg, var(--color-mist) 0%, var(--color-gold-light) 100%);
+  --gradient-divider: linear-gradient(90deg, transparent, var(--world-line) 50%, transparent);
+  /* Sky to sea: a section background with mist text only; the deep band carries white / on-cream-muted text. */
+  --gradient-sky-sea: linear-gradient(180deg, var(--color-sky) 0%, var(--color-ground) 55%, var(--color-gold-pale) 100%);
+  --gradient-band-sky-deep: linear-gradient(180deg, var(--color-brass) 0%, var(--color-cream) 100%);
+  /* World accent (palette v5 1a.3): sea is the default, [data-world="sky"] switches it. */
+  --world-tint: var(--color-gold-pale);
+  --world-line: var(--color-gold);
+  --alpha-header-panel: color-mix(in srgb, var(--color-wine-950) 92%, transparent);
+  --alpha-divider-line: color-mix(in srgb, var(--color-brass) 40%, transparent);
+  --alpha-gold-glow-19: color-mix(in srgb, var(--color-gold) 19%, transparent);
+  --alpha-gold-glow-12: color-mix(in srgb, var(--color-gold) 12%, transparent);
+  --alpha-backdrop: color-mix(in srgb, var(--color-cream) 70%, transparent);
+  --shadow-button: 0 3px 12px #01325026;
+  --shadow-card: 0 8px 24px #0132501f;
+  --shadow-panel: 0 12px 24px #01325033;
+  --duration-micro: 200ms;
+  --duration-state: 300ms;
+  --duration-max: 400ms;
+}
+
+[data-world="sky"] {
+  --world-tint: var(--color-sky);
+  --world-line: var(--color-brass);
+}
+
+/* Essential global definitions: base document, focus ring, the accessibility
+   panel's switches and reduced motion. */
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-block) + var(--space-l));
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* The visitor's text-size preference: every rem part of the fluid scale grows ×1.125, no steps. */
+  html[data-text="large"] {
+    font-size: 112.5%;
+  }
+
+  body {
+    font-synthesis: none;
+    background-color: var(--color-ground);
+    color: var(--color-mist);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  textarea {
+    height: 13.75rem;
+    min-height: 13.75rem;
+    max-height: 13.75rem;
+    resize: none;
+    overflow-y: auto;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background: var(--color-gold);
+    color: var(--color-ink);
+  }
+
+  html[data-links="highlight"] main a {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  html[data-contrast="high"] {
+    --color-mist: #001f33;
+    --color-muted: #001f33;
+    --color-subtle: #013250;
+    --color-brass: #013250;
+    --color-edge: #013250;
+    --color-accent-gold: var(--color-mist);
+  }
+
+  html[data-motion="reduce"] *,
+  html[data-motion="reduce"] *::before,
+  html[data-motion="reduce"] *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Essential reading options adapted from the local accessibility widget.
+   Keep overrides outside layers so component typography cannot cancel them. */
+html[data-readable="on"] body * { font-family: Arial, sans-serif !important; }
+html[data-spacing="on"] :is(p, li, label, input, textarea) {
+  line-height: 2 !important;
+  word-spacing: 0.12em !important;
+  letter-spacing: 0.035em !important;
+}
+html[data-focus="on"] :focus-visible {
+  outline: 4px solid var(--color-focus) !important;
+  outline-offset: 5px !important;
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-ground) 87%, transparent) !important;
+}
+html[data-links="highlight"] :is(main, header, footer) a {
+  text-decoration: underline !important;
+  text-underline-offset: 0.25em;
+}
+html[data-contrast="high"] :is(h1, h2, h3, h4) {
+  color: var(--color-mist) !important;
+  -webkit-text-fill-color: var(--color-mist);
+  background-image: none !important;
+}
+html[data-readable="on"] #hero-title > span { white-space: normal; }
+
+/* Let the hero lines wrap when a visitor enlarges text or changes spacing (the size itself is the fluid token). */
+html[data-text="large"] #hero-title > span,
+html[data-spacing="on"] #hero-title > span { white-space: normal; }
+
+@media (forced-colors: active) {
+  :root { --color-accent-gold: CanvasText; }
+  :is(h1, h2, h3, h4) { color: CanvasText !important; -webkit-text-fill-color: CanvasText; background-image: none !important; }
+  :focus-visible { outline: 3px solid Highlight !important; }
+}
+
+/* Email and phone are typed and shown left-to-right (owner); while empty the field and its placeholder stay RTL like every field. */
+input:is([type="email"], [type="tel"]) { direction: ltr; text-align: left; }
+input:is([type="email"], [type="tel"]):placeholder-shown { direction: rtl; text-align: right; }

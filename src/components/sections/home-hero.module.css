@@ -1,0 +1,307 @@
+/* Home hero v5: the structure and the 1440x900 sizes of hero-v4 (fef8dcf, owner: "טוב לרוחב של הכל"), with the owner's
+   2026-11-30 changes: the heading alone on the photo, the cut holds two world cards (a small horizontal feature card each,
+   one above the other), and the cube is the page colour without a shadow, so the hero is part of the page.
+   D9 (owner, laptops 13-14"): from 52em the hero is one composition that scales as a whole. Every size inside it is a
+   multiple of one unit: --u = min(1cqw, 1.6svh) (equal at 1440x900), widths of the big boxes in --w (1cqw) and their
+   heights in --h (1svh), so each element keeps its share of the hero at every size. Text adds a rem part, so zoom still
+   grows it. The .hero is the container (its content box is the viewport width). */
+.hero {
+  container: home-hero / inline-size;
+  font-size: 1rem;
+  --u: min(1cqw, 1.6svh);
+  --w: 1cqw;
+  --h: 1svh;
+  --hero-gap: var(--space-2xs);
+  --hero-pad: var(--cube-pad, var(--space-2xs));
+  --hero-outer: var(--radius-card);
+  --hero-inner: calc(var(--hero-outer) - var(--hero-pad));
+  --hero-cut: var(--color-ground, var(--color-surface));
+  --text-hero-fit: clamp(2.25rem, min(calc(1.5rem + 3.2vw), calc(1rem + 6svh)), 5.5rem);
+  /* The scrim under white text: 72% below 52em, where the cards sit on it; 60% from 52em, under the heading alone. */
+  --scrim: 72%;
+  /* Stacking inside the stage: photo, scrim, the moving thread (a later unit), then the text and the cut. */
+  --layer-media: 0;
+  --layer-scrim: 1;
+  --layer-thread: 2;
+  --layer-content: 3;
+  /* Room under the cut for the fixed WhatsApp / accessibility buttons (FloatingActions: 44px + border at --space-s). */
+  --fab-clear: calc(var(--space-s) + 3.25rem - var(--hero-gap) - var(--hero-pad));
+  /* The world cards below 52em. */
+  /* Below 52em the cards sit under the full-screen photo (owner), side by side, 4:5 each. */
+  --card-h: calc((100cqw - 2 * var(--hero-gap) - 3 * var(--hero-pad)) / 2 * 1.25);
+  --card-pad: var(--space-2xs);
+  --text-herocard: var(--text-body);
+  --text-herobtn: var(--text-small);
+  --pill-h: 2rem;
+  --text-herosub: var(--text-lead);
+  min-block-size: 100svh;
+  padding-block: var(--hero-gap);
+  padding-inline: max(var(--hero-gap), env(safe-area-inset-left), env(safe-area-inset-right));
+}
+
+/* The cube never grows past the photo cap; no shadow and no border (owner): it is the page. */
+.cube {
+  display: grid;
+  max-inline-size: calc(var(--frame-max-w) + 2 * var(--hero-pad));
+  margin-inline: auto;
+  padding: var(--hero-pad);
+  border: 0;
+  margin-block-end: calc(2 * var(--hero-gap) + var(--hero-pad) + var(--card-h));
+  border-radius: var(--hero-outer);
+  background: var(--hero-cut);
+  box-shadow: none;
+}
+
+/* The rounded photo stage: the full screen less the gaps, never taller than the photo cap. A minimum, not a height. */
+.stage {
+  --cx-start: 100%;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  min-block-size: min(calc(100svh - 2 * var(--hero-gap) - 2 * var(--hero-pad)), var(--frame-max-h));
+  padding-block-start: calc(var(--header-block) + 3 * var(--space-2xs));
+  border-radius: var(--hero-inner);
+}
+/* Below 52em the cards hang under the stage, so the photo layer clips itself to the stage's corners. */
+.stage > section { border-radius: inherit; overflow: clip; }
+/* Owner 2026-11-30: the six 1672px home slides stretch to the frame's former width (the former photos' cap, set on
+   .hero); HeroSlider's inline cap is the slides' own x 1.05, so only !important lifts it to the frame's. */
+.bright .stage > section { max-inline-size: var(--frame-max-w) !important; }
+:global([dir="ltr"]) .stage { --cx-start: 0%; }
+.stage:dir(rtl) { --cx-start: 100%; }
+.stage:dir(ltr) { --cx-start: 0%; }
+
+/* The heading on its own scrim (centred below 52em, M). */
+.copy {
+  grid-row: 2;
+  grid-column: 1 / -1;
+  position: relative;
+  padding: var(--space-l) var(--space-2xs) var(--space-s);
+  text-align: center;
+}
+.copy::before {
+  content: "";
+  position: absolute;
+  z-index: var(--layer-scrim);
+  inset-block: calc(-1 * var(--space-3xl)) 0;
+  inset-inline: 0;
+  border-end-start-radius: var(--hero-inner);
+  border-end-end-radius: var(--hero-inner);
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--color-cream) var(--scrim), transparent) 0%,
+    color-mix(in srgb, var(--color-cream) var(--scrim), transparent) calc(100% - var(--space-3xl)),
+    transparent 100%);
+  pointer-events: none;
+}
+.copy > * { position: relative; z-index: var(--layer-content); }
+.headline {
+  color: var(--color-on-cream);
+  font-size: var(--text-hero-fit);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+  text-wrap: balance;
+}
+/* The sub-line (owner): ~30% of the heading, regular weight, white on the same scrim (>= 72%: white >= 5.29). */
+.sub { margin-block-start: 0.4em; color: var(--color-on-cream); font-size: var(--text-herosub); font-weight: 400; line-height: 1.4; }
+/* Owner: always two lines, "מתכננים יחד את" / "החופשה הבאה", at every width. */
+.line { display: block; white-space: nowrap; }
+/* Home and /vacations (owner 2026-11-30: "בלי הצללות מחשיכות", then "הצללה עדינה רק מאחורי הטקסט, עדינה מאוד"): no
+   scrim over the photo, only a very soft deep-blue ellipse behind the heading and sub-line that fades to 0 at its edge,
+   plus the text's own soft shadow. /contact keeps its scrim: its form's white labels sit on the photo. */
+/* 45% is the owner's cap; measured at 1880x935 it is the first value with the heading >= 3:1 (p95) on every slide. */
+.bright .copy { --soft: 45%; --soft-mid: 27%; }
+.bright .copy::before {
+  inset-block: calc(-1 * var(--space-xl)) calc(var(--space-s) - var(--space-xl));
+  inset-inline: 0;
+  border-radius: 0;
+  background: radial-gradient(closest-side,
+    color-mix(in srgb, var(--color-cream) var(--soft), transparent) 0%,
+    color-mix(in srgb, var(--color-cream) var(--soft), transparent) 50%,
+    color-mix(in srgb, var(--color-cream) var(--soft-mid), transparent) 75%,
+    transparent 100%);
+}
+.bright .headline, .bright .sub { text-shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 2px 16px rgb(0 0 0 / 0.25); }
+:global(html[data-contrast="high"]) .headline { color: var(--color-on-cream) !important; -webkit-text-fill-color: var(--color-on-cream); }
+
+/* The cut: two world cards one above the other, then the pause button (below 52em under the heading, M). */
+.cut {
+  position: absolute;
+  inset-block-start: calc(100% + var(--hero-pad) + var(--hero-gap));
+  inset-inline: 0;
+  z-index: var(--layer-content);
+  display: flex;
+  flex-direction: column;
+  gap: var(--hero-pad);
+  padding: 0;
+}
+.cut :focus-visible { outline-color: var(--color-on-cream); }
+.worlds { display: grid; grid-template-columns: 1fr 1fr; gap: var(--hero-pad); }
+
+/* One world card (owner, 2026-11-30): the photo fills the whole card. At the top a light fade (>= 85% white behind the
+   logo) carries the world's logo, large, in its own colours, no plate; at the bottom a deep-blue fade (>= 80% under the
+   text: white >= 4.5 on any photo) carries the white title and the small white pill. The photo shows between them. */
+.world {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  block-size: 100%;
+  min-block-size: var(--card-h);
+  overflow: clip;
+  border-radius: var(--hero-inner);
+  background: var(--color-cream);
+  color: var(--color-on-cream);
+  text-decoration: none;
+}
+.world::before, .world::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+.world::before {
+  background: linear-gradient(to top,
+    color-mix(in srgb, var(--color-cream) 68%, transparent) 0%,
+    color-mix(in srgb, var(--color-cream) 42%, transparent) 26%,
+    transparent 50%);
+}
+.world::after {
+  background: linear-gradient(to bottom,
+    color-mix(in srgb, var(--color-ground) 92%, transparent) 0%,
+    color-mix(in srgb, var(--color-ground) 85%, transparent) 14%,
+    transparent 30%);
+}
+.world:focus-visible { outline: 2px solid var(--color-mist); outline-offset: 2px; box-shadow: 0 0 0 4px var(--color-surface); }
+.panel {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  gap: calc(var(--card-pad) / 2);
+  min-inline-size: 0;
+  padding: var(--card-pad);
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 max(1px, calc(0.1 * var(--u))) var(--color-edge);
+  text-align: center;
+}
+/* Owner: the logo ~75-80% of the card's width (never past its natural size: maxInlineSize inline), on a white plate. */
+.logo {
+  inline-size: 64%;
+  block-size: auto;
+  margin-block-end: auto;
+  object-fit: contain;
+}
+.title { font-size: var(--text-herocard); font-weight: 700; line-height: 1.2; }
+.action {
+  --icon-size: 1em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.25em 0.9em;
+  border-radius: var(--radius-button);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-herobtn);
+  font-weight: 700;
+  white-space: nowrap;
+  min-block-size: var(--pill-h);
+}
+.action svg { inline-size: 1.1em; block-size: 1.1em; }
+.photo { position: absolute; z-index: 0; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+/* WCAG 2.2.2, owner 2026-11-30: the pause button sits on the photo beside the header menu button (same white circle and
+   size, same top line, a fixed gap before it), never in the cut. Offsets mirror the header bar (site-header.module.css). */
+.toggle {
+  position: absolute;
+  z-index: var(--layer-content);
+  inset-block-start: var(--space-2xs);
+  inset-inline-end: calc(var(--space-3xs) + 3rem + var(--space-2xs));
+  inline-size: 3rem;
+  block-size: 3rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-white);
+  /* Owner: the sign only, white on the photo; a soft deep-blue edge keeps 3:1 on a light sky too. */
+  filter: drop-shadow(0 0 1px var(--color-cream)) drop-shadow(0 0 3px var(--color-cream));
+}
+.toggle:focus-visible { outline: 2px solid var(--color-white); outline-offset: 2px; box-shadow: 0 0 0 4px var(--color-cream); }
+
+/* From 52em (H): the heading low at the inline-start, the cut in the cube colour at the inline-end bottom corner; every
+   size from the one hero unit (fef8dcf at 1440x900: u = 14.4px). */
+@container home-hero (min-width: 52em) {
+  .cube {
+    --hero-pad: calc(0.75 * var(--u));
+    --hero-outer: calc(1.87 * var(--u));
+    --hero-inner: calc(1.12 * var(--u));
+    --text-hero-fit: calc(1rem + 5.3 * var(--u));
+    --cut-w: calc(36 * var(--w));
+    --fab-clear: calc(7.7 * var(--h));
+    --card-h: calc(39 * var(--h));
+    --card-pad: calc(0.6 * var(--u));
+    --text-herocard: calc(0.75rem + 0.75 * var(--u));
+    --text-herobtn: calc(0.375rem + 0.4 * var(--u));
+    --pill-h: calc(1.25rem + 0.8 * var(--u));
+    --text-herosub: calc(0.5rem + 1.3 * var(--u));
+  }
+  /* The two corners the cut and the logo tab cover are square: a rounded photo corner under a white surface of the same
+     curve leaves a 1px anti-aliased arc (the owner's "line"). */
+  .stage { grid-template-columns: minmax(0, 1fr) var(--cut-w); grid-template-rows: 1fr auto; padding-block-start: calc(6.9 * var(--u)); border-start-start-radius: 0; border-end-end-radius: 0; }
+  .copy { align-self: end; text-align: start; padding: calc(2.15 * var(--u)); padding-block-end: calc(18 * var(--h)); }
+  .copy > * { max-inline-size: 55cqi; }
+  .copy::before { inset-block-end: -100svh; border-radius: 0; }
+  .stage { overflow: clip; }
+  .cube { margin-block-end: 0; }
+  .worlds { grid-template-columns: 1fr 1fr; }
+  .cut {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    grid-column: 2;
+    align-self: end;
+    padding-block: var(--hero-pad) 0;
+    padding-inline: var(--hero-pad) 0;
+    border-start-start-radius: var(--hero-inner);
+    background: var(--hero-cut);
+  }
+  .cut :focus-visible { outline-color: var(--color-mist); }
+  .world:focus-visible { outline-color: var(--color-mist); }
+  .toggle {
+    inset-block-start: calc(0.75 * var(--u));
+    inset-inline-end: calc(0.75 * var(--u)); /* owner: no menu button from 52em, so the pause sits in the corner, the logo tab's inset */
+    inline-size: calc(2rem + 1.1 * var(--u));
+    block-size: calc(2rem + 1.1 * var(--u));
+  }
+}
+
+/* The scrim is 60% where only the large heading sits on it (from 52em). */
+@container home-hero (min-width: 52em) {
+  .copy { --scrim: 75%; }
+  /* The copy shrinks to its text at the inline-start, so the soft ellipse is centred on the heading and sub-line, with
+     margins in % of the copy (the copy's end padding is 18 --h of empty photo; the stage clips past its edge). */
+  .bright .copy { justify-self: start; }
+  .bright .copy::before { inset-block: -40% calc(18 * var(--h) - 40%); inset-inline: -35%; }
+}
+
+/* The two inverted corners of the cut: above it on the stage edge and beside it on the stage bottom, each a
+   --hero-inner square of the cut colour with a transparent circle; the half pixel keeps the edge seamless. */
+@container home-hero (min-width: 52em) {
+  .cut::before, .cut::after {
+    content: "";
+    position: absolute;
+    inline-size: var(--hero-inner);
+    block-size: var(--hero-inner);
+    background: radial-gradient(circle at var(--cx-start) 0%, transparent calc(var(--hero-inner) - 0.5px), var(--hero-cut) var(--hero-inner));
+    pointer-events: none;
+  }
+  .cut::before { inset-block-end: 100%; inset-inline-end: 0; }
+  .cut::after { inset-block-end: 0; inset-inline-end: 100%; }
+}

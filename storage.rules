@@ -1,14 +1,12 @@
 rules_version = '2';
 
-// Images uploaded from the admin are public to read. Uploads go through the server only.
+// Content images are public to fetch by name (get only: nobody can list the bucket, E4-R2); every upload goes through the Admin SDK on the server (architecture-E4 §9).
+// Everything else is denied.
 service firebase.storage {
   match /b/{bucket}/o {
-    match /images/{file} {
+    match /content-images/{file} {
       allow get: if true;
-      allow list, write: if false;
-    }
-    match /{allPaths=**} {
-      allow read, write: if false;
+      allow write: if false;
     }
   }
 }

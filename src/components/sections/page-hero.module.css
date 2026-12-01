@@ -1,0 +1,70 @@
+/* Inner-page hero (site-cubes-spec §2): a low white cube under the header, text at inline-start and the picture at
+   inline-end in --radius-inner. The height comes from the content (S5); one --cube-gap below it, like every cube. */
+.hero {
+  padding-block-start: calc(var(--space-2xs) + var(--header-block) + var(--cube-gap));
+}
+
+/* The cube is the query box, so 68em is measured inside its padding (font-size 1rem: em = user text size). */
+.box {
+  container: page-hero / inline-size;
+  font-size: 1rem;
+  padding: var(--cube-pad-text);
+}
+
+.composition {
+  display: grid;
+  align-items: center;
+  gap: var(--space-xl);
+}
+
+.copy {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-m);
+}
+
+.centered { align-items: center; text-align: center; }
+/* One fluid size at every width (text-h1); words never break inside (S1). */
+.title {
+  max-inline-size: min(100%, 19ch);
+  padding-block: 0.06em 0.12em;
+  font-size: var(--text-h1);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+}
+.line { display: block; }
+.intro { max-inline-size: 56ch; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-s); padding-block: var(--space-3xs); }
+.centered .actions { justify-content: center; }
+.extra { inline-size: 100%; }
+
+/* Text-led hero (S4, /contact): no media column and a short measure. */
+.textOnly .copy { max-inline-size: 40rem; }
+
+/* The picture is an inner box of the cube (level 2 of 2): 100% up to its natural width (--hero-image), --radius-inner,
+   no border and no shadow of its own. In one column it fills the cube and centres; text never sits on it. */
+.frame {
+  inline-size: 100%;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: var(--radius-inner);
+}
+.image { display: block; inline-size: 100%; block-size: auto; }
+/* M4: a picture with baked-in text is cropped to 2/1; the focus (object-position) comes per file from hero-crop.ts. */
+.cropped { aspect-ratio: 2 / 1; }
+.cropped .image { block-size: 100%; object-fit: cover; }
+
+/* Structure only (D9-3): two columns once the cube fits 22rem of text beside the picture.
+   Worst case N = 542: 352 + 72 + 542 = 966 <= 1088 (68em). */
+@container page-hero (min-width: 68em) {
+  .withImage .composition {
+    grid-template-columns: minmax(22rem, 1fr) minmax(0, var(--hero-image));
+  }
+}

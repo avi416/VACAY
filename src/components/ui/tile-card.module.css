@@ -1,0 +1,124 @@
+/* Clickable card (design-spec Components): navy-900, 1px edge, --radius-card; hover lifts 2px with a gold border.
+   Only transform tweens; the border switches instantly. */
+.card {
+  position: relative;
+  display: flex;
+  block-size: 100%;
+  min-inline-size: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-edge);
+  border-radius: var(--radius-card);
+  background: var(--color-navy-900);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--duration-micro) var(--ease-out);
+}
+/* Without :has() the action keeps its own ring; with it, the ring moves to the whole card. */
+@supports selector(:has(*)) {
+  .card:has(.action:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+  .action:focus-visible { outline: none; }
+}
+@media (any-hover: hover) {
+  .card:hover { transform: translateY(-2px); border-color: var(--color-gold); }
+}
+.card:active { transform: translateY(0); }
+/* CR-2: press feedback on the whole tile. */
+.card:has(.action:active) { transform: scale(0.98); }
+
+/* IMG-HIRES (v2.3): the sharp photo fills the card width at 3:2; no credit on the card (listed on /legal). */
+.photoCard {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+}
+.photo {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+/* Photo cube (site-cubes-spec §2, exact-match-delta §3): the photo fills the whole card (also a 2×2 bento tile, whose
+   height comes from the grid), and a white title sits on a blue fade at its bottom: >= 70% deep blue under the text,
+   so white is 5.29:1 even over a white pixel (deviation 1: a milky fade fails with white). No backdrop-filter. */
+/* Owner 2026-12-01: the text scales with the CARD, not the viewport: the article is a size container and the title,
+   text, padding and fade height are clamp(token, N cqi, token). The arrow is 1.2em of the title, so it follows. Title
+   on one line and text in <= 2 lines from ~220px to 400px (tests/e2e/tile-text.spec.ts). */
+.overlay {
+  container-type: inline-size;
+  grid-template-rows: minmax(0, 1fr);
+  --tile-fade: clamp(var(--space-s), 8cqi, var(--space-l));
+  --tile-pad: clamp(var(--space-2xs), 5cqi, var(--space-s));
+}
+.overlay .photo { block-size: 100%; }
+.overlay .body {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  gap: 0;
+  padding: var(--tile-fade) var(--tile-pad) var(--tile-pad);
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-cream) 70%, transparent) 0, color-mix(in srgb, var(--color-cream) 70%, transparent) calc(100% - var(--tile-fade)), transparent 100%);
+}
+.overlay .title { font-size: clamp(var(--text-small), 6.5cqi, var(--text-h4)); color: var(--color-white); }
+.overlay .text { font-size: clamp(var(--text-caption), 4.2cqi, var(--text-small)); line-height: 1.4; color: var(--color-white); }
+.overlay .action { justify-content: space-between; gap: var(--space-2xs); }
+.arrow { display: flex; flex-shrink: 0; color: var(--color-white); }
+/* The arrow points forward: left in RTL, mirrored in an LTR context. */
+.arrow:dir(ltr) { transform: scaleX(-1); }
+
+/* Passe-partout (v2.2 M1, v2.3 N3 slim mat): the mat fills the card; the image is the grid's common width, never upscaled. */
+.mat {
+  display: grid;
+  place-items: center;
+  padding: var(--space-2xs);
+  background: var(--color-navy-800);
+}
+.image {
+  display: block;
+  inline-size: min(100%, var(--grid-media-max, 100%));
+  block-size: auto;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+}
+
+/* Inspiration (v2.2 S3): thumbnail beside the text; 8rem is 128px, capped at 128px inline. */
+.horizontal {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-s);
+  align-items: center;
+  padding: var(--space-s);
+}
+.thumb {
+  display: block;
+  inline-size: 8rem;
+  block-size: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border: 1px solid var(--color-brass);
+  border-radius: var(--radius-media);
+}
+.horizontal .body { padding: 0; }
+.horizontal .text { font-size: var(--text-small); }
+
+.body { display: flex; flex-direction: column; gap: var(--space-3xs); padding: var(--space-s); }
+.title { font-size: var(--text-h4); font-weight: 800; line-height: 1.25; color: var(--color-gold-light); }
+.action {
+  display: flex;
+  inline-size: 100%;
+  min-block-size: 44px;
+  align-items: center;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+/* The whole card is the target. */
+.action::after { content: ""; position: absolute; inset: 0; }
+.text { font-size: var(--text-body); color: var(--color-muted); }
+
+:global(html[data-motion="reduce"]) .card { transform: none !important; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .card { transform: none !important; transition: none; }
+}

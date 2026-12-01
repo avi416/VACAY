@@ -1,0 +1,172 @@
+/* The contact hero (owner 2026-11-30): only the layout that differs from the home hero. Every visual (cube, stage, scrim,
+   heading, sub-line, the cut's colour and inverted corners, the world-card look, the --u unit) comes from
+   home-hero.module.css; the rules here are scoped under .root (0,2,0) so they win whatever order the two modules load in.
+   From 52em: the frame is exactly the home hero's; one photo fills it; at the inline-start the heading and, under it, the
+   compact form as a white card floating on the photo; at the inline-end bottom the home cut holds one small card in the
+   home world-card style with "נשמח לשמוע מכם", the phone and the WhatsApp button. */
+.root .cube { margin-block-end: 0; }
+
+/* Below 52em (M): the photo with the heading (~60svh), then the form and the details on the page colour. */
+.root .stage {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(60svh, auto) auto auto;
+  min-block-size: 0;
+  padding-block-start: 0;
+}
+.root .media {
+  position: relative;
+  z-index: var(--layer-media);
+  grid-row: 1;
+  grid-column: 1 / -1;
+  overflow: clip;
+  border-radius: var(--hero-inner);
+  background: var(--color-cream);
+}
+.root .photo { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 50% 40%; }
+.root .copy { grid-row: 1; align-self: end; padding-block-start: calc(var(--header-block) + var(--space-l)); }
+.root .card { position: relative; z-index: var(--layer-content); grid-row: 2; grid-column: 1 / -1; padding: var(--space-l) var(--space-2xs) 0; }
+.root .cut {
+  position: relative;
+  inset: auto;
+  grid-row: 3;
+  grid-column: 1 / -1;
+  display: block;
+  padding: var(--space-l) var(--space-2xs);
+}
+.root .cut :focus-visible { outline-color: var(--color-mist); }
+
+/* The details card is a home world card (home .world/.panel/.title/.action/.photo): the title, the phone and the pill sit
+   in the bottom ~30% on the deep-blue fade (>= 80%: white >= 7:1 on any photo). The list stays for screen readers only. */
+/* Owner 2026-12-01: no white fade at the top of this card (the home world cards keep theirs); the bottom navy fade
+   carries the text. Bottom-aligned: the title, the phone (icon + number), the WhatsApp pill, then the social icons. */
+.root .detail::after { content: none; }
+.root .detail aside { margin-block-start: auto; align-items: center; gap: calc(var(--card-pad) / 2); }
+.root .detail aside > h2 + ul { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.root .detail a[href^="tel:"] { align-self: center; min-block-size: 0; color: var(--color-on-cream); font-size: var(--text-herobtn); }
+/* The links keep the home pill's size and get a 44px hit area around it (WCAG 2.5.5 target, without a bigger pill). */
+.root .detail a { position: relative; }
+.root .detail aside > a::after { content: ""; position: absolute; inset-block: min(0px, calc((1em * 1.4 - 44px) / 2)); inset-inline: 0; }
+.root .detail :focus-visible { outline: 2px solid var(--color-on-cream); outline-offset: 2px; }
+/* The social row: white icons on the navy fade, 44px circles (SocialLinks); 2px so the focus ring stays inside the clip. */
+.root .detail aside > ul:last-child { color: var(--color-on-cream); }
+.root .detail aside > ul:last-child :focus-visible { outline-offset: -2px; }
+
+/* From 52em the stage keeps the home minimum and never outgrows it: the content is compact. Every form field stays; only
+   the form's own title, the intro and the notes hint are hidden visually (screen readers keep them). */
+@container home-hero (min-width: 52em) {
+  /* Every form size from the hero unit (--u = min(1cqw, 1.6svh)), so the form grows with the frame and fills it at any
+     window (owner 2026-11-30). Fields 40-56px, field type 14-18px; the submit and the card links keep 44px targets. */
+  .root .cube {
+    --form-w: calc(68 * var(--w));
+    --text-hero-fit: calc(0.75rem + 4 * var(--u));
+    --text-herosub: calc(0.5rem + 0.9 * var(--u));
+    --text-form: clamp(14px, 1.2 * var(--u), 18px);
+    --text-legend: clamp(16px, 1.55 * var(--u), 26px);
+    --text-notice: clamp(12px, 0.85 * var(--u), 15px);
+    --field-h: clamp(40px, 3.5 * var(--u), 56px);
+    /* The smallest gap between the form's groups; space-between hands them the rest of the frame's height. */
+    --form-gap: calc(0.6 * var(--u));
+  }
+  .root .stage {
+    grid-template-columns: var(--form-w) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    min-block-size: min(calc(100svh - 2 * var(--hero-gap) - 2 * var(--hero-pad)), var(--frame-max-h));
+    padding-block-start: calc(6.9 * var(--u));
+  }
+  /* grid-area auto: an absolute grid child then fills the whole stage (its padding box), not one grid area. */
+  .root .media { position: absolute; inset: 0; grid-area: auto; border-radius: 0; }
+  /* The heading in the home style at the inline-start, the form card right under it. */
+  .root .copy { grid-row: 1; grid-column: 1; align-self: start; padding: 0 calc(1.5 * var(--u)) calc(0.3 * var(--u)); }
+  .root .copy > * { max-inline-size: none; }
+  /* The scrim fades out over ~35% of the width toward the inline-end: no hard edge at the column line. The heading sits
+     in the solid part (75%: white >= 6.2:1). */
+  .root .copy::before {
+    inset-inline-end: calc(-35 * var(--w));
+    background: linear-gradient(to left,
+      color-mix(in srgb, var(--color-cream) var(--scrim), transparent) 0%,
+      color-mix(in srgb, var(--color-cream) var(--scrim), transparent) calc(100% - 35 * var(--w)),
+      transparent 100%);
+  }
+  :global([dir="ltr"]) .root .copy::before {
+    background: linear-gradient(to right,
+      color-mix(in srgb, var(--color-cream) var(--scrim), transparent) 0%,
+      color-mix(in srgb, var(--color-cream) var(--scrim), transparent) calc(100% - 35 * var(--w)),
+      transparent 100%);
+  }
+  .root .card {
+    grid-row: 2;
+    grid-column: 1;
+    /* The inline-start margin clears the fixed accessibility and WhatsApp buttons (FloatingActions: 44px + border at
+       --space-s from the viewport edge). */
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    margin-block: 0 calc(1.5 * var(--u));
+    margin-inline: calc(var(--space-s) + 3.5rem - var(--hero-gap) - var(--hero-pad)) calc(1.5 * var(--u));
+    padding: 0;
+    color: var(--color-on-cream);
+  }
+  /* Owner: no white card; the form sits on the scrim (75% deep blue: white >= 6.2:1 on any photo), white text, the
+     fields a 92% white fill with the thin edge, dark text inside. */
+  .root .card :is(legend, label, [id$="-notice"], [id$="-notice"] a, [role="alert"], [role="status"], [id$="-error"]) { color: var(--color-on-cream); }
+  /* Errors fit the frame (owner 2026-11-30): each field shows its own error next to it, so the summary alert is hidden
+     visually and stays for screen readers. Field errors in the notice type (>= 12px) on tight lines. */
+  .root .card [id$="-error"] { font-weight: 700; font-size: var(--text-notice); line-height: 1.25; }
+  .root .card [role="alert"] { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The frame has ~6px to spare at 1366x657: with errors shown, the notes field drops to one line (scrollable) and the
+     legends lose their gap, which pays for the error lines. */
+  .root .card form:has([aria-invalid="true"]) legend { margin-block-end: 0; }
+  .root .card form:has([aria-invalid="true"]) textarea { min-block-size: calc(1lh + 1em); block-size: calc(1lh + 1em); padding-block: 0.5em; overflow-y: auto; }
+  .root .card :is(input, select, textarea) { background-color: color-mix(in srgb, var(--color-surface) 92%, transparent); }
+  .root .card :focus-visible { outline: 2px solid var(--color-on-cream); outline-offset: 2px; }
+  .root .card textarea { resize: none; overflow: hidden; }
+  /* The notice in two or three lines: its first paragraph is hidden visually (screen readers and the button's
+     aria-describedby keep both). */
+  .root .card [id$="-notice"] > p:first-child { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .root .card form { flex: 1; justify-content: space-between; gap: var(--form-gap); }
+  .root .card form > h2, .root .card form > h2 + p, .root .card [id$="-hint"] {
+    position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .root .card legend { margin-block-end: calc(0.5 * var(--u)); font-size: var(--text-legend); }
+  .root .card fieldset > div { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(0.7 * var(--u)) calc(1 * var(--u)); }
+  .root .card :is(label, input, select, textarea) { font-size: var(--text-form); }
+  /* Tight label and legend lines and a small label-field gap: the frame still fits a 1280x633 window. */
+  .root .card :is(label, legend) { line-height: 1.25; }
+  .root .card fieldset > div > div { gap: calc(0.35 * var(--u)); }
+  /* Owner: the notice in two lines at every size (its length is ~75em, so 60em always breaks it once). */
+  .root .card [id$="-notice"] > p { max-inline-size: 60em; margin-inline: auto; text-wrap: balance; }
+  .root .card :is(input, select) { min-block-size: var(--field-h); block-size: var(--field-h); }
+  /* A narrower inline padding so the longest placeholder is shown whole. */
+  .root .card :is(input, select, textarea) { padding-inline: calc(0.8 * var(--u)); }
+  /* Owner: about two lines of text. */
+  .root .card textarea { min-block-size: calc(2lh + 1em); block-size: calc(2lh + 1em); line-height: 1.5; }
+  /* Owner: the button centred in the form, the notice under it on its own full-width row, two long centred lines in
+     small type (never under 12px). It stays visible: it is read before the action (CNT-1). */
+  .root .card form > div:last-child { align-items: center; gap: calc(0.6 * var(--u)); }
+  .root .card [id$="-notice"] { order: 2; align-self: stretch; font-size: var(--text-notice); line-height: 1.4; text-align: center; }
+  .root .card button[type="submit"] { min-block-size: 44px; block-size: max(44px, var(--field-h)); padding-block: 0; font-size: var(--text-form); }
+  /* The home cut at the inline-end bottom (its padding, colour and inverted corners), one world card wide. */
+  /* One world card wide: home cards are (--cut-w - 2 pads) / 2 each, so the cut is half the home cut, same padding. */
+  .root .cut {
+    padding-block: var(--hero-pad) 0;
+    padding-inline: var(--hero-pad) 0;
+    grid-row: 1 / -1;
+    grid-column: 2;
+    align-self: end;
+    justify-self: end;
+    inline-size: calc(var(--cut-w) / 2);
+  }
+}
+
+/* Selects match the inputs on every engine (owner 2026-11-30): no native control box (iOS drew it shorter than the
+   inputs), the same caret drawn in currentColor at the inline end, and room for it. Last in the file so it wins the
+   container rule's padding-inline at the same specificity. */
+.root .card select {
+  appearance: none;
+  padding-inline-end: 2.2em;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-repeat: no-repeat;
+  background-size: 0.35em 0.35em;
+  background-position: right 1.15em center, right 0.8em center;
+}
+.root .card select:dir(rtl) { background-position: left 0.8em center, left 1.15em center; }

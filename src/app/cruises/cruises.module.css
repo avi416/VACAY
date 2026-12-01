@@ -1,0 +1,55 @@
+/* The city chips: thin teal-outlined pills on the white page, centred (chip-list .flow).
+   Selectors outrank chip-list's `.chip` (0,1,0). */
+.pills ul { max-inline-size: 64rem; margin-inline: auto; }
+.pills li > a {
+  border-color: var(--color-teal);
+  background-color: var(--color-white);
+  transition: scale var(--duration-micro) var(--ease-out);
+}
+@media (any-hover: hover) {
+  .pills li > a:hover { background-color: var(--color-navy-800); }
+}
+:global(html[data-motion="reduce"]) .pills li > a { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pills li > a { transition: none; }
+}
+
+/* Cruise lines (owner 2026-11-30): white logo cards with a thin teal edge, 2 then 4 columns from 48rem;
+   each logo is contained in one box so the marks read at a similar size. */
+.lines {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap-tight);
+  max-inline-size: 64rem;
+  margin-inline: auto;
+}
+@media (min-width: 48rem) {
+  .lines { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.line {
+  display: flex;
+  block-size: 6rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-s);
+  border: 1px solid var(--color-teal);
+  border-radius: var(--radius-media);
+  background-color: var(--color-white);
+  color: var(--color-ink);
+  font-size: var(--text-nav);
+  font-weight: 700;
+  text-align: center;
+  transition: transform var(--duration-micro) var(--ease-out);
+}
+.line img {
+  inline-size: min(100%, 10rem);
+  block-size: 2.5rem;
+  object-fit: contain;
+}
+@media (any-hover: hover) {
+  .line:hover { transform: translateY(-2px); }
+}
+:global(html[data-motion="reduce"]) .line { transform: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .line { transform: none !important; transition: none; }
+}

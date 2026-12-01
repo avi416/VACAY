@@ -1,0 +1,8 @@
+.env*
+artifacts/
+migration/
+tests/
+*.log
+.next/
+node_modules/
+.claude/

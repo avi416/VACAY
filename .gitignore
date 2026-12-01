@@ -32,7 +32,6 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
-!.env.example
 
 # vercel
 .vercel
@@ -41,6 +40,34 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local development data
-/.data
-/public/uploads
+.vercel
+.env*
+
+# local run output and tool state
+*.log
+/artifacts/
+/.claude/agent-memory/
+
+# local migration working folder; may hold download tokens, never commit it
+/migration/
+# agent worktrees
+/.claude/worktrees/
+# client demo assets (12.6MB, copied into public/ by U4)
+/.claude/client-assets/
+
+# E4-02: the dev-only local content provider; the env template is committed
+/.content-dev/
+!.env.example
+/public/uploads-dev/
+
+# E4-08: Firebase emulator logs
+firebase-debug.log
+firestore-debug.log
+*-debug.log
+
+# E4-15: Playwright output
+/test-results/
+/playwright-report/
+
+# Internal project notes are not published.
+/.claude/

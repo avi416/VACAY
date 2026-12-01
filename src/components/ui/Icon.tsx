@@ -1,28 +1,69 @@
-import {
-  Anchor, Award, Baby, BedDouble, Building2, Bus, CalendarDays, Car, Compass, Flower2, Gem, Globe, Headset, Heart, Hotel, Map as MapIcon,
-  Mountain, Music, Plane, ShieldCheck, Ship, Snowflake, Sparkles, Tickets, TreePalm, Users, type LucideIcon,
-} from "lucide-react";
-import type { IconName } from "@/lib/content/model";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/styles";
 
-const icons: Record<IconName, LucideIcon> = {
-  plane: Plane, ship: Ship, hotel: BedDouble, car: Car, bus: Bus, ticket: Tickets, snow: Snowflake, palm: TreePalm,
-  mountain: Mountain, city: Building2, heart: Heart, users: Users, family: Baby, gem: Gem, spa: Flower2,
-  shield: ShieldCheck, compass: Compass, anchor: Anchor, headset: Headset, sparkles: Sparkles, map: MapIcon,
-  calendar: CalendarDays, music: Music, globe: Globe, award: Award, building: Hotel,
+/* Line icons: 24px grid, 1.75 stroke, round caps, currentColor, sized in em (design-spec Icons). */
+const paths = {
+  whatsapp: <><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" /><path d="M9.5 9.5c.5 2 2 3.5 4 4l1-1 1.5.8-.5 1.5c-3 0-6-3-6-6l1.5-.5.8 1.5z" /></>,
+  mail: <><path d="M3 6H15A6 6 0 0 1 15 18H3Z" /><path d="M3 7.5L10.5 12.5L18 7.5" /></>,
+  accessibility: <><path d="M10 3H12A2.25 2.25 0 0 1 12 7.5H10Z" /><path d="M4 10H20" /><path d="M12 10V15L8.5 21" /><path d="M12 15L15.5 21" /></>,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  close: <><path d="M6 6L18 18" /><path d="M18 6L6 18" /></>,
+  chevron: <path d="M6 9l6 6 6-6" />,
+  search: <><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></>,
+  // Content icons (ContentIcon in src/content/shared.ts). ship, gem, globe: the client demo paths, verbatim (ICON-1).
+  plane: <><path d="M3 12.5 21 4l-4.5 16-4.5-6.5z" /><path d="M12 13.5 21 4" /></>,
+  bed: <><path d="M3 18V7" /><path d="M3 14h18v4" /><path d="M21 14v-2a3 3 0 0 0-3-3h-7v5" /><circle cx="7" cy="11" r="1.75" /></>,
+  car: <><path d="M5 16H4a1 1 0 0 1-1-1v-3l2-5h14l2 5v3a1 1 0 0 1-1 1h-1" /><path d="M3 12h18" /><path d="M9.25 16.5h5.5" /><circle cx="7.5" cy="16.5" r="1.75" /><circle cx="16.5" cy="16.5" r="1.75" /></>,
+  bus: <><rect x="5" y="3.5" width="14" height="14" rx="2.5" /><path d="M5 11h14" /><path d="M8 17.5V20M16 17.5V20" /><path d="M8.5 14.25h.01M15.5 14.25h.01" /></>,
+  ticket: <><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z" /><path d="M14 9v1.5M14 13.5V15" /></>,
+  snow: <><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9" /><path d="M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5" /></>,
+  globe: <path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20z" />,
+  ship: <path d="M2 14l10-4 10 4-4 5H6z M5 12V7h14v5M9 7V4h6v3M2 21q2 2 5 0 2 2 5 0 2 2 5 0 2 2 5 0" />,
+  gem: <path d="M2 8l4-5h12l4 5-10 14z M2 8h20m-10 14L8 8l4-5 4 5z" />,
+  award: <><circle cx="12" cy="9" r="5.5" /><path d="M8.5 13.5 7 21l5-2.5 5 2.5-1.5-7.5" /></>,
+  phone: <path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />,
+} satisfies Record<string, ReactNode>;
+
+export type IconName = keyof typeof paths;
+
+type IconProps = {
+  name: IconName;
+  className?: string;
+  /** A label makes the icon meaningful; without one it is decorative. */
+  label?: string;
 };
 
-export function Icon({ name, className }: { name: IconName; className?: string }) {
-  const Glyph = icons[name] ?? Sparkles;
-  return <Glyph aria-hidden="true" strokeWidth={1.75} className={className} />;
+export function Icon({ name, className, label }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn("size-(--icon-size) shrink-0", className)}
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      focusable="false"
+    >
+      {paths[name]}
+    </svg>
+  );
 }
 
-const brandPaths = {
-  whatsapp: "M12.04 2a9.9 9.9 0 0 0-8.5 15.02L2 22l5.13-1.5A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.2 15.03l-.3-.18-3 .88.9-2.93-.2-.32A8.1 8.1 0 0 1 12.04 3.8Zm-3.5 4.1c-.2 0-.5.07-.76.36-.26.28-1 1-1 2.4s1.03 2.8 1.17 2.99c.14.19 2 3.17 4.92 4.32 2.43.96 2.92.77 3.45.72.53-.05 1.7-.7 1.94-1.37.24-.67.24-1.25.17-1.37-.07-.12-.26-.19-.55-.33-.29-.14-1.7-.84-1.96-.94-.26-.1-.45-.14-.64.14-.19.29-.74.94-.9 1.13-.17.19-.33.21-.62.07-.29-.14-1.22-.45-2.32-1.43a8.7 8.7 0 0 1-1.6-2c-.17-.29-.02-.44.12-.59.13-.13.29-.33.43-.5.14-.17.19-.29.29-.48.1-.19.05-.36-.02-.5-.07-.14-.63-1.56-.88-2.13-.22-.52-.45-.45-.62-.46l-.53-.01Z",
-  instagram: "M12 2.2c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23a3.7 3.7 0 0 1-.9 1.38c-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.21 15.58 2.2 15.2 2.2 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.21 8.8 2.2 12 2.2Zm0 4.86a4.94 4.94 0 1 0 0 9.88 4.94 4.94 0 0 0 0-9.88Zm0 1.8a3.14 3.14 0 1 1 0 6.28 3.14 3.14 0 0 1 0-6.28Zm5.2-3.16a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3Z",
-  facebook: "M13.5 21.9v-8h2.7l.4-3.1h-3.1V8.8c0-.9.25-1.5 1.54-1.5h1.65V4.52c-.29-.04-1.27-.12-2.4-.12-2.38 0-4 1.45-4 4.11v2.29H7.6v3.1h2.7v8h3.2Z",
-  tiktok: "M16.6 2h-3.1v13.4a2.6 2.6 0 1 1-2.6-2.6c.26 0 .5.04.74.1V9.7a5.7 5.7 0 1 0 5 5.7V8.5a7.3 7.3 0 0 0 4.2 1.33V6.74A4.24 4.24 0 0 1 16.6 2Z",
-};
-
-export function BrandIcon({ name, className }: { name: keyof typeof brandPaths; className?: string }) {
-  return <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" className={className}><path d={brandPaths[name]} /></svg>;
+/** An icon in its round plate (dark teal on aqua, or ink on turquoise). */
+export function IconPlate({ name, tone = "dark", className }: { name: IconName; tone?: "dark" | "gold"; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "grid size-[2.75em] shrink-0 place-items-center rounded-full",
+        tone === "dark" ? "bg-navy-800 text-gold-light" : "bg-gold text-ink",
+        className,
+      )}
+    >
+      <Icon name={name} />
+    </span>
+  );
 }

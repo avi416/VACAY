@@ -1,0 +1,15 @@
+/* The quick-contact pills: the /cruises city pills (thin teal outline on the white page, centred).
+   Selectors outrank chip-list's `.chip` (0,1,0). */
+.pills ul { max-inline-size: 64rem; margin-inline: auto; }
+.pills li > a {
+  border-color: var(--color-teal);
+  background-color: var(--color-white);
+  transition: scale var(--duration-micro) var(--ease-out);
+}
+@media (any-hover: hover) {
+  .pills li > a:hover { background-color: var(--color-navy-800); }
+}
+:global(html[data-motion="reduce"]) .pills li > a { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pills li > a { transition: none; }
+}

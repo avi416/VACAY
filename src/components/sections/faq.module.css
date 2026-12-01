@@ -1,0 +1,41 @@
+/* Home FAQ: no surface, thin --color-edge rules between questions; the thin plus turns into an x on open (transform only). */
+.list {
+  /* owner: a centred column of 900-1000px like why-VACAY; 60rem = --dialog-inline cap (no column token yet) */
+  inline-size: 100%; /* a flex item: fill the column up to the cap */
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  margin-block-start: var(--space-m);
+  border-block-start: 1px solid var(--color-edge);
+}
+.item { border-block-end: 1px solid var(--color-edge); }
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  min-block-size: 2.75rem; /* 44px touch target (WCAG 2.5.5) */
+  padding-block: var(--space-xs);
+  cursor: pointer;
+  list-style: none;
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+.summary::-webkit-details-marker { display: none; }
+.icon {
+  flex-shrink: 0;
+  inline-size: var(--icon-size);
+  block-size: var(--icon-size);
+  color: var(--color-edge);
+  transition: transform var(--duration-micro) var(--ease-out);
+}
+.item[open] .icon { transform: rotate(45deg); }
+.answer {
+  padding-block-end: var(--space-s);
+  max-inline-size: 70ch;
+  color: var(--color-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon { transition: none; }
+}

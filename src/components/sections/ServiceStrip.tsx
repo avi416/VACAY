@@ -2,54 +2,92 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
+import { BedDouble, Bus, Car, Plane, Snowflake, Tickets, type LucideIcon } from "lucide-react";
+import { services, type ContentIcon } from "@/content/shared";
+import { buttonClass } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import type { IconName } from "@/lib/content/model";
+import { container, cubeGap } from "@/lib/styles";
+import styles from "./service-strip.module.css";
 
-type Item = { icon: IconName; title: string; href: string };
+/** `id`: the managed item id (E6), the React key; the static default list has none, so its unique href is the key. */
+type Item = { id?: string; icon: ContentIcon; label: string; href: string };
 
-/**
- * The services moving slowly along a slightly tilted band, under their heading. It stops on hover, while a link in it
- * has keyboard focus, and with the pause button; it stands still for visitors who asked for less motion. Built like the reference design.
- */
-export function ServiceStrip({ title, items }: { title?: string; items: Item[] }) {
-  const [paused, setPaused] = useState(false);
-  const id = useId();
-  if (!items.length) return null;
+type ServiceStripProps = {
+  /** Section heading (h2); without one the strip is a plain band. */
+  title?: string;
+  id?: string;
+  items?: Item[];
+};
 
-  // Each run holds the list twice; the band moves one run's width and starts again, so the loop has no seam.
-  const list = (copy: number) => (
-    <ul className="sx-strip-list" aria-hidden={copy > 0 ? true : undefined} inert={copy > 0 ? true : undefined}>
-      {items.map((item, index) => (
-        <li key={index} className="sx-strip-item">
-          {/* #name opens a content window on this page: a plain link, so the browser announces the change. */}
-          {item.href.startsWith("#")
-            ? <a href={item.href} tabIndex={copy > 0 ? -1 : undefined} className="sx-strip-link"><Icon name={item.icon} className="size-6" /><span>{item.title}</span></a>
-            : <Link href={item.href} tabIndex={copy > 0 ? -1 : undefined} className="sx-strip-link"><Icon name={item.icon} className="size-6" /><span>{item.title}</span></Link>}
+/** Lucide icons in the band only (owner); any other content icon falls back to the site icon set. */
+const LUCIDE: Partial<Record<ContentIcon, LucideIcon>> = { plane: Plane, bed: BedDouble, car: Car, bus: Bus, snow: Snowflake, ticket: Tickets };
+
+function BandIcon({ name }: { name: ContentIcon }) {
+  const Lucide = LUCIDE[name];
+  return Lucide ? <Lucide size="1em" strokeWidth={2} aria-hidden="true" focusable="false" /> : <Icon name={name} className="size-[1em]" />;
+}
+
+/** One set of the six links. Only the first set is exposed; repeats fill the loop, hidden and out of the tab order. */
+function List({ items, copy }: { items: Item[]; copy?: boolean }) {
+  return (
+    <ul className={styles.list} aria-hidden={copy || undefined} inert={copy || undefined}>
+      {items.map(({ id, icon, label, href }) => (
+        <li key={id ?? href} className={styles.item}>
+          <Link href={href} className={styles.link} tabIndex={copy ? -1 : undefined}>
+            <BandIcon name={icon} />
+            <span>{label}</span>
+          </Link>
         </li>
       ))}
     </ul>
   );
+}
 
+/**
+ * The services as a full-width, slightly tilted band of large links, moving in a seamless loop (two identical runs,
+ * each the services twice). Stops under reduced motion (static band, no button), on hover, while a link has focus,
+ * and with the pause button above the band (WCAG 2.2.2).
+ */
+export function ServiceStrip({ title, id = "services-title", items = services }: ServiceStripProps) {
+  const [paused, setPaused] = useState(false);
+  const trackId = useId();
+  // Without a title the band is a plain block, not an unnamed section.
+  const Frame = title ? "section" : "div";
   return (
-    <section aria-labelledby={title ? `${id}-title` : undefined} aria-label={title ? undefined : "השירותים שלנו"} className="sx-strip">
-      {title ? <h2 id={`${id}-title`} className="sx-strip-title">{title}</h2> : null}
-      <div className="sx-strip-stage">
-        <div className="sx-strip-rail">
-          <button type="button" onClick={() => setPaused((value) => !value)} aria-controls={id} aria-pressed={paused} aria-label={paused ? "הפעלת התנועה" : "עצירת התנועה"} className="sx-strip-toggle">
-            <span className="sx-strip-disk">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                {paused ? <path d="M8 5v14l11-7z" fill="currentColor" /> : <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" />}
+    <Frame aria-labelledby={title ? id : undefined} className={`${styles.frame} ${cubeGap}`}>
+      {title && <h2 id={id} className={`${container} ${styles.title}`}>{title}</h2>}
+      <div className={styles.stage}>
+        {/* The rail carries the tilt, so the pause disc sits on the band axis at its inline end. */}
+        <div className={styles.rail}>
+          <button
+            type="button"
+            className={buttonClass("ghost", styles.toggle, "iconOnly")}
+            aria-controls={trackId}
+            aria-pressed={paused}
+            // APG toggle: a constant label, only aria-pressed changes (DF3-4).
+            aria-label="עצירת התנועה"
+            onClick={() => setPaused((value) => !value)}
+          >
+            <span className={styles.disk}>
+              <svg viewBox="0 0 16 16" className={styles.toggleIcon} aria-hidden="true" focusable="false">
+                <path d={paused ? "M4 2.5v11L13 8z" : "M4 2.5h3v11H4zM9 2.5h3v11H9z"} fill="currentColor" />
               </svg>
             </span>
           </button>
-          <div className="sx-strip-band">
-            <div id={id} data-paused={paused} className="sx-strip-track">
-              <div className="sx-strip-run">{list(0)}{list(1)}</div>
-              <div className="sx-strip-run" aria-hidden="true">{list(2)}{list(3)}</div>
+          <div className={styles.band}>
+            <div id={trackId} className={styles.track} data-paused={paused}>
+              <div className={styles.run}>
+                <List items={items} />
+                <List items={items} copy />
+              </div>
+              <div className={styles.run}>
+                <List items={items} copy />
+                <List items={items} copy />
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </Frame>
   );
 }

@@ -1,0 +1,60 @@
+/* The /destinations globe card (owner 2026-11-30): the home world card's place and shape (radius, height) on the brand
+   deep blue, a CSS globe centred in it. */
+.card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  min-block-size: var(--card-h);
+  overflow: clip;
+  border-radius: var(--hero-inner);
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--color-ink) 80%, var(--color-white)) 0%, var(--color-ink) 70%);
+}
+
+/* The sphere: a circle that clips the map strip; 78% of the card's shorter side. */
+.globe {
+  position: relative;
+  inline-size: min(78%, calc(var(--card-h) * 0.78));
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+
+/* Two map copies side by side (2:1 map at the globe's height = two diameters each, so 4 diameters in all); one full turn
+   moves it by half its length. Physical direction on purpose: the Earth turns west to east, whatever the page direction. */
+.strip {
+  position: absolute;
+  inset: 0 auto 0 0; /* physical, as the translateX below: anchored to the globe's left edge in both directions */
+  inline-size: 400%;
+  background-size: 50% 100%;
+  background-repeat: repeat-x;
+  transform: translateX(-50%);
+}
+
+/* The light from the upper side, the dark rim: the round look. */
+.shade {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, transparent 52%, rgb(0 0 0 / 0.55) 72%, rgb(0 0 0 / 0.85) 100%);
+  box-shadow: inset 0 0 12px rgb(255 255 255 / 0.12);
+}
+
+/* Only transform moves; a continuous turn is linear by nature (not a UI transition). */
+@keyframes spin {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global(html:not([data-motion="reduce"])) .strip { animation: spin 36s linear infinite; animation-play-state: paused; }
+  :global(html:not([data-motion="reduce"])) .strip[data-playing="true"] { animation-play-state: running; }
+}
+
+/* Reduced motion: the globe stands still (the component renders no pause button then). */
+@media (prefers-reduced-motion: reduce) {
+  .strip { animation: none; }
+}
+:global(html[data-motion="reduce"]) .strip { animation: none; }

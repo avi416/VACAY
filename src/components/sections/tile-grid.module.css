@@ -1,0 +1,71 @@
+/* Tile grids (design-spec v2.2 M2/M3): every track is 1fr, so every card is the full width of its track.
+   The frame is the container the five-tile switch queries (D9-3: structure only; rem = em at a 1rem container, without resetting the text size). */
+.frame { container: tiles / inline-size; }
+
+.grid {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: var(--grid-gap);
+}
+
+/* Six items: at most 3 columns (1, 2 or 3 all divide 6), so never 4+2. */
+.six { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(18rem, (100% - 2 * var(--grid-gap)) / 3)), 1fr)); }
+.thumbs { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(20rem, (100% - 2 * var(--grid-gap)) / 3)), 1fr)); }
+
+/* Regions on mats (v2.3 N3): 18–20rem tracks, at most 3 columns (6 items never orphan), the group centred. */
+.mats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 20rem));
+  justify-content: center;
+  max-inline-size: calc(3 * 20rem + 2 * var(--grid-gap));
+  margin-inline: auto;
+}
+
+/* Five home tiles (design-spec v2.4 R2, style-v4 §5 bento): 1, then rows of 2 + 3 on a 6-track grid, then from 72rem
+   a bento of 4 tracks: the first tile 2 × 2, the four small ones beside it. One --cube-gap between the cubes
+   (site-cubes-spec §1.4). The first tile (uae, 960×640) shows at most ×1.01 of its natural size (F13, hires-media.test). */
+.five { grid-template-columns: minmax(0, 1fr); gap: var(--cube-gap); }
+@container tiles (min-width: 40rem) {
+  .five { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .five > li { grid-column: span 2; }
+  .five > :nth-child(-n + 2) { grid-column: span 3; }
+}
+@container tiles (min-width: 72rem) {
+  .five { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .five > li, .five > :nth-child(-n + 2) { grid-column: auto; }
+  .five > :first-child { grid-column: span 2; grid-row: span 2; }
+}
+
+/* Home explore row, also the /vacations and /cruises category tiles (owner 2026-11-30: side by side, as wide as the hero cubes). The frame leaves the page container
+   for the hero's own inline gap (.hero padding-inline: --space-2xs), so the row's edges are the hero cube's edges (exact
+   while the page container is the viewport, up to 120rem). Portrait 3/4: five across keep room for the photo and a
+   two-line title. Narrow: a snap scroller of ~70% tiles, padded so the focus ring and the hover lift are not clipped. */
+.bleed { margin-inline: calc(var(--space-2xs) - var(--page-gutter)); }
+.row {
+  grid-auto-flow: column;
+  grid-auto-columns: min(70%, 20rem);
+  grid-auto-rows: auto;
+  gap: var(--cube-gap);
+  padding: var(--space-2xs);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline mandatory;
+  scroll-padding-inline: var(--space-2xs);
+}
+.row > li { aspect-ratio: 3 / 4; scroll-snap-align: start; }
+/* Owner: the corners of the hero world cards (.world: --hero-inner; below 52em that is --radius-card - --cube-pad). */
+.row > li > article { border-radius: var(--radius-inner); }
+@container tiles (min-width: 60rem) {
+  /* Owner: the row's sides on the hero photo stage's sides. The tiles frame is as wide as .hero's content box, so its
+     cqw is the hero's cqw and --u is the same unit (home-hero.module.css, 52em block): the stage sits in the cube by
+     --hero-pad = 0.75u, the world cards' gap is --hero-pad, their radius --hero-inner = 1.12u. */
+  .row {
+    --u: min(1cqw, 1.6svh);
+    /* One row of equal tracks for any count (five home tiles, six category tiles). */
+    grid-auto-columns: minmax(0, 1fr);
+    gap: calc(0.75 * var(--u));
+    padding: 0;
+    margin-inline: calc(0.75 * var(--u));
+    overflow-x: visible;
+  }
+  .row > li > article { border-radius: calc(1.12 * var(--u)); }
+}

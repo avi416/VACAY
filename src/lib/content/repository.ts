@@ -1,0 +1,172 @@
+// The content layer core (architecture-E4 §4): the provider contract, the errors, and the read/draft/publish rules.
+// No Next imports: `index.ts` wires the cache and revalidation; tests drive these functions with any provider.
+import { defaults, toGroups, toShips, type CardsDialog } from "./defaults";
+import { DOC_MAX_BYTES, SCHEMA_VERSION, SUMMARY_MAX, validateDoc, type ContentIssue } from "./schema";
+import type { ContentDoc, ContentKey, ContentMap } from "./types";
+
+export type ProviderName = "default" | "local" | "firebase";
+
+export interface ContentRepository {
+  readonly name: ProviderName;
+  readonly writable: boolean;
+  /** null = this collection was never managed -> use defaults. Throws ContentError("unavailable") on I/O failure.
+   *  The value is not trusted: `readDoc` validates it. */
+  get<K extends ContentKey>(key: K): Promise<ContentDoc<K> | null>;
+  /** Throws ContentError("conflict") when the stored version !== baseVersion. Returns the new version. */
+  put<K extends ContentKey>(key: K, doc: ContentDoc<K>, baseVersion: number): Promise<number>;
+}
+
+/** `unavailable` and `invalid` fall back; `not_configured` is loud; the rest go back to the admin as a result. */
+export type ContentErrorCode = "unavailable" | "invalid" | "not_configured" | "conflict" | "read_only" | "no_draft";
+
+export class ContentError extends Error {
+  constructor(readonly code: ContentErrorCode, message: string = code, readonly issues: ContentIssue[] = []) {
+    super(message);
+    this.name = "ContentError";
+  }
+}
+
+/** The error code only: safe to log (no content, no paths, no provider message). */
+export const errorCode = (error: unknown): string => (error instanceof ContentError ? error.code : "unexpected");
+
+const validateOptions = (repo: ContentRepository) => ({ provider: repo.name, storageBucket: process.env.FIREBASE_STORAGE_BUCKET });
+
+const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === "object" && !Array.isArray(value);
+
+/** One stored v1 window -> v2; anything not in the v1 shape is passed through for the validator to judge. */
+function upgradeDialog(key: ContentKey, dialog: unknown): unknown {
+  if (!isObject(dialog)) return dialog;
+  if (key === "cruiseCategories") return Array.isArray(dialog.ships) && dialog.ships.every(isObject) ? toShips(dialog as never) : dialog;
+  if (!Array.isArray(dialog.cards) || !dialog.cards.every(isObject) || "groups" in dialog) return dialog;
+  // An owner-typed group label without a mapped id keeps its group (group-<n>), nothing is lost.
+  const upgraded = toGroups(dialog as unknown as CardsDialog, (index) => `group-${index + 1}`);
+  return { ...upgraded, groups: upgraded.groups.map((group) => ({ ...group, entries: group.entries.map(shortSummary) })) };
+}
+
+/** E6 review M1: v1 allowed a 1200-character summary, v2 caps it at SUMMARY_MAX; cut it (never mid surrogate pair)
+ *  rather than invalidate the whole stored document. Idempotent: a short summary is returned as is. */
+function shortSummary<E extends { summary?: unknown }>(entry: E): E {
+  const { summary } = entry;
+  if (typeof summary !== "string" || summary.length <= SUMMARY_MAX) return entry;
+  return { ...entry, summary: summary.slice(0, SUMMARY_MAX).replace(/[\uD800-\uDBFF]$/, "") };
+}
+
+/** E6 review F1: the size cap runs before upgrade (toGroups is quadratic in cards); an oversized or unserialisable
+ *  document is passed through untouched, and validateDoc rejects it. */
+function tooLarge(raw: unknown): boolean {
+  try {
+    return new TextEncoder().encode(JSON.stringify(raw) ?? "").length > DOC_MAX_BYTES;
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * E6 U-B §2.4: a stored schemaVersion 1 document of a window key (published and draft) becomes the v2 shape in memory,
+ * before validation. Pure: returns a new object; any other key or version is returned as is. Writes store v2 (write()).
+ */
+export function upgrade(key: ContentKey, raw: unknown): unknown {
+  if (!isObject(raw) || raw.schemaVersion !== 1 || SCHEMA_VERSION[key] !== 2 || tooLarge(raw)) return raw;
+  const snapshot = (value: unknown) =>
+    isObject(value) && Array.isArray(value.data)
+      ? { ...value, data: value.data.map((tile) => (isObject(tile) ? { ...tile, dialog: upgradeDialog(key, tile.dialog) } : tile)) }
+      : value;
+  return { ...raw, schemaVersion: 2, published: snapshot(raw.published), draft: snapshot(raw.draft) };
+}
+
+/** Reads and validates one collection. null = never managed. */
+export async function readDoc<K extends ContentKey>(repo: ContentRepository, key: K): Promise<ContentDoc<K> | null> {
+  const raw = upgrade(key, await repo.get(key));
+  if (raw === null) return null;
+  const result = validateDoc(key, raw, validateOptions(repo));
+  if (!result.ok) throw new ContentError("invalid", `content ${key} is invalid`, result.issues);
+  return result.doc;
+}
+
+/**
+ * The admin's read (E4-R2 EM#5): a stored document that fails validation (a console edit, a later schema tightening)
+ * must not lock the owner out. It is recovered to what still validates (its published copy without the draft, else
+ * nothing, i.e. the defaults) with the stored version, so the next save overwrites it; that save is validated as usual.
+ */
+async function readForAdmin<K extends ContentKey>(repo: ContentRepository, key: K): Promise<{ doc: ContentDoc<K> | null; recovered: boolean }> {
+  const raw: unknown = upgrade(key, await repo.get(key));
+  if (raw === null) return { doc: null, recovered: false };
+  const result = validateDoc(key, raw, validateOptions(repo));
+  if (result.ok) return { doc: result.doc, recovered: false };
+  const stored = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const published = validateDoc(key, { ...stored, draft: null }, validateOptions(repo));
+  const version = Number.isSafeInteger(stored.version) && (stored.version as number) >= 0 ? (stored.version as number) : 0;
+  console.error(`[content] ${key}: invalid stored copy, the admin gets the ${published.ok ? "published copy" : "defaults"}`);
+  return { doc: { schemaVersion: SCHEMA_VERSION[key], key, version, published: published.ok ? published.doc.published : null, draft: null }, recovered: true };
+}
+
+type Listed = { visible: boolean; order: number };
+const isListed = (value: unknown): value is Listed =>
+  !!value && typeof value === "object" && typeof (value as Listed).visible === "boolean" && typeof (value as Listed).order === "number";
+
+/** Drops `visible: false` items and sorts by `order`, in every managed list at any depth. Returns new objects. */
+export function visibleOnly<T>(value: T): T {
+  if (Array.isArray(value)) {
+    const items = value.map(visibleOnly);
+    return (items.length && items.every(isListed) ? items.filter((item) => item.visible).sort((a, b) => a.order - b.order) : items) as T;
+  }
+  if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, visibleOnly(v)])) as T;
+  return value;
+}
+
+/** What visitors see: the published data, or the defaults when the collection was never published. Never merged:
+ *  once published, a deleted or hidden default item does not come back. */
+export function publishedData<K extends ContentKey>(key: K, doc: ContentDoc<K> | null): ContentMap[K] {
+  return visibleOnly(doc?.published ? doc.published.data : defaults[key]);
+}
+
+export type DraftView<K extends ContentKey> = {
+  /** draft ?? published ?? defaults, hidden items included. */
+  data: ContentMap[K];
+  /** The base version for the next write (0 = never managed). */
+  version: number;
+  hasUnpublishedChanges: boolean;
+  /** true: the stored copy was invalid and `data` is its published copy or the defaults (see readForAdmin). */
+  recovered: boolean;
+};
+
+export async function getDraftFrom<K extends ContentKey>(repo: ContentRepository, key: K): Promise<DraftView<K>> {
+  const { doc, recovered } = await readForAdmin(repo, key);
+  return {
+    data: doc?.draft?.data ?? doc?.published?.data ?? defaults[key],
+    version: doc?.version ?? 0,
+    hasUnpublishedChanges: doc?.draft != null,
+    recovered,
+  };
+}
+
+/** Validates the whole next document, checks the version, writes. Returns the new version. */
+async function write<K extends ContentKey>(
+  repo: ContentRepository,
+  key: K,
+  baseVersion: number,
+  next: (doc: ContentDoc<K>, now: string) => Pick<ContentDoc<K>, "published" | "draft">,
+): Promise<number> {
+  if (!repo.writable) throw new ContentError("read_only");
+  const current = (await readForAdmin(repo, key)).doc ?? { schemaVersion: SCHEMA_VERSION[key], key, version: 0, published: null, draft: null };
+  if (current.version !== baseVersion) throw new ContentError("conflict");
+  const candidate = { ...current, ...next(current, new Date().toISOString()), version: baseVersion + 1 };
+  const result = validateDoc(key, candidate, validateOptions(repo));
+  if (!result.ok) throw new ContentError("invalid", `content ${key} is invalid`, result.issues);
+  return repo.put(key, result.doc, baseVersion);
+}
+
+export const saveDraftTo = <K extends ContentKey>(repo: ContentRepository, key: K, data: unknown, baseVersion: number) =>
+  write(repo, key, baseVersion, (doc, now) => ({ published: doc.published, draft: { data: data as ContentMap[K], updatedAt: now } }));
+
+export const publishTo = <K extends ContentKey>(repo: ContentRepository, key: K, baseVersion: number) =>
+  write(repo, key, baseVersion, (doc, now) => {
+    if (!doc.draft) throw new ContentError("no_draft");
+    return { published: { data: doc.draft.data, updatedAt: now }, draft: null };
+  });
+
+export const discardDraftFrom = <K extends ContentKey>(repo: ContentRepository, key: K, baseVersion: number) =>
+  write(repo, key, baseVersion, (doc) => {
+    if (!doc.draft) throw new ContentError("no_draft");
+    return { published: doc.published, draft: null };
+  });

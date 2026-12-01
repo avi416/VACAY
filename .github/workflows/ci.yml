@@ -1,0 +1,136 @@
+# CI for VACAY (E4-11). Verification only: no deploy, no secrets.
+# Deploys are done by Vercel's own Git integration, not from this workflow.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main, "integration/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint -- --max-warnings=0
+
+      # Baseline HDR-A2 amendment 2026-11-30: the admin has no nonce, so it must hold no HTML/eval sink.
+      # Blocking on purpose: do not set continue-on-error.
+      - name: Admin sinks (expected 0)
+        run: node --test tests/admin-sinks.test.mjs
+
+      - name: Types
+        run: npx next typegen && npx tsc --noEmit
+
+      - name: Build
+        run: npm run build
+
+      # After the build: the tests read .next/server/app and start `next start`.
+      - name: Tests
+        run: npm test
+
+      - name: Audit (production deps, high+)
+        run: npm audit --omit=dev --audit-level=high
+
+      # Depends on E4-03 (build-time mock guard in next.config.ts). Until E4-03 lands,
+      # this build succeeds and this step FAILS on purpose. Do not set continue-on-error.
+      # Both names are set because the guard variable is ADMIN_AUTH_MOCK in the task
+      # and ADMIN_DEV_MOCK in the security baseline (FC-03).
+      - name: Mock guard (production build with the admin mock enabled must fail)
+        continue-on-error: false
+        run: |
+          if ADMIN_AUTH_MOCK=1 ADMIN_DEV_MOCK=1 NODE_ENV=production npm run build; then
+            echo "::error::Production build succeeded with the admin mock enabled; the E4-03 guard is missing or broken."
+            exit 1
+          fi
+          echo "Build failed as expected."
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read # gitleaks-action lists the PR commits through the API
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # the automatic per-run token, not a stored secret
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+
+  # E4-08: Firestore/Storage rules and the seed against the local emulators only. The `demo-vacay` project id in
+  # test:rules never reaches a real project; no secrets, no deploy.
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      # shortcut: tag, not SHA - the SHA could not be verified offline (E4-08); pin it like the other actions before merge.
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+
+      - name: Firestore and Storage rules (emulator)
+        run: npm run test:rules
+
+  # E4-R2: the Playwright suite against a production build (`next start`). Chromium from Playwright, not Google Chrome
+  # (playwright.config.ts drops the chrome channel when CI is set). No secrets: the admin stays not_configured.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: E2E
+        run: npm run test:e2e

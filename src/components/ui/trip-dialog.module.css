@@ -1,0 +1,129 @@
+@layer properties, theme, base, components, utilities;
+
+/* The ordering-menu delivery-picker Sheet (amber bottom sheet) on VACAY tokens, at every width: anchored to the bottom
+   edge, centred, full width up to --dialog-inline, top corners only, no handle; a column of fixed header bar, inner
+   scroll region and fixed action bar. Slides up from below (translateY, no RTL mirror), ease-out in, ease-in out. */
+@layer components {
+  .dialog {
+    /* full width on phones (the gutter goes), the design-spec dialog width on wide screens */
+    inline-size: min(100%, calc(var(--dialog-inline) + 2 * var(--page-gutter)));
+    max-inline-size: 100%;
+    max-block-size: calc(100dvh - var(--space-m));
+    margin: auto auto 0;
+    padding: 0;
+    overflow: hidden;
+    flex-direction: column;
+    /* site-cubes-spec §2: a white surface, no border; the bottom edge sits on the screen edge. */
+    border: 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    background: var(--color-surface);
+    color: var(--color-mist);
+    box-shadow: var(--shadow-panel);
+    /* Exit: slide down, ease-in; display/overlay stay discrete so the slide is seen before the top layer drops it. */
+    transform: translateY(100%);
+    transition:
+      transform var(--duration-state) var(--ease-in),
+      overlay var(--duration-state) var(--ease-in) allow-discrete,
+      display var(--duration-state) var(--ease-in) allow-discrete;
+  }
+
+  .dialog::backdrop {
+    background: var(--alpha-backdrop);
+    opacity: 0;
+    transition:
+      opacity var(--duration-state) var(--ease-in),
+      overlay var(--duration-state) var(--ease-in) allow-discrete,
+      display var(--duration-state) var(--ease-in) allow-discrete;
+  }
+
+  /* Enter: up from below the screen edge, ease-out (transform only on the sheet, opacity only on the backdrop). */
+  .dialog[open] {
+    display: flex;
+    transform: none;
+    transition-timing-function: var(--ease-out);
+  }
+  .dialog[open]::backdrop {
+    opacity: 1;
+    transition-timing-function: var(--ease-out);
+  }
+
+  @starting-style {
+    .dialog[open] { transform: translateY(100%); }
+    .dialog[open]::backdrop { opacity: 0; }
+  }
+
+  .bar {
+    flex: none;
+    container: dialog-bar / inline-size;
+    font-size: 1rem; /* container em = user text size (spec v2.5 Q1); children set their own sizes */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2xs);
+    padding: var(--space-2xs) var(--space-xs);
+    border-block-end: 1px solid var(--color-accent-gold); /* E5 S1 */
+    background: var(--color-surface);
+  }
+
+  /* The only scroll region: the bar and the action bar stay put (Sheet SHEET_REGION_CLASS). */
+  .body {
+    flex: 0 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-s) var(--dialog-padding) var(--dialog-padding);
+  }
+  /* No action bar: the scroll region is the last row and clears the home indicator itself. */
+  .body:last-child { padding-block-end: calc(var(--dialog-padding) + env(safe-area-inset-bottom)); }
+
+  /* v2.5 Q1: up to two balanced lines, never truncated. */
+  .name {
+    min-inline-size: 0;
+    text-wrap: balance;
+    font-size: var(--text-h4);
+    line-height: var(--text-h4--line-height);
+    font-weight: 800;
+    color: var(--color-mist);
+  }
+
+  .close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-mist);
+    font-size: var(--text-h3);
+    cursor: pointer;
+  }
+
+  /* mobile-v4-spec §2: the WhatsApp button, its natural size and centred, in a fixed action bar under the scroll region (Sheet SHEET_BAR_CLASS). */
+  .cta {
+    flex: none;
+    padding: var(--space-xs) var(--dialog-padding);
+    padding-block-end: calc(var(--space-xs) + env(safe-area-inset-bottom));
+    border-block-start: 1px solid var(--color-edge);
+    background: var(--color-surface);
+    display: flex;
+    justify-content: center;
+  }
+  .ctaLink { min-block-size: 44px; justify-content: center; }
+
+  .icon {
+    inline-size: var(--icon-size);
+    block-size: var(--icon-size);
+  }
+
+  /* Reduced motion: no slide, no fade; the sheet and its backdrop appear and disappear at once. */
+  :global(html[data-motion="reduce"]) .dialog { transition: none; transform: none; }
+  :global(html[data-motion="reduce"]) .dialog::backdrop { transition: none; opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .dialog { transition: none; transform: none; }
+    .dialog[open] { transition: none; transform: none; }
+    .dialog::backdrop, .dialog[open]::backdrop { transition: none; opacity: 1; }
+  }
+  :global(html[data-motion="reduce"]) .dialog[open] { transition: none; transform: none; }
+}

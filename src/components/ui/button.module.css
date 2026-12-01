@@ -1,0 +1,108 @@
+/* Modules may be emitted before globals.css: declare every layer before using
+   components, otherwise Tailwind's later base reset wins over button styles. */
+@layer properties, theme, base, components, utilities;
+
+/* Sizes are the fluid tokens of design-spec v2 (Fluid components); 44px is the touch floor that never scales down. */
+@layer components {
+  .button {
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: var(--button-pad-block) var(--button-pad-inline);
+    border: 1px solid transparent;
+    border-radius: var(--radius-button, 9999px);
+    font-family: var(--font-display);
+    font-size: var(--text-button);
+    font-weight: 400;
+    line-height: 1;
+    text-align: center;
+    text-decoration: none;
+    vertical-align: middle;
+    cursor: pointer;
+    transform-origin: center;
+    scale: 1;
+    transition: scale var(--duration-micro, 200ms) var(--ease-out, ease-out);
+    -webkit-tap-highlight-color: transparent;
+    --button-gap: var(--space-2xs);
+  }
+
+  .primary, .gold {
+    border-color: var(--color-edge); /* palette v5 F4: the turquoise fill is 2.47:1 on white, the edge gives 3.56:1 */
+    background: var(--color-gold) var(--gradient-button-gold);
+    color: var(--color-ink);
+    font-weight: 700;
+    box-shadow: var(--shadow-button);
+    --button-gap: var(--space-xs);
+  }
+
+  .outline {
+    background: var(--color-navy-900);
+    border-color: var(--color-gold-light);
+    color: var(--color-gold-light);
+  }
+
+  .hero { padding-inline: var(--button-pad-inline-hero); }
+  /* Small buttons (header, filter, compact, navigation): block --space-2xs, inline --space-s, nav text. */
+  .compact, .header, .filter, .navigation {
+    padding: var(--space-2xs) var(--space-s);
+    font-size: var(--text-nav);
+  }
+  .header {
+    white-space: nowrap;
+    box-shadow: var(--shadow-button);
+    --button-gap: var(--space-2xs);
+  }
+  .submit { box-shadow: var(--shadow-button); }
+  .filter { box-shadow: none; }
+  .filter[aria-pressed="true"] { border-color: var(--color-edge); background: var(--color-gold) var(--gradient-button-gold); color: var(--color-ink); }
+  .ghost { background: transparent; color: var(--color-mist); box-shadow: none; }
+  .ghost:hover { color: var(--color-gold-light); }
+  /* No pill: no background, border or padding; inherits typography. No scale either: a non-none scale would make
+     the button the containing block of a stretched ::after link area (TileCard). */
+  .bare {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    box-shadow: none;
+    scale: none;
+  }
+  .navigation { gap: var(--space-2xs); }
+  .iconOnly { min-inline-size: 44px; min-block-size: 44px; padding: 0; flex-shrink: 0; }
+  .field { width: 100%; min-height: max(44px, 3.25rem); padding: var(--space-xs) var(--space-m); font-size: var(--text-nav); }
+
+  .content {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    max-width: 100%;
+    gap: var(--button-gap);
+  }
+  .icon { display: flex; flex: 0 0 var(--icon-size-button); align-items: center; justify-content: center; }
+  /* Wrap only between words (FC-1): `anywhere` made the min-content one letter, so a narrow parent broke labels letter by letter. */
+  .label { min-width: 0; line-height: 1.15; overflow-wrap: break-word; }
+  .arrow { display: block; inline-size: var(--icon-size-button); block-size: var(--icon-size-button); }
+  .button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 5px; }
+  /* A dedicated scale property keeps growth independent of surrounding
+     reveal transforms. Match hover directly, including hybrid devices. */
+  .button:not(.field):not(.bare):not([data-hover-grow="false"]):not(:disabled):not([aria-disabled="true"]):is(:hover, :focus-visible) { scale: 1.1; }
+  /* Press feedback at the moment of the tap (design-spec Motion: press). */
+  .button.button:not(.field):not(.bare):not(:disabled):not([aria-disabled="true"]):active { scale: 0.97; } /* doubled class: outranks the hover rule */
+  /* High contrast: one flat colour instead of the gold gradient (design-spec). */
+  :global(html[data-contrast="high"]) :is(.primary, .gold, .filter[aria-pressed="true"]) { background: var(--color-mist); color: var(--color-white); } /* palette v5 H7: 13.35:1 */
+  .button:disabled, .button[aria-disabled="true"] { cursor: default; opacity: 0.65; }
+
+  /* Reduced motion keeps the visual state change immediate, without tweening. */
+  :global(html[data-motion="reduce"]) .button { transition: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .button { transition: none; }
+  }
+}

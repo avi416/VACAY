@@ -1,0 +1,2 @@
+# Tests read text files byte for byte: keep LF on every checkout, also on Windows clones with autocrlf.
+* text=auto eol=lf

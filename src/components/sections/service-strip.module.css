@@ -1,0 +1,115 @@
+/* The services band, after the original word band (af9cc8f word-band.module.css): a full-width strip, tilted
+   -1.2deg, bleeding 2rem past both edges, with the pause disc above it at the inline end. VACAY colours only. */
+.frame {
+  --band-surface: var(--color-gold-pale);
+  --band-text: var(--color-mist);
+}
+.title {
+  margin-block-end: var(--space-s);
+  color: var(--color-mist);
+  font-size: var(--text-h2);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+}
+/* Clips the bleed and the tilted corners, so the page never scrolls sideways. */
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: var(--space-s);
+}
+/* The tilted rail: the band plus the pause disc on its axis. */
+.rail {
+  position: relative;
+  inline-size: calc(100% + 4rem);
+  margin-inline: -2rem;
+  transform: rotate(-1.2deg);
+}
+/* Fades the moving text out before the disc (the site is RTL: the inline end is the left). */
+.rail::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  inline-size: calc(2rem + 7rem);
+  /* Solid under the disc (2rem bleed + 4rem), then a 3rem fade. */
+  background: linear-gradient(to right, var(--band-surface) calc(2rem + 4rem), transparent);
+  pointer-events: none;
+}
+.band {
+  direction: ltr;
+  overflow: hidden;
+  background: var(--band-surface);
+  color: var(--band-text);
+}
+.track {
+  display: flex;
+  direction: ltr;
+  inline-size: max-content;
+  /* Shorter runs than the original 70s band: about the same pixel speed. */
+  --service-marquee-duration: 45s;
+  animation: service-marquee var(--service-marquee-duration) linear infinite;
+}
+.track[data-paused="true"], .band:hover .track { animation-play-state: paused; }
+/* A focused link stops the loop at its start so the browser can scroll it into view. */
+.band:focus-within .track { animation: none; }
+/* Two identical, gapless runs make the loop boundary visually identical. */
+.run, .list { display: flex; direction: rtl; flex: 0 0 auto; align-items: center; }
+.item {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  /* Owner: a much smaller band, no separators. The 44px link sets the band height. The space after every item
+     (padding, not a gap) also sits at each run and copy boundary, so the loop joins without a jump. */
+  padding-inline-end: var(--space-l);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.link {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  gap: 0.3em;
+  color: var(--band-text);
+  text-decoration: none;
+}
+.band :focus-visible { outline-color: var(--band-text); outline-offset: 2px; }
+.toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(2rem + var(--space-2xs));
+  z-index: 2;
+  margin-block: auto;
+  display: grid;
+  inline-size: 44px;
+  block-size: 44px;
+  place-items: center;
+  color: var(--band-surface);
+}
+.disk {
+  display: grid;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  place-items: center;
+  border-radius: var(--radius-button);
+  /* Deep blue on the mint band: well above 3:1 (WCAG 1.4.11); the icon is the mint. */
+  background: var(--band-text);
+}
+.toggleIcon { inline-size: 0.75rem; block-size: 0.75rem; }
+@keyframes service-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Reduced motion: a static tilted band, no pause button. */
+@media (prefers-reduced-motion: reduce) {
+  .track { animation: none; }
+  .toggle { display: none; }
+}
+:global(html[data-motion="reduce"]) .track { animation: none; }
+:global(html[data-motion="reduce"]) .toggle { display: none; }

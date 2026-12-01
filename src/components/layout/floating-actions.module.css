@@ -1,0 +1,95 @@
+/* Owner 2026-12-01: one click-through strip along the bottom; WhatsApp at its start corner (right in RTL), the
+   accessibility toggle pushed to its end corner (left in RTL); the panel's width follows the strip. */
+.cluster {
+  position: fixed;
+  bottom: max(var(--space-s), env(safe-area-inset-bottom));
+  inset-inline-start: max(var(--space-s), env(safe-area-inset-right));
+  inset-inline-end: max(var(--space-s), env(safe-area-inset-left));
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2xs);
+  pointer-events: none;
+  transition: transform 200ms ease-out, opacity 200ms ease-out;
+}
+.cluster > * { pointer-events: auto; }
+/* Hidden while reading downwards (data-hidden from the scroll listener), but never while it holds keyboard focus.
+   Reduced motion (OS or data-motion) drops the transition globally, so it then appears and disappears at once. */
+.cluster[data-hidden]:not(:focus-within) {
+  transform: translateY(calc(100% + var(--space-s) + env(safe-area-inset-bottom)));
+  opacity: 0;
+  transition-timing-function: ease-in;
+}
+/* The last block of the page (footer, or main on /legal) keeps room for the visible cluster at the page end:
+   one row of 42px controls + a gap + the corner offset. */
+:global(body):has(.cluster) :global([data-site-frame] > :last-child) {
+  padding-block-end: calc(var(--space-s) + 2.625rem + var(--space-2xs) + env(safe-area-inset-bottom));
+}
+/* With or without WhatsApp, the accessibility toggle sits at the end corner. */
+.accessibility { margin-inline-start: auto; }
+.whatsapp {
+  /* Palette v5 H5: white glyph on WhatsApp green = 3.47:1 (icon only). */
+  background: var(--color-whatsapp);
+  color: var(--color-white);
+}
+/* Icons8 WhatsApp glyph (public/icons/whatsapp-icons8.png) used as an alpha mask and painted in
+   currentColor, so the glyph takes the mist token instead of the PNG's own white. */
+.whatsappGlyph {
+  display: block;
+  inline-size: var(--icon-size);
+  block-size: var(--icon-size);
+  background-color: currentColor;
+  -webkit-mask: url("/icons/whatsapp-icons8.png") center / contain no-repeat;
+  mask: url("/icons/whatsapp-icons8.png") center / contain no-repeat;
+}
+@media (forced-colors: active) {
+  .whatsappGlyph { forced-color-adjust: none; background-color: CanvasText; }
+}
+/* Both circles identical: 42px outside (owner 2026-12-01: about 17% larger than 36px; one thin edge-coloured border
+   included, same shadow), icon at about 57% of the diameter. The transparent ::after grows the touch target to 50x50. */
+.control {
+  position: relative;
+  display: grid;
+  box-sizing: border-box;
+  inline-size: 2.625rem;
+  block-size: 2.625rem;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--color-edge);
+  box-shadow: var(--shadow-panel);
+  cursor: pointer;
+  --icon-size: 1.5rem;
+}
+.control::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; }
+.icon { inline-size: var(--icon-size); block-size: var(--icon-size); }
+.accessibility > .control { background: var(--color-navy-900); color: var(--color-mist); }
+.control:hover { box-shadow: var(--shadow-panel), 0 0 0 3px var(--alpha-gold-glow-19); }
+.control:active { scale: 0.97; }
+.panel {
+  position: absolute;
+  bottom: calc(100% + var(--space-2xs));
+  /* Opens above the toggle, from its end corner (left in RTL). */
+  inset-inline-end: 0;
+  inline-size: min(20.625rem, 100%);
+  padding: var(--space-s);
+  border: 1px solid var(--color-brass);
+  border-radius: var(--radius-panel);
+  background: var(--color-wine-950);
+  box-shadow: var(--shadow-panel);
+}
+.panelHeader { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2xs); margin-bottom: var(--space-xs); }
+.options { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); }
+.option { width: 100%; min-height: 44px; line-height: 1.2; }
+/* Short viewports: reflow the controls into columns instead of clipping them or creating a scroll region. */
+@media (max-height: 43.75rem) {
+  .panel { inline-size: min(30rem, 100%); }
+  .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-height: 26.25rem) {
+  .panel { inline-size: min(40rem, 100%); }
+}
+@media (max-height: 26.25rem) and (min-width: 48rem) {
+  .options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

@@ -1,0 +1,78 @@
+/* Home feature cards (design-spec v2.2 S2, v2.3 N4/N5). */
+/* DF3-3 (design-spec v2.4): one column with --grid-gap between the cards; two side by side from the 55em features
+   container (>= 2 x 26rem + gap). The wrapper is the query box (D9-3: structure only). */
+.features { container: features / inline-size; }
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap);
+}
+@container features (min-width: 55em) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.card {
+  container: feature / inline-size;
+  block-size: 100%;
+  /* FC-1: the card width comes from its grid track (inline-size containment), never from the photo;
+     the button label stays on one line (.action). */
+  overflow: hidden;
+  border: 1px solid var(--color-edge);
+  border-radius: var(--radius-card);
+  background: var(--color-navy-800); /* palette v5 6: light aqua, so the white ship of the cruises logo stays visible */
+  box-shadow: var(--shadow-card);
+}
+
+/* Vertical by default: the 16:9 photo on top, then logo, title and CTA. The CTA row takes the rest of the card, so the
+   buttons sit on the cards' common bottom edge. */
+.layout {
+  display: grid;
+  block-size: 100%;
+  grid-template-rows: auto auto auto 1fr;
+  row-gap: var(--stack-gap);
+  justify-items: center;
+  padding-block-end: var(--space-l);
+  text-align: center;
+}
+.layout > :not(.media) { margin-inline: var(--space-l); }
+.media { position: relative; justify-self: stretch; }
+.image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+/* N4: both logos at the header logo height (vacay 98→130px wide, cruises 148→197px). */
+.logo { block-size: var(--logo-header); inline-size: auto; }
+.title { color: var(--color-gold-light); font-size: var(--text-h3); font-weight: 800; line-height: 1.2; }
+.action { white-space: nowrap; }
+.layout > .action { align-self: end; }
+/* FC-1 on the narrowest cards (320px with large text): the label may wrap between words, never inside one (.label). */
+@container feature (max-width: 22rem) {
+  .action { white-space: normal; }
+}
+
+/* No subgrid (FW-1): .card is a size container (feature), and a container cannot be a subgrid
+   (css-grid-2: layout containment), so a list-wide subgrid broke at the card and its rows came out shorter than the
+   button. Both cards stretch to one row height and the 1fr CTA row keeps the buttons on their common bottom edge;
+   the photos share one 16:9 height and the logos one height, so logo and title start on one line too. */
+
+/* Horizontal once the card itself is 48rem wide: text on the inline-start side, the photo at full height beside it. */
+@container feature (min-width: 48rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-rows: auto auto 1fr; /* FW-1: logo · title · CTA beside the photo; the CTA row takes the rest */
+    padding-block: var(--space-l);
+  }
+  .media { grid-column: 2; grid-row: 1 / -1; margin-block: calc(-1 * var(--space-l)); }
+  .layout > :not(.media) { grid-column: 1; }
+  .image {
+    position: absolute;
+    inset: 0;
+    block-size: 100%;
+    margin-inline: auto;
+    aspect-ratio: auto;
+  }
+}

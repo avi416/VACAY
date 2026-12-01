@@ -1,366 +1,190 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, Compass, Minus, Plane, Plus, Ship, type LucideIcon } from "lucide-react";
-import { saveLead } from "@/app/(site)/contact/actions";
-import { ArrowIcon } from "@/components/layout/HeroFrame";
-import { BrandIcon } from "@/components/ui/Icon";
-import { emptyLead, leadMessage, validateLead, type LeadErrors, type LeadValues } from "@/lib/lead";
-import type { SiteContent } from "@/lib/content/model";
-import { routes } from "@/lib/links";
-import { trackMetaLead } from "@/lib/meta-pixel";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useId, useState, useSyncExternalStore, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { ButtonContent, buttonClass } from "@/components/ui/Button";
+import { PhoneInput } from "@/components/ui/PhoneInput";
+import { contactFormCopy as copy, inquiry } from "@/content/contact";
+import { useWhatsapp } from "@/components/sections/WhatsappSettings";
+import { whatsappCta } from "@/content/site";
+import { fieldMaxLength, MAX_PASSENGERS, parsePrefill, validateContact, type ContactErrors, type ContactPrefill, type ContactValues } from "@/lib/contact-validation";
+import { buildWhatsappMessage, buildWhatsappUrl, FIELD_ORDER, isCruiseType } from "@/lib/whatsapp";
+import { cn } from "@/lib/styles";
 
-type Props = {
-  tripTypes: string[];
-  button: string;
-  note: string;
-  whatsappNumber: string;
-  t: SiteContent["ui"]["form"];
-  /** A campaign page already knows what the visitor wants, so the first question is skipped. */
-  presetTripType?: string;
-  presetDestination?: string;
-  /** Recorded with the inquiry so the admin shows which page it came from. */
-  source?: string;
-  /** `steps`: one question per screen (campaign pages). `sheet`: every field on one screen, in two groups (the contact page). */
-  layout?: "steps" | "sheet";
-  /** Sheet only: the form's own heading and intro, shown on phones and read out on a desktop. */
-  title?: string;
-  intro?: string;
+/** QA-Q7: the lock ends on `pageshow` (back from WhatsApp) or after 4s at the latest. */
+export const UNLOCK_MS = 4000;
+
+type Key = keyof ContactValues;
+const { fields } = inquiry;
+// CNT-6: passengers is optional.
+const required = new Set<Key>(["name", "phone"]);
+const initialValues: ContactValues = {
+  name: "", phone: "", email: "", type: "", topic: "", passengers: "", party: "", when: "",
+  flex: "", notes: "", port: "", cabin: "",
 };
+const subscribe = () => () => {};
+/** Fieldset legends (owner: forms use fieldset + legend). */
+const GROUPS = { contact: "פרטי קשר", trip: "פרטי הנסיעה" } as const;
+/* design-spec v2.2 M8: one field height. The fluid py-xs plus the 1.65 body line height made inputs 62px at 1440 while
+   selects (which ignore line-height) stayed at the 52px floor, so single-line fields take their height from the floor only. */
+// An invalid field gets a 2px danger border on top of the icon and the message (never colour alone).
+const fieldClass = "w-full rounded-media border border-edge bg-navy-900 px-m text-body text-mist placeholder:text-subtle hover:border-teal focus-visible:border-gold-light aria-invalid:border-2 aria-invalid:border-danger";
+// An explicit block size too: iOS Safari sizes a native select by its own metrics, so a min height alone left it shorter.
+const controlClass = cn(fieldClass, "min-h-[max(44px,3.25rem)] [block-size:max(44px,3.25rem)] py-0");
+const textareaClass = cn(fieldClass, "min-h-[9rem] py-xs");
 
-type Step = "type" | "where" | "when" | "contact";
-const typeIcons: LucideIcon[] = [Plane, Ship, Compass];
-/** Which question asks for each field, so a validation problem opens the right screen. */
-const fieldStep: Partial<Record<keyof LeadValues, Step>> = { tripType: "type", destination: "where", travelers: "when", party: "when", dates: "when", flexible: "when", name: "contact", phone: "contact", email: "contact", notes: "contact" };
+/** The error mark (lucide "circle-alert" geometry, inline: lucide-react is not a dependency of this project). */
+function ErrorIcon() {
+  return (
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
+      <circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" />
+    </svg>
+  );
+}
 
-const input = "mt-2 block w-full rounded-xl border border-navy-800/20 bg-ice px-4 py-3.5 text-xl text-navy-800 placeholder:text-lg placeholder:text-slate/55 transition-colors focus:border-teal-600 focus:outline-none focus:ring-0 aria-[invalid=true]:border-red-600";
-const chip = (on: boolean) => `inline-flex min-h-12 items-center gap-2 rounded-full border px-5 text-lg font-semibold transition-colors ${on ? "border-navy-800 bg-navy-800 text-white" : "border-navy-800/30 text-navy-800 hover:border-navy-800"}`;
-const label = "block text-sm font-semibold tracking-wide text-teal-700";
+/** The summary line: how many fields to fix, in Hebrew. */
+const fixCount = (count: number) => (count === 1 ? "נא לתקן שדה אחד:" : `נא לתקן ${count} שדות:`);
 
-/** The inquiry, one question per screen: a tap to answer, a short form only at the end. */
-export function ContactForm({ tripTypes, button, note, whatsappNumber, t, presetTripType, presetDestination, source, layout = "steps", title, intro }: Props) {
-  const sheet = layout === "sheet";
-  const id = useId();
-  const steps: Step[] = [...(tripTypes.length && !presetTripType ? (["type"] as const) : []), "where", "when", "contact"];
-  const [step, setStep] = useState(0);
-  // The full form leaves the number of travellers empty, with 2 shown as a hint and used when nothing is typed.
-  const startTravelers = sheet ? "" : "2";
-  const [values, setValues] = useState<LeadValues>({ ...emptyLead, travelers: startTravelers, tripType: presetTripType ?? "", destination: presetDestination ?? "" });
-  const [errors, setErrors] = useState<LeadErrors>({});
-  const [trap, setTrap] = useState("");
-  const [sent, setSent] = useState("");
-  const [busy, setBusy] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const moved = useRef(false);
-  const current = steps[Math.min(step, steps.length - 1)];
+/** Latin names (VACAY, WhatsApp, Meta) as isolated LTR islands inside Hebrew text. */
+function withBdi(text: string): ReactNode[] {
+  return text.split(/([A-Za-z]+)/).map((part, index) => (index % 2 ? <bdi key={index}>{part}</bdi> : part));
+}
+
+/** Reads `?type=&topic=` on the client only; it renders nothing (handoff-dev §2.3/6). */
+function PrefillReader({ onPrefill }: { onPrefill: (prefill: ContactPrefill) => void }) {
+  const searchParams = useSearchParams();
+  useEffect(() => { onPrefill(parsePrefill(searchParams)); }, [searchParams, onPrefill]);
+  return null;
+}
+
+/** E6 U-E2: the title, intro and submit label come from the managed `contactPage.form` (server props); field labels and
+    the privacy wording stay in code (E6-D1). Defaults to the in-code copy (the same values as the content defaults). */
+type FormCopy = { title: string; intro: string; submit: string };
+
+export function ContactForm({ copy: formCopy = inquiry }: { copy?: FormCopy } = {}) {
+  const base = useId();
+  const wa = useWhatsapp();
+  const isHydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const [values, setValues] = useState(initialValues);
+  const [errors, setErrors] = useState<ContactErrors>({});
+  const [url, setUrl] = useState<string | null>(null);
+  const [isLocked, setIsLocked] = useState(false);
+  const applyPrefill = useCallback((prefill: ContactPrefill) => setValues((current) => ({ ...current, ...prefill })), []);
+  const isCruise = isCruiseType(values.type);
 
   useEffect(() => {
-    // A link such as /contact?topic=מלונות&dates=אוגוסט&travelers=4 arrives with the answers filled in.
-    const query = new URLSearchParams(window.location.search);
-    const topic = query.get("topic")?.trim().slice(0, 160) ?? "";
-    const dates = query.get("dates")?.trim().slice(0, 120) ?? "";
-    const travelers = (query.get("travelers") ?? "").replace(/[^0-9]/g, "").slice(0, 3);
-    if (!topic && !dates && !travelers) return;
-    // The longest answer the topic starts with ("קרוז בשילוב טיול קיים" before "קרוז"); what follows it, after a colon, is the destination.
-    const type = [...tripTypes].sort((a, b) => b.length - a.length).find((option) => option && topic.startsWith(option));
-    const destination = type ? topic.slice(type.length).replace(/^\s*[:\-–]?\s*/, "") : topic;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setValues((previous) => ({ ...previous, dates: dates || previous.dates, travelers: travelers || previous.travelers, tripType: type ?? previous.tripType, destination: destination || previous.destination }));
-    if (type && steps[0] === "type") setStep(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- read the address once, on arrival
-  }, []);
+    if (!isLocked) return;
+    const release = () => setIsLocked(false);
+    const timer = window.setTimeout(release, UNLOCK_MS);
+    window.addEventListener("pageshow", release);
+    return () => { window.clearTimeout(timer); window.removeEventListener("pageshow", release); };
+  }, [isLocked]);
 
-  useEffect(() => {
-    if (!moved.current) return;
-    heading.current?.focus({ preventScroll: true });
-    // On a phone the next question may start above the screen; bring its top into view.
-    const top = root.current?.getBoundingClientRect().top ?? 0;
-    if (top < 0 || top > window.innerHeight * 0.4) root.current?.scrollIntoView({ block: "start", behavior: "smooth" });
-  }, [step]);
+  function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
+    const next = { ...values, [event.target.name]: event.target.value };
+    setValues(next);
+    // Re-check only the fields that already show an error, so fixing a field clears its message.
+    if (Object.keys(errors).length) {
+      const fresh = validateContact(next);
+      setErrors(Object.fromEntries(Object.keys(errors).flatMap((key) => fresh[key as Key] ? [[key, fresh[key as Key]]] : [])));
+    }
+  }
 
-  const set = <K extends keyof LeadValues>(key: K, value: LeadValues[K]) => {
-    setValues((previous) => ({ ...previous, [key]: value }));
-    if (errors[key]) setErrors((previous) => ({ ...previous, [key]: undefined }));
-  };
-  const go = (next: number) => { moved.current = true; setStep(Math.max(0, Math.min(steps.length - 1, next))); };
-
-  async function submit(event: FormEvent) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!sheet && current !== "contact") { go(step + 1); return; }
-    const result = validateLead(values.travelers ? values : { ...values, travelers: "2" }, { name: t.errorName, phone: t.errorPhone, email: t.errorEmail, travelers: t.errorTravelers, other: t.errorOther });
-    if (!result.data) {
-      setErrors(result.errors);
-      const first = (Object.keys(result.errors) as (keyof LeadValues)[])[0];
-      const where = !sheet && first ? steps.indexOf(fieldStep[first] ?? "contact") : -1;
-      if (where >= 0 && where !== step) go(where);
-      else requestAnimationFrame(() => document.getElementById(`${id}-${first}`)?.focus());
+    if (isLocked) return;
+    const found = validateContact(values);
+    setErrors(found);
+    const first = FIELD_ORDER.find((key) => found[key]);
+    if (first) {
+      (event.currentTarget.elements.namedItem(first) as HTMLElement | null)?.focus();
       return;
     }
-    const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(leadMessage(result.data, t.whatsapp))}`;
-    // Open WhatsApp inside the click itself; browsers block windows opened after a wait.
-    const opened = whatsappNumber ? window.open(url, "_blank") : null;
-    if (opened) opened.opener = null;
-    setBusy(true);
-    try { await saveLead(result.data, trap, source); } catch { /* WhatsApp is the main channel; saving is a bonus. */ }
-    trackMetaLead();
-    setBusy(false);
-    setSent(url);
-    if (whatsappNumber && !opened) window.location.assign(url);
+    const target = buildWhatsappUrl(buildWhatsappMessage(values, wa.whatsappGreeting), wa.whatsapp);
+    setUrl(target);
+    setIsLocked(true);
+    window.location.assign(target);
   }
 
-  if (sent) {
-    return (
-      <div role="status" className="py-10 text-center">
-        <span className="mx-auto grid size-16 place-items-center rounded-full bg-[#128c4b] text-white"><BrandIcon name="whatsapp" className="size-9" /></span>
-        <h2 className="mt-6 text-4xl font-medium text-navy-800">{t.successTitle}</h2>
-        <p className="mx-auto mt-3 max-w-md text-xl leading-relaxed text-slate">{t.successText}</p>
-        {whatsappNumber ? <a href={sent} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp mt-8"><BrandIcon name="whatsapp" className="size-5" />{t.successButton}</a> : null}
-        <div><button type="button" onClick={() => { setSent(""); setStep(0); setValues({ ...emptyLead, travelers: startTravelers, tripType: presetTripType ?? "", destination: presetDestination ?? "" }); }} className="mt-5 inline-block py-2 font-semibold text-teal-700 underline underline-offset-4">{t.again}</button></div>
-      </div>
-    );
-  }
-
-  const field = (key: keyof LeadValues) => ({ id: `${id}-${key}`, name: key, "aria-invalid": Boolean(errors[key]), "aria-describedby": errors[key] ? `${id}-${key}-error` : undefined });
-  const error = (key: keyof LeadValues) => (errors[key] ? <p id={`${id}-${key}-error`} className={sheet ? "hx-error" : "mt-1.5 font-semibold text-red-700"}>{errors[key]}</p> : null);
-  const titles: Record<Step, string> = { type: t.tripType, where: t.destinationQuestion, when: t.whenQuestion, contact: t.contactQuestion };
-  const travelers = Number(values.travelers) || 1;
-  const trapField = (
-    <div aria-hidden="true" className="absolute size-px overflow-hidden opacity-0 [clip-path:inset(50%)]">
-      <label>נא להשאיר ריק<input type="text" tabIndex={-1} autoComplete="off" value={trap} onChange={(event) => setTrap(event.target.value)} /></label>
+  const id = (key: Key) => `${base}-${key}`;
+  const control = (key: Key) => ({
+    id: id(key), name: key, value: values[key], onChange: handleChange, className: controlClass,
+    required: required.has(key) || undefined,
+    "aria-invalid": errors[key] ? true : undefined,
+    "aria-describedby": [key === "notes" && `${id(key)}-hint`, errors[key] && `${id(key)}-error`].filter(Boolean).join(" ") || undefined,
+  });
+  const maxLength = (key: keyof typeof fieldMaxLength) => ({ maxLength: fieldMaxLength[key] });
+  const field = (key: Key, input: ReactNode, wide = false) => (
+    <div key={key} className={cn("flex flex-col gap-3xs", wide && "col-span-full")}>
+      <label htmlFor={id(key)} className="text-body font-bold text-mist">
+        {fields[key].label}{required.has(key) ? <span aria-hidden="true"> *</span> : null}
+      </label>
+      {input}
+      {key === "notes" ? <p id={`${id(key)}-hint`} className="text-small text-muted">{copy.notesHint}</p> : null}
+      {errors[key] ? <p id={`${id(key)}-error`} className="flex items-center gap-3xs text-small font-bold text-danger"><ErrorIcon />{errors[key]}</p> : null}
     </div>
   );
-
-  if (sheet) {
-    // Every field at once, in two groups: how to reach you, and the trip. The look follows the reference design (app/hero.css):
-    // phones, navy words on the white page; desktop, white words straight on the darkened photograph.
-    const s = t.sheet;
-    const star = <span aria-hidden="true"> *</span>;
-    const notice = `${id}-notice`;
-    return (
-      <form onSubmit={submit} noValidate aria-labelledby={title ? `${id}-title` : undefined} className="hx-form">
-        {title ? <h2 id={`${id}-title`} className="hx-form-title">{title}</h2> : null}
-        {intro ? <p className="hx-form-intro">{intro}</p> : null}
-        {/* Kept even when empty, like the reference design: a place for a message about the whole form. */}
-        <div role="alert" className="hx-alert" />
-
-        <fieldset>
-          <legend className="hx-legend">{s.contactGroup}</legend>
-          <div className="hx-fields">
-            <div className="hx-field">
-              <label htmlFor={`${id}-name`} className="hx-label">{s.name}{star}</label>
-              <input {...field("name")} type="text" required maxLength={90} autoComplete="name" value={values.name} onChange={(event) => set("name", event.target.value)} placeholder={s.namePlaceholder} className="hx-input" />
-              {error("name")}
-            </div>
-            <div className="hx-field">
-              <label htmlFor={`${id}-phone`} className="hx-label">{s.phone}{star}</label>
-              <input {...field("phone")} type="tel" required dir="ltr" inputMode="tel" maxLength={23} autoComplete="tel" value={values.phone} onChange={(event) => set("phone", event.target.value)} placeholder={s.phonePlaceholder} className="hx-input text-right" />
-              {error("phone")}
-            </div>
-            <div className="hx-field">
-              <label htmlFor={`${id}-email`} className="hx-label">{s.email}</label>
-              <input {...field("email")} type="email" dir="ltr" maxLength={120} autoComplete="email" value={values.email} onChange={(event) => set("email", event.target.value)} placeholder={s.emailPlaceholder} className="hx-input text-right" />
-              {error("email")}
-            </div>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend className="hx-legend">{s.tripGroup}</legend>
-          <div className="hx-fields">
-            {tripTypes.length ? (
-              <div className="hx-field">
-                <label htmlFor={`${id}-tripType`} className="hx-label">{s.tripType}</label>
-                <select {...field("tripType")} value={values.tripType} onChange={(event) => set("tripType", event.target.value)} className="hx-input">
-                  <option value="">{s.chooseType}</option>
-                  {tripTypes.map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
-                {error("tripType")}
-              </div>
-            ) : null}
-            <div className="hx-field">
-              <label htmlFor={`${id}-destination`} className="hx-label">{s.destination}</label>
-              <input {...field("destination")} type="text" maxLength={160} value={values.destination} onChange={(event) => set("destination", event.target.value)} placeholder={s.destinationPlaceholder} className="hx-input" />
-              {error("destination")}
-            </div>
-            <div className="hx-field">
-              <label htmlFor={`${id}-travelers`} className="hx-label">{s.travelers}</label>
-              <input {...field("travelers")} type="number" min={1} max={50} inputMode="numeric" placeholder="2" value={values.travelers} onChange={(event) => set("travelers", event.target.value.replace(/[^0-9]/g, "").slice(0, 2))} className="hx-input" />
-              {error("travelers")}
-            </div>
-            <div className="hx-field">
-              <label htmlFor={`${id}-party`} className="hx-label">{s.party}</label>
-              <input {...field("party")} type="text" maxLength={120} value={values.party} onChange={(event) => set("party", event.target.value)} placeholder={s.partyPlaceholder} className="hx-input" />
-              {error("party")}
-            </div>
-            <div className="hx-field">
-              <label htmlFor={`${id}-dates`} className="hx-label">{s.dates}</label>
-              <input {...field("dates")} type="text" maxLength={80} value={values.dates} onChange={(event) => set("dates", event.target.value)} placeholder={s.datesPlaceholder} className="hx-input" />
-              {error("dates")}
-            </div>
-            {t.flexibleOptions.length ? (
-              <div className="hx-field">
-                <label htmlFor={`${id}-flexible`} className="hx-label">{s.flexible}</label>
-                <select {...field("flexible")} value={values.flexible} onChange={(event) => set("flexible", event.target.value)} className="hx-input">
-                  <option value="">{s.choose}</option>
-                  {t.flexibleOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-                </select>
-              </div>
-            ) : null}
-            <div className="hx-field hx-field-full">
-              <label htmlFor={`${id}-notes`} className="hx-label">{s.notes}</label>
-              <textarea {...field("notes")} rows={4} maxLength={500} aria-describedby={s.notesHint ? `${id}-notes-hint` : undefined} value={values.notes} onChange={(event) => set("notes", event.target.value)} placeholder={s.notesPlaceholder} className="hx-input" />
-              {s.notesHint ? <p id={`${id}-notes-hint`} className="hx-hint">{s.notesHint}</p> : null}
-              {error("notes")}
-            </div>
-          </div>
-        </fieldset>
-
-        {trapField}
-
-        <div className="hx-end">
-          {s.dataNote || note || s.privacy ? (
-            <div id={notice} className="hx-notice">
-              {s.dataNote ? <p className="hx-data-note">{s.dataNote}</p> : null}
-              {note || s.privacy ? <p>{note}{note && s.privacy ? " " : ""}{s.privacy ? <Link href={routes.privacy}>{s.privacy}</Link> : null}</p> : null}
-            </div>
-          ) : null}
-          <button type="submit" disabled={busy} aria-describedby={s.dataNote || note || s.privacy ? notice : undefined} className="hx-submit">
-            <span>{busy ? t.sending : button}</span><ArrowIcon />
-          </button>
-          <div role="status" className="hx-status" />
-        </div>
-      </form>
-    );
-  }
+  const select = (key: "type" | "flex" | "cabin") => field(key,
+    <select {...control(key)}><option value="">{fields[key].emptyOption}</option>{fields[key].options.map((option) => <option key={option} value={option}>{option}</option>)}</select>);
+  const text = (key: "name" | "topic" | "party" | "when" | "port", autoComplete?: string) => field(key,
+    <input {...control(key)} type="text" autoComplete={autoComplete} {...maxLength(key)} placeholder={fields[key].placeholder} />);
+  // `min-w-0`: a fieldset's default min-inline-size is its content, which would push the grid out of a narrow cube.
+  const group = (legend: string, children: ReactNode) => (
+    <fieldset className="m-0 min-w-0 border-0 p-0">
+      <legend className="mb-s p-0 text-h4 font-extrabold text-mist">{legend}</legend>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-s">{children}</div>
+    </fieldset>
+  );
+  const errorList = FIELD_ORDER.filter((key) => errors[key]);
 
   return (
-    <div ref={root} className="scroll-mt-28">
-      {/* Progress */}
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-sm font-semibold tabular-nums text-teal-700" aria-live="polite">{t.stepWord} {step + 1} {t.ofWord} {steps.length}</p>
-        {step > 0 ? <button type="button" onClick={() => go(step - 1)} className="inline-flex min-h-11 items-center gap-1.5 px-1 font-semibold text-navy-800 hover:text-teal-700"><ArrowRight className="size-4" aria-hidden="true" />{t.back}</button> : <span />}
+    <form noValidate method="post" onSubmit={handleSubmit} aria-labelledby={`${base}-title`} className="flex flex-col gap-m">
+      <Suspense fallback={null}><PrefillReader onPrefill={applyPrefill} /></Suspense>
+      <h2 id={`${base}-title`} className="text-h3 font-extrabold text-mist">{formCopy.title}</h2>
+      <p className="text-body text-muted">{formCopy.intro}</p>
+      <div role="alert" className="text-body text-danger">
+        {errorList.length ? <>
+          <p className="flex items-center gap-3xs font-bold"><ErrorIcon />{fixCount(errorList.length)}</p>
+          <ul className="flex list-disc flex-col gap-3xs ps-m">
+            {errorList.map((key) => <li key={key}>{fields[key].label}: {errors[key]}</li>)}
+          </ul>
+        </> : null}
       </div>
-      <div aria-hidden="true" className="mt-2 grid gap-1.5" style={{ gridTemplateColumns: `repeat(${steps.length}, 1fr)` }}>
-        {steps.map((name, index) => <span key={name} className={`h-1.5 rounded-full transition-colors duration-500 ${index <= step ? "bg-teal-500" : "bg-navy-800/10"}`} />)}
+      {/* Owner: related fields are grouped in <fieldset> + <legend>, so a screen reader announces the group with each field. */}
+      {group(GROUPS.contact, <>
+        {text("name", "name")}
+        {field("phone", <PhoneInput {...control("phone")} placeholder={fields.phone.placeholder} />)}
+        {field("email", <input {...control("email")} type="email" dir="ltr" autoComplete="email" inputMode="email" {...maxLength("email")} placeholder={fields.email.placeholder} />)}
+      </>)}
+      {group(GROUPS.trip, <>
+        {select("type")}
+        {text("topic", "off")}
+        {field("passengers", <input {...control("passengers")} type="number" inputMode="numeric" min={1} max={MAX_PASSENGERS} placeholder={fields.passengers.placeholder} />)}
+        {text("party", "off")}
+        {text("when", "off")}
+        {select("flex")}
+        {isCruise ? text("port", "off") : null}
+        {isCruise ? select("cabin") : null}
+        {field("notes", <textarea {...control("notes")} className={textareaClass} autoComplete="off" rows={4} {...maxLength("notes")} placeholder={fields.notes.placeholder} />, true)}
+      </>)}
+      <div className="flex flex-col items-start gap-s">
+        {/* CNT-1: read before the action; the button points at it for assistive technology. */}
+        <div id={`${base}-notice`} className="flex flex-col gap-3xs text-small text-muted">
+          <p>{withBdi(copy.notice[0])}</p>
+          <p>{withBdi(copy.notice[1])} <Link href={copy.privacy.href} className="text-teal underline">{copy.privacy.label}</Link></p>
+        </div>
+        <button type="submit" disabled={!isHydrated || isLocked} aria-describedby={`${base}-notice`} className={buttonClass("primary", undefined, "submit")}>
+          <ButtonContent>{isLocked ? copy.opening : formCopy.submit}</ButtonContent>
+        </button>
+        <noscript><a href={buildWhatsappUrl(wa.whatsappGreeting, wa.whatsapp)} className="text-body text-teal underline">{whatsappCta.label}</a></noscript>
+        <div role="status" className="flex flex-col gap-3xs text-body text-mist">
+          {url ? <>
+            <p>{copy.status}</p>
+            <p>{copy.fallback.lead} <a href={url} rel="noopener noreferrer" className="text-teal underline">{copy.fallback.link}</a></p>
+          </> : null}
+        </div>
       </div>
-
-      <form onSubmit={submit} noValidate className="relative mt-8">
-        <h3 ref={heading} tabIndex={-1} className="font-display text-3xl leading-tight text-navy-800 outline-none sm:text-4xl">{titles[current]}</h3>
-
-        {current === "type" ? (
-          <div className="mt-6 grid gap-3">
-            {tripTypes.map((option, index) => {
-              const Glyph = typeIcons[index % typeIcons.length];
-              const on = values.tripType === option;
-              return (
-                <button key={option} type="button" aria-pressed={on} onClick={() => { set("tripType", option); go(step + 1); }}
-                  className={`flex min-h-20 items-center gap-4 rounded-xl border-2 px-5 text-right transition-colors ${on ? "border-navy-800 bg-navy-800 text-white" : "border-navy-800/15 bg-ice text-navy-800 hover:border-navy-800"}`}>
-                  <span className={`grid size-12 shrink-0 place-items-center rounded-full ${on ? "bg-white/15" : "bg-white"}`}><Glyph className="size-6" aria-hidden="true" /></span>
-                  <span className="flex-1 text-xl font-semibold">{option}</span>
-                  <ArrowLeft className="size-5 opacity-50" aria-hidden="true" />
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
-
-        {current === "where" ? (
-          <div className="mt-6">
-            <div className="flex flex-wrap gap-2.5">
-              {t.destinationOptions.map((option) => (
-                <button key={option} type="button" aria-pressed={values.destination === option} onClick={() => set("destination", values.destination === option ? "" : option)} className={chip(values.destination === option)}>
-                  {values.destination === option ? <Check className="size-4" aria-hidden="true" /> : null}{option}
-                </button>
-              ))}
-              {t.notSure ? (
-                <button type="button" aria-pressed={values.destination === t.notSure} onClick={() => set("destination", values.destination === t.notSure ? "" : t.notSure)} className={chip(values.destination === t.notSure)}>
-                  {values.destination === t.notSure ? <Check className="size-4" aria-hidden="true" /> : null}{t.notSure}
-                </button>
-              ) : null}
-            </div>
-            <label htmlFor={`${id}-destination`} className={`${label} mt-7`}>{t.destination}</label>
-            <input {...field("destination")} type="text" value={values.destination} onChange={(event) => set("destination", event.target.value)} placeholder={t.destinationPlaceholder} className={input} />
-            {error("destination")}
-          </div>
-        ) : null}
-
-        {current === "when" ? (
-          <div className="mt-6 grid gap-7">
-            <div>
-              <p id={`${id}-travelers-label`} className={label}>{t.travelers}</p>
-              <div className="mt-2 inline-flex items-center rounded-full border border-navy-800/20 bg-ice p-1.5" role="group" aria-labelledby={`${id}-travelers-label`}>
-                <button type="button" onClick={() => set("travelers", String(Math.max(1, travelers - 1)))} disabled={travelers <= 1} aria-label="פחות נוסעים" className="grid size-12 place-items-center rounded-full bg-white text-navy-800 shadow-card disabled:opacity-40"><Minus className="size-5" aria-hidden="true" /></button>
-                <output id={`${id}-travelers`} aria-live="polite" className="min-w-16 text-center font-display text-3xl tabular-nums text-navy-800">{travelers}</output>
-                <button type="button" onClick={() => set("travelers", String(Math.min(99, travelers + 1)))} disabled={travelers >= 99} aria-label="יותר נוסעים" className="grid size-12 place-items-center rounded-full bg-white text-navy-800 shadow-card disabled:opacity-40"><Plus className="size-5" aria-hidden="true" /></button>
-              </div>
-              {error("travelers")}
-            </div>
-            {t.partyOptions.length ? (
-              <fieldset>
-                <legend className={label}>{t.party}</legend>
-                <div className="mt-2 flex flex-wrap gap-2.5">
-                  {t.partyOptions.map((option) => (
-                    <button key={option} type="button" aria-pressed={values.party === option} onClick={() => set("party", values.party === option ? "" : option)} className={chip(values.party === option)}>{option}</button>
-                  ))}
-                </div>
-              </fieldset>
-            ) : null}
-            <div>
-              <label htmlFor={`${id}-dates`} className={label}>{t.dates}</label>
-              <input {...field("dates")} type="text" value={values.dates} onChange={(event) => set("dates", event.target.value)} placeholder={t.datesPlaceholder} className={input} />
-              {error("dates")}
-            </div>
-            <fieldset>
-              <legend className={label}>{t.flexible}</legend>
-              <div className="mt-2 flex flex-wrap gap-2.5">
-                {t.flexibleOptions.map((option) => (
-                  <button key={option} type="button" aria-pressed={values.flexible === option} onClick={() => set("flexible", values.flexible === option ? "" : option)} className={chip(values.flexible === option)}>{option}</button>
-                ))}
-              </div>
-            </fieldset>
-          </div>
-        ) : null}
-
-        {current === "contact" ? (
-          <div className="mt-6 grid gap-6">
-            <div>
-              <label htmlFor={`${id}-name`} className={label}>{t.name} <span aria-hidden="true" className="text-teal-600">*</span></label>
-              <input {...field("name")} type="text" required autoComplete="name" value={values.name} onChange={(event) => set("name", event.target.value)} className={input} />
-              {error("name")}
-            </div>
-            <div>
-              <label htmlFor={`${id}-phone`} className={label}>{t.phone} <span aria-hidden="true" className="text-teal-600">*</span></label>
-              <input {...field("phone")} type="tel" required dir="ltr" inputMode="tel" autoComplete="tel" value={values.phone} onChange={(event) => set("phone", event.target.value)} className={`${input} text-right`} />
-              {error("phone")}
-            </div>
-            <div>
-              <label htmlFor={`${id}-email`} className={label}>{t.email}</label>
-              <input {...field("email")} type="email" dir="ltr" autoComplete="email" value={values.email} onChange={(event) => set("email", event.target.value)} className={`${input} text-right`} />
-              {error("email")}
-            </div>
-            <div>
-              <label htmlFor={`${id}-notes`} className={label}>{t.notes}</label>
-              <textarea {...field("notes")} rows={3} value={values.notes} onChange={(event) => set("notes", event.target.value)} className={input} />
-              {error("notes")}
-            </div>
-          </div>
-        ) : null}
-
-        {trapField}
-
-        {current === "type" ? null : current === "contact" ? (
-          <>
-            <button type="submit" disabled={busy} className="btn btn-whatsapp mt-9 w-full !min-h-16 !text-xl disabled:opacity-70">
-              <BrandIcon name="whatsapp" className="size-6" />{busy ? t.sending : button}
-            </button>
-            {note ? <p className="mt-4 text-center leading-relaxed text-slate">{note}</p> : null}
-          </>
-        ) : (
-          <button type="submit" className="btn btn-primary mt-9 w-full !min-h-14 !text-lg">{t.next}<ArrowLeft className="size-5" aria-hidden="true" /></button>
-        )}
-      </form>
-    </div>
+    </form>
   );
 }

@@ -1,0 +1,8 @@
+/* The five categories: an accordion on phones (each panel right after its button); on wide screens the buttons form one
+   row of tabs and the open panel moves under the whole row (it already spans every column). */
+@media (min-width: 48rem) {
+  .panel { order: 1; }
+}
+
+/* The sticky save bar clears the phone home indicator (E4-R1b, same pattern as SiteFooter). */
+.saveBar { padding-block: var(--space-s) max(var(--space-s), env(safe-area-inset-bottom)); }

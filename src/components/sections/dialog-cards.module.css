@@ -1,0 +1,197 @@
+@layer properties, theme, base, components, utilities;
+
+/* Trip and ship cards inside dialogs. Sizes are fluid tokens; the photo px cap comes inline from the image data (D9-4). */
+@layer components {
+  /* Dialog card lists: the dialog body is the container; 1 column, 2 from 40rem, one even gap (no spanning card). */
+  .frame {
+    container: dialog-cards / inline-size;
+  }
+
+  /* The place dialog's own WhatsApp link is its last child; the dialog's wide sticky WhatsApp button (TripDialog) replaces it.
+     shortcut: hidden by position, until DialogTiles drops the in-body link. */
+  .frame > a:last-child { display: none; }
+
+  /* E5b (owner 2026-12-01): portrait photo cards per group, by the dialog body's width: 1 column, 2 from 18rem,
+     3 from 40rem, 4 from 56rem (one even gap, no spanning card). */
+  .list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cube-gap);
+  }
+  @container dialog-cards (min-width: 18rem) { .list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @container dialog-cards (min-width: 40rem) { .list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @container dialog-cards (min-width: 56rem) { .list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+  /* The card: the page photo tiles' look (tile-card.module.css .overlay, tile-grid .row 3/4). The photo covers a fixed
+     3:4 frame, so a small source never shrinks the card. Hover lifts 2px; press scales; transform only. */
+  .tile {
+    position: relative;
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-inner);
+    background: var(--color-navy-900);
+    box-shadow: var(--shadow-card);
+    text-align: start;
+    cursor: pointer;
+    transition: transform var(--duration-micro) var(--ease-out);
+  }
+  @media (any-hover: hover) {
+    .tile:hover { transform: translateY(-2px); border-color: var(--color-gold); }
+  }
+  .tile:active { transform: scale(0.98); }
+  .tilePhoto {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  /* White title and one-line text on the tiles' deep-blue fade (>= 70% under the text: 5.29:1 over a white pixel). */
+  .tileBody {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    display: grid;
+    gap: var(--space-3xs);
+    padding: var(--space-l) var(--space-s) var(--space-s);
+    background: linear-gradient(to top, color-mix(in srgb, var(--color-cream) 70%, transparent) 0, color-mix(in srgb, var(--color-cream) 70%, transparent) calc(100% - var(--space-l)), transparent 100%);
+    color: var(--color-white);
+  }
+  .tileHead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+  }
+  .tileTitle {
+    font-size: var(--text-h4);
+    line-height: var(--text-h4--line-height);
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  .tileText {
+    overflow: hidden;
+    font-size: var(--text-small);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* The arrow points forward: left in RTL, mirrored in an LTR context. */
+  .tileArrow { display: flex; flex-shrink: 0; }
+  .tileArrow:dir(ltr) { transform: scaleX(-1); }
+
+  /* The back control points backward: right in RTL, left in LTR. */
+  .back { justify-self: start; min-block-size: 44px; gap: var(--space-2xs); }
+  .backArrow { display: flex; }
+  .backArrow:dir(rtl) { transform: scaleX(-1); }
+
+  /* View change: a short cross-fade with a small slide toward the reading direction (details forward, the list back). */
+  .view { --view-shift: calc(-1 * var(--space-s)); animation: view-in var(--duration-micro) var(--ease-out); }
+  .view:dir(rtl) { --view-shift: var(--space-s); }
+  .forward { --view-shift: var(--space-s); }
+  .forward:dir(rtl) { --view-shift: calc(-1 * var(--space-s)); }
+  @keyframes view-in {
+    from { opacity: 0; transform: translateX(var(--view-shift)); }
+  }
+
+  /* The details title: under the photo, with the short gold line (E5 S2). */
+  .detailsTitle {
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    font-weight: 800;
+    color: var(--color-mist);
+    text-wrap: balance;
+  }
+  .detailsTitle::after {
+    content: "";
+    display: block;
+    inline-size: var(--space-xl);
+    margin-block-start: var(--space-2xs);
+    border-block-end: 2px solid var(--color-accent-gold);
+  }
+
+  :global(html[data-motion="reduce"]) .tile { transform: none !important; transition: none; }
+  :global(html[data-motion="reduce"]) .view { animation: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .tile { transform: none !important; transition: none; }
+    .view { animation: none; }
+  }
+
+  /* A photo tile (the home "גלו את העולם" tiles, tile-card.module.css .overlay) with the text under it. */
+  .card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2xs);
+  }
+
+  /* The tile: the photo fills it; thin turquoise edge and the card corners, as the home tiles. */
+  .media {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .photo {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    object-fit: cover;
+  }
+
+
+  .english {
+    color: var(--color-muted);
+    font-size: var(--text-small);
+    text-align: start;
+  }
+
+  .more {
+    display: grid;
+    gap: var(--space-2xs);
+  }
+
+  .summary {
+    display: flex;
+    align-items: center;
+    min-block-size: 44px;
+    color: var(--color-gold-light);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  .sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs) var(--space-s);
+  }
+
+  .sources a,
+  .link {
+    color: var(--color-gold-light);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-s);
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+
+  .cta {
+    justify-self: start;
+    margin-block-start: var(--space-2xs);
+  }
+}

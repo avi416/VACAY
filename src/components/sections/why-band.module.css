@@ -1,0 +1,25 @@
+/* The home why-VACAY section (CtaBand with points; owner 2026-11-30: "נמרכז ונסדר קצת יותר טוב"): text on the page, no
+   surface, border or shadow, centred in a ~960px column; one gap between heading, paragraph, checklist and button. */
+.why { display: flex; flex-direction: column; align-items: center; gap: var(--space-m); max-inline-size: 60rem; margin-inline: auto; text-align: center; }
+.title { color: var(--color-ink); font-size: var(--text-h2); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; text-wrap: balance; }
+.text { max-inline-size: 65ch; color: var(--color-muted); font-size: var(--text-lead); line-height: 1.7; text-wrap: pretty; }
+/* A centred block: one column below the md breakpoint, 2x2 from it (48rem, TC-E1-807); equal columns, equal rows. */
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem);
+  grid-auto-rows: 1fr;
+  justify-content: center;
+  gap: var(--space-s) var(--space-l);
+  inline-size: 100%;
+  text-align: start;
+}
+@media (min-width: 48rem) { .list { grid-template-columns: repeat(2, minmax(0, 24rem)); } }
+/* xl (80rem, TC-E1-807): the column beside the FAQ; everything on the start side, one checklist column (too narrow for 2x2) as wide as its longest point, so no point breaks (owner); it still shrinks and wraps if the column cannot hold it. */
+@media (min-width: 80rem) {
+  .why { align-items: flex-start; text-align: start; }
+  .list { grid-template-columns: minmax(0, max-content); justify-content: start; }
+}
+.item { display: flex; align-items: center; gap: var(--space-xs); color: var(--color-ink); font-size: var(--text-body); font-weight: 600; line-height: 1.5; }
+/* A filled turquoise circle with a white check (--color-edge: white on it >= 3:1). */
+.mark { display: grid; flex-shrink: 0; place-items: center; inline-size: 1.75em; block-size: 1.75em; border-radius: 50%; background: var(--color-edge); color: var(--color-white); }
+.mark svg { inline-size: 1em; block-size: 1em; }
