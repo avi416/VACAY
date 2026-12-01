@@ -7,6 +7,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { JSDOM } from "jsdom";
 import createLoader from "./load-source.cjs";
+import { isRemovedImage } from "./removed-images.mjs";
 
 const nextLink = { __esModule: true, default: ({ href, children, ...props }) => createElement("a", { href, ...props, prefetch: undefined }, children) };
 const nextImage = { __esModule: true, default: (props) => createElement("img", { ...props, sizes: undefined }) };
@@ -146,7 +147,8 @@ test("(d) every photo row is a photo the site shows, with an https licence link 
     assert.match(credit.license, /^(CC0|Public domain|CC BY(-SA)? \d\.\d)/i, credit.src);
     assert.match(credit.licenseUrl, /^https:\/\//, credit.src);
     assert.match(credit.sourceUrl, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/, credit.src);
-    assert.ok(existsSync(`public${credit.src}`), credit.src);
+    // E9-B: a photo the cleanup moved to Storage has no local file (tests/removed-images.mjs).
+    assert.ok(isRemovedImage(credit.src) || existsSync(`public${credit.src}`), credit.src);
   }
   assert.equal(photoCredits().some((c) => c.src.startsWith("/images/service-")), false, "the owner's service-* photos replaced the Wikimedia ones");
 });
