@@ -2,10 +2,10 @@
 // An image field (moved from feat/e2-3-admin-ui `ImageField.tsx`): preview, choose a file or drop one, Hebrew alt text,
 // replace and remove after confirmation. The upload itself is the injected `upload` (E4-09 `uploadImage`).
 import { type DragEvent, useId, useRef, useState } from "react";
-import type { ImageRef } from "@/content/shared";
+import type { ManagedImageRef } from "@/lib/content/types";
 import { cn } from "@/lib/styles";
-import { FieldError, smallButton, TextField, useEditor, useFieldIssues } from "./Fields";
-import { getAt, type Path } from "./model";
+import { FieldError, fieldClass, smallButton, useEditor, useFieldIssues } from "./Fields";
+import { getAt, issuePath, type Path } from "./model";
 
 type Props = { path: Path; label: string; optional?: boolean };
 
@@ -16,21 +16,27 @@ export function ImageField({ path, label, optional }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [over, setOver] = useState(false);
-  const image = getAt(data, path) as ImageRef | undefined;
+  const image = getAt(data, path) as ManagedImageRef | undefined;
   const messages = [...(error ? [error] : []), ...useFieldIssues([...path, "src"]), ...useFieldIssues(path)];
+  const altMessages = useFieldIssues([...path, "alt"]);
+  // The rule of missingAlt (schema.ts): alt "" is decorative unless `decorative: false` (a new upload, not described yet).
+  const decorative = image?.alt === "" && image.decorative !== false;
+  // Ticking clears the text (a decorative image has alt=""); unticking leaves an empty, required description.
+  const setDecorative = (on: boolean) => set(path, { ...image, alt: on ? "" : image?.alt ?? "", decorative: on });
 
   async function take(file: File) {
-    if (image && !(await confirm({ title: "להחליף את התמונה?", text: "התמונה החדשה תחליף את הנוכחית. היא תופיע באתר אחרי \"שמירת שינויים\" ו\"פרסום באתר\".", confirm: "החלפת תמונה" }))) return;
+    if (image && !(await confirm({ title: "להחליף את התמונה?", text: "התמונה החדשה תחליף את הנוכחית. היא תופיע באתר אחרי \"שמירה בלי לפרסם\" ו\"פרסום באתר\".", confirm: "החלפת תמונה" }))) return;
     setBusy(true);
     setError(null);
     const result = await upload(file);
     setBusy(false);
     if ("error" in result) { setError(result.error); return; }
     if (image) discardUpload(image.src);
-    // Keeps the list fields of a hero photo (id, order, visible); the credit belongs to the old photo, so it goes.
-    const rest: Partial<ImageRef> = { ...(image ?? { alt: "" }) };
+    // Keeps the list fields of a hero photo (id, order, visible); the credit and the alt text belong to the old photo, so
+    // they go. `decorative: false` + alt "" = not described yet: publish is blocked until there is text or the box is ticked.
+    const rest: Partial<ManagedImageRef> = { ...image };
     delete rest.credit;
-    set(path, { ...rest, src: result.image.src, width: result.image.width, height: result.image.height });
+    set(path, { ...rest, alt: "", decorative: false, src: result.image.src, width: result.image.width, height: result.image.height });
   }
 
   async function remove() {
@@ -76,7 +82,23 @@ export function ImageField({ path, label, optional }: Props) {
       <FieldError id={`${id}-error`} messages={messages} />
       {image && (
         <>
-          <TextField path={[...path, "alt"]} label="תיאור התמונה בעברית" hint="משפט קצר על מה שרואים בתמונה, למי שלא רואה אותה." />
+          <label htmlFor={`${id}-decorative`} className="flex min-h-11 items-center gap-xs text-body font-bold text-mist">
+            <input id={`${id}-decorative`} type="checkbox" className="size-5 accent-teal" checked={decorative} aria-describedby={`${id}-decorative-hint`} onChange={(event) => setDecorative(event.target.checked)} />
+            תמונה דקורטיבית
+          </label>
+          <p id={`${id}-decorative-hint`} className="text-small text-muted">רק כשהכותרת או הטקסט ליד התמונה כבר אומרים מה יש בה. קורא מסך ידלג עליה.</p>
+          {!decorative && (
+            <div className="flex flex-col gap-3xs">
+              <label htmlFor={`${id}-alt`} className="text-body font-bold text-mist">תיאור התמונה בעברית (חובה לפרסום)</label>
+              <p id={`${id}-alt-hint`} className="text-small text-muted">משפט קצר על מה שרואים בתמונה, למי שלא רואה אותה.</p>
+              <input
+                id={`${id}-alt`} name={issuePath([...path, "alt"])} type="text" value={image.alt ?? ""} aria-required="true" className={fieldClass}
+                aria-invalid={altMessages.length ? true : undefined} aria-describedby={[`${id}-alt-hint`, altMessages.length && `${id}-alt-error`].filter(Boolean).join(" ")}
+                onChange={(event) => set([...path, "alt"], event.target.value)}
+              />
+              <FieldError id={`${id}-alt-error`} messages={altMessages} />
+            </div>
+          )}
           {optional && <button type="button" className={cn(smallButton, "self-start")} onClick={() => void remove()}>הסרת תמונה<span className="sr-only">: {label}</span></button>}
         </>
       )}

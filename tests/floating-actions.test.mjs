@@ -67,28 +67,25 @@ test("A11Y-6 axe best-practice `region`: no content outside a landmark", async (
   }
 });
 
-test("the floating cluster hides only while scrolling down, away from the page top and end", () => {
-  const { shouldHide, IDLE_RETURN_MEDIA } = createLoader()("src/components/layout/FloatingActions.tsx");
-  assert.equal(IDLE_RETURN_MEDIA, "(min-width: 52em)", "the idle return is desktop-only");
-  assert.match(readFileSync("src/components/layout/FloatingActions.tsx", "utf8"), /if \(window\.matchMedia\(IDLE_RETURN_MEDIA\)\.matches\) idle = window\.setTimeout/, "below 52em no idle timer is set");
-  const at = (y, lastY, hidden = false) => shouldHide({ y, lastY, viewport: 800, height: 4000, hidden });
-  assert.equal(at(600, 0), true, "down in the middle hides");
-  assert.equal(at(400, 600, true), false, "up shows");
-  assert.equal(at(50, 0), false, "the top 100px stay visible");
-  assert.equal(at(3200, 3000), false, "the page end shows it");
-  assert.equal(at(602, 600, true), true, "jitter keeps the state");
-  assert.equal(at(602, 600, false), false, "jitter keeps the state");
+// updated 2026-12-01: owner - "אין צורך שהצפים יעלמו בגלילה": the cluster never hides on scroll.
+test("the floating cluster stays visible while scrolling: no scroll listener, no hide rule", () => {
+  const source = readFileSync("src/components/layout/FloatingActions.tsx", "utf8");
+  const css = readFileSync("src/components/layout/floating-actions.module.css", "utf8");
+  assert.equal(createLoader()("src/components/layout/FloatingActions.tsx").shouldHide, undefined, "no hide rule is exported");
+  assert.doesNotMatch(source, /addEventListener\("scroll"|requestAnimationFrame|data-hidden/, "nothing hides the cluster on scroll");
+  assert.doesNotMatch(css, /data-hidden|opacity: 0/, "no hidden state in the CSS");
+  // The footer still keeps room for the always-visible cluster, so its last links are never covered.
+  assert.match(css, /\[data-site-frame\] > :last-child\)\s*\{\s*padding-block-end: calc\(var\(--space-s\) \+ 2\.625rem/);
 });
 
 // updated 2026-12-01: owner - a11y button left, WhatsApp right, both larger
-test("split corners: WhatsApp at the start (right), accessibility at the end (left), one cluster visible on keyboard focus", () => {
+test("split corners: WhatsApp at the start (right), accessibility at the end (left), one cluster, always visible", () => {
   const css = readFileSync("src/components/layout/floating-actions.module.css", "utf8");
   assert.match(css, /\.cluster\s*\{[^}]*position: fixed;[^}]*inset-inline-start[^}]*inset-inline-end/);
   assert.doesNotMatch(css.match(/\.cluster\s*\{([^}]+)\}/)[1], /flex-direction: column/, "one row, not a stack");
   assert.match(css, /\.accessibility\s*\{\s*margin-inline-start: auto;/, "the accessibility toggle is pushed to the end corner");
   assert.match(css, /\.panel\s*\{[^}]*inset-inline-end: 0;/, "the panel opens from the end corner");
   assert.doesNotMatch(css, /\b(left|right)\s*:/, "logical properties only");
-  assert.match(css, /\.cluster\[data-hidden\]:not\(:focus-within\)\s*\{[^}]*transform:[^}]*opacity: 0/);
   assert.doesNotMatch(css, /transition:[^;]*(width|height|top|bottom|margin)/, "only transform and opacity animate");
   // Same size for both circles: one .control rule sets the box; no control-specific rule may change size, border width or shadow.
   const control = css.match(/\n\.control\s*\{([^}]+)\}/)[1];

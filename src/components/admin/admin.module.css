@@ -1,8 +1,74 @@
-/* The five categories: an accordion on phones (each panel right after its button); on wide screens the buttons form one
-   row of tabs and the open panel moves under the whole row (it already spans every column). */
-@media (min-width: 48rem) {
-  .panel { order: 1; }
-}
-
 /* The sticky save bar clears the phone home indicator (E4-R1b, same pattern as SiteFooter). */
 .saveBar { padding-block: var(--space-s) max(var(--space-s), env(safe-area-inset-bottom)); }
+
+/* Phones (2026-12-01): container queries, not breakpoints. The header stays one row: the title shrinks between the
+   type tokens and never wraps; under ~30rem the two actions are icon-only, their text kept as visually hidden text. */
+.header { container: admin-header / inline-size; }
+.headerTitle {
+  font-size: clamp(var(--text-small), 4.2cqi, var(--text-h4));
+  line-height: var(--text-h4--line-height);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@container admin-header (max-width: 30rem) {
+  .headerRow { column-gap: var(--space-2xs); }
+  .headerLogo { block-size: 1.75rem; }
+  .headerAction { min-inline-size: 44px; padding-inline: 0; justify-content: center; }
+  .headerLabel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The bottom bar on phones: one short status line (ellipsis; the live region still holds the full text), then the two
+   buttons side by side, half each. The empty notice slot takes no gap there. Wide: the original one row. */
+.saveBar { container: admin-bar / inline-size; }
+.barRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s); }
+.barStatus { flex: 1 1 12rem; min-inline-size: 0; }
+@container admin-bar (max-width: 40rem) {
+  .barInner { row-gap: 0; }
+  .barNotice:not(:empty) { margin-block-end: var(--space-xs); }
+  .barRow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2xs) var(--space-xs); }
+  .barStatus {
+    grid-column: 1 / -1;
+    font-size: var(--text-small);
+    line-height: var(--text-small--line-height);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* One line per label: a fluid font down to --text-small and tight inline padding. */
+  .barRow > button {
+    inline-size: auto; /* the shared button is fit-content; here each takes its half */
+    min-block-size: 44px;
+    padding-inline: var(--space-3xs);
+    column-gap: var(--space-3xs);
+    font-size: clamp(var(--text-small), 4cqi, var(--text-nav));
+    white-space: nowrap;
+  }
+}
+
+/* A search result's field (AdminSearch): an outline that fades out. Reduced motion: no animation, the outline stays
+   still until AdminSearch removes the class. */
+.found { position: relative; }
+.found::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-3xs));
+  border-radius: var(--radius-media);
+  outline: 3px solid var(--color-teal);
+  pointer-events: none;
+  animation: found-fade 2.4s ease-in forwards;
+}
+@keyframes found-fade {
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .found::after { animation: none; }
+}

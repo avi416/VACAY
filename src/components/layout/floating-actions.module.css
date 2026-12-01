@@ -10,16 +10,8 @@
   align-items: flex-end;
   gap: var(--space-2xs);
   pointer-events: none;
-  transition: transform 200ms ease-out, opacity 200ms ease-out;
 }
 .cluster > * { pointer-events: auto; }
-/* Hidden while reading downwards (data-hidden from the scroll listener), but never while it holds keyboard focus.
-   Reduced motion (OS or data-motion) drops the transition globally, so it then appears and disappears at once. */
-.cluster[data-hidden]:not(:focus-within) {
-  transform: translateY(calc(100% + var(--space-s) + env(safe-area-inset-bottom)));
-  opacity: 0;
-  transition-timing-function: ease-in;
-}
 /* The last block of the page (footer, or main on /legal) keeps room for the visible cluster at the page end:
    one row of 42px controls + a gap + the corner offset. */
 :global(body):has(.cluster) :global([data-site-frame] > :last-child) {

@@ -54,20 +54,8 @@ function readStored(): Settings {
   }
 }
 
-const TOP_ZONE = 100;
-const IDLE_MS = 1500;
-const JITTER = 4;
-export const IDLE_RETURN_MEDIA = "(min-width: 52em)";
-
-/** Scroll rule for the floating cluster: hidden only while reading downwards, away from the page's top and end. */
-export function shouldHide({ y, lastY, viewport, height, hidden }: { y: number; lastY: number; viewport: number; height: number; hidden: boolean }): boolean {
-  if (y < TOP_ZONE || y + viewport >= height - 2) return false;
-  if (y - lastY > JITTER) return true;
-  if (lastY - y > JITTER) return false;
-  return hidden;
-}
-
-/** Owner 2026-12-01: WhatsApp (when a number exists) in the bottom-right corner (inline start), the accessibility panel in the bottom-left (inline end). */
+/** Owner 2026-12-01: the cluster stays visible while scrolling (no hide-on-scroll).
+    Owner 2026-12-01: WhatsApp (when a number exists) in the bottom-right corner (inline start), the accessibility panel in the bottom-left (inline end). */
 export function FloatingActions({ whatsappHref }: { whatsappHref?: string } = {}) {
   const [open, setOpen] = useState(false);
   const [settings, setSettings] = useState<Settings>(empty);
@@ -75,8 +63,6 @@ export function FloatingActions({ whatsappHref }: { whatsappHref?: string } = {}
   const rootRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const clusterRef = useRef<HTMLDivElement>(null);
-  const openRef = useRef(open);
   const close = useCallback(() => { setOpen(false); toggleRef.current?.focus(); }, []);
   const isAdmin = useSitePathname().startsWith("/admin"); // the admin screen has its own controls
 
@@ -87,35 +73,6 @@ export function FloatingActions({ whatsappHref }: { whatsappHref?: string } = {}
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSettings(stored);
   }, []);
-
-  // One passive listener, at most one rAF per frame; toggles data-hidden directly instead of re-rendering on scroll.
-  useEffect(() => {
-    const cluster = clusterRef.current;
-    if (!cluster) return;
-    let lastY = window.scrollY;
-    let frame = 0;
-    let idle = 0;
-    const setHidden = (hidden: boolean) => cluster.toggleAttribute("data-hidden", hidden && !openRef.current);
-    const measure = () => {
-      frame = 0;
-      const y = window.scrollY;
-      setHidden(shouldHide({ y, lastY, viewport: window.innerHeight, height: document.documentElement.scrollHeight, hidden: cluster.hasAttribute("data-hidden") }));
-      lastY = y;
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-      window.clearTimeout(idle);
-      // Narrow screens: no idle return, it would land on content the reader stopped on.
-      if (window.matchMedia(IDLE_RETURN_MEDIA).matches) idle = window.setTimeout(() => setHidden(false), IDLE_MS);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(frame); window.clearTimeout(idle); };
-  }, []);
-
-  useEffect(() => {
-    openRef.current = open;
-    if (open) clusterRef.current?.removeAttribute("data-hidden");
-  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -144,7 +101,7 @@ export function FloatingActions({ whatsappHref }: { whatsappHref?: string } = {}
   if (isAdmin) return null;
   return (
     // WhatsApp first, accessibility second: DOM order follows the RTL reading order, right corner then left corner.
-    <div ref={clusterRef} className={styles.cluster}>
+    <div className={styles.cluster}>
       {whatsappHref ? (
         // A11Y-6: a named landmark, so the floating link is not stray content (axe `region`).
         <aside aria-label={WHATSAPP_LABEL}>

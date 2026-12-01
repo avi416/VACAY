@@ -6,12 +6,14 @@ import type { ContentKey, ContentMap } from "@/lib/content/types";
 
 export type ActionError =
   | "unauthorized" | "invalid" | "conflict" | "read_only" | "unavailable" | "rate_limited" | "forbidden_origin" | "no_draft"
-  | "type" | "size" | "dimensions" | "not_available" | "network"
+  | "type" | "size" | "dimensions" | "not_available" | "network" | "not_found"
   | "heic"; // client-only: a HEIC photo this browser cannot open (UPL-01 amendment 2026-11-30)
 
 export type Failure = { ok: false; error: ActionError; issues?: ContentIssue[] };
 export type Result<T extends object = object> = ({ ok: true } & T) | Failure;
 export type UploadedImage = { src: string; width: number; height: number };
+/** U-M: one earlier published copy of a key (repository listHistoryFrom); `date` is ISO. */
+export type HistoryItem = { version: number; date: string };
 
 export type AdminActions = {
   /** `baseVersion`: DraftView.version from getDraft, then the `version` of the last successful write; a mismatch is `conflict`. */
@@ -24,6 +26,10 @@ export type AdminActions = {
   logout: () => Promise<void>;
   /** Refreshes the 30-minute idle stamp and nothing else (E4-R4); called only while the owner edits. */
   keepAlive: () => Promise<Result>;
+  /** U-M: the key's earlier published copies, newest first (no data). */
+  listVersions: (key: ContentKey) => Promise<Result<{ versions: HistoryItem[] }>>;
+  /** U-M: one earlier copy -> the draft (never published); `baseVersion` as in saveDraft. */
+  restoreVersion: (key: ContentKey, version: number, baseVersion: number) => Promise<Result<{ version: number }>>;
 };
 
 /** `unavailable`: a temporary infrastructure failure on the server. */
@@ -46,13 +52,16 @@ export const stubActions: AdminActions = {
   deleteImage: async () => ({ ok: true }),
   logout: async () => {},
   keepAlive: async () => ({ ok: true }),
+  listVersions: async () => ({ ok: true, versions: [] }),
+  restoreVersion: async (_key, _version, baseVersion) => ({ ok: true, version: baseVersion + 1 }),
 };
 
 /** Hebrew text for every failure code; no technical terms (owner rule E4-10). */
 export const ERROR_TEXT: Record<ActionError, string> = {
   unauthorized: "פג הזמן של הכניסה. צריך להיכנס שוב.",
   invalid: "יש שדות שצריך לתקן. הם מסומנים ליד כל שדה.",
-  conflict: "התוכן השתנה בינתיים ממקום אחר. צריך לרענן את העמוד, ושינויים שלא נשמרו יימחקו.",
+  // 2026-12-01 P-D7: the parallel admin's wording.
+  conflict: "מישהו אחר שמר שינויים בזמן שערכתם. צריך לרענן את העמוד כדי לראות את הגרסה העדכנית, ואז לערוך שוב.",
   read_only: "הניהול עדיין לא הופעל, ולכן אי אפשר לשמור.",
   unavailable: "הפעולה לא הצליחה כרגע. נסו שוב בעוד כמה דקות.",
   rate_limited: "הגעתם למספר השמירות המרבי לשעה. נסו שוב מאוחר יותר.",
@@ -63,5 +72,6 @@ export const ERROR_TEXT: Record<ActionError, string> = {
   size: "התמונה גדולה מדי גם אחרי הקטנה. נסו תמונה קטנה יותר.",
   dimensions: "מידות התמונה גדולות מדי. נסו תמונה קטנה יותר.",
   not_available: "העלאת תמונות עדיין לא זמינה.",
+  not_found: "הגרסה הזאת כבר לא שמורה. רעננו את העמוד כדי לראות את הגרסאות שנשארו.",
   network: "אין חיבור. בדקו את החיבור לאינטרנט ונסו שוב.",
 };

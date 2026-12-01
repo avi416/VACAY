@@ -40,6 +40,16 @@ test("/#about: the intro heading, both paragraphs and one real photo not shown e
   assert.ok(photos[0].compareDocumentPosition(about.querySelector("p")) & 4, "the photo precedes the text");
   assert.equal(photos[0].parentElement, about.querySelector("p").parentElement.parentElement, "photo and text share one row");
   assert.match(photos[0].parentElement.className, /\bflex-wrap\b/);
+  // updated 2026-12-01: owner - the heading sits beside the photo, inside the text column above the paragraphs;
+  // the photo precedes both (inline start in RTL, first when wrapped) and is a bit larger (24rem).
+  const heading = about.querySelector("h2#about-title");
+  assert.equal(about.getAttribute("aria-labelledby"), "about-title");
+  assert.equal(heading.parentElement, about.querySelector("p").parentElement, "the heading is inside the text column");
+  assert.ok(photos[0].compareDocumentPosition(heading) & 4, "the photo precedes the heading");
+  assert.ok(heading.compareDocumentPosition(about.querySelector("p")) & 4, "the heading precedes the text");
+  assert.match(photos[0].className, /\bmax-w-\[24rem\]/);
+  // updated 2026-12-01: images are served unoptimized (no srcset/sizes in the HTML), so the sizes hint is checked in the source.
+  assert.ok(readFileSync("src/app/page.tsx", "utf8").includes('sizes="(max-width: 28rem) 100vw, 24rem"'), "the about sizes hint");
   // updated 2026-12-01: owner - the about photo is smaller and rounded like the other photos (still no border/shadow/breakpoint).
   assert.match(photos[0].className, /\brounded-card\b/, "rounded like the other photos");
   assert.doesNotMatch(photos[0].className, /(\bborder|\bshadow|\bring-|\b(md|xl|lg|sm):)/, "no border or shadow, no breakpoint");

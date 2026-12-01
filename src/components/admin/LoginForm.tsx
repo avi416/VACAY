@@ -28,7 +28,7 @@ export function LoginForm({ action = loginAction }: { action?: LoginAction }) {
   }, [state, router]);
 
   return (
-    <form action={submit} className="flex flex-col gap-s rounded-card bg-(--cube-surface) p-m">
+    <form action={submit} className="flex flex-col gap-s text-start">
       <div className="flex flex-col gap-3xs">
         <label htmlFor={`${id}-email`} className="text-body font-bold text-mist">אימייל</label>
         <input
@@ -44,7 +44,7 @@ export function LoginForm({ action = loginAction }: { action?: LoginAction }) {
         />
       </div>
       <p id={`${id}-error`} role="alert" className="text-body font-bold text-danger">{error}</p>
-      <button type="submit" disabled={pending} className={buttonClass("primary", "self-start", "compact")}>{pending ? "נכנסים…" : "כניסה"}</button>
+      <button type="submit" disabled={pending} className={buttonClass("primary", "mt-xs w-full", "compact")}>{pending ? "נכנסים…" : "כניסה לניהול"}</button>
     </form>
   );
 }

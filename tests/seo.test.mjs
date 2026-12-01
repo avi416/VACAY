@@ -83,6 +83,8 @@ test("all sitemap pages render their own canonical, metadata and structured data
     assert.ok(schemas.some((data) => data["@graph"]?.some((node) => [node["@type"]].flat().includes("TravelAgency"))));
     // design-spec v2.2 S6: no floating "back to home" button on any page.
     assert.doesNotMatch(html, /data-page-return/);
+    // PR-2 U-N: the defaults hold no Search Console token, so no verification tag (content-alt.test.mjs checks the mapping).
+    assert.doesNotMatch(html, /google-site-verification/);
   });
 });
 
@@ -119,16 +121,17 @@ test("unpublished and unknown pages are not indexable", async () => {
   }
 });
 
-test("A11Y-4 + four pages: /accessibility, /about and /destinations are the only redirects, each a 308", async () => {
+// updated 2026-12-01: + /privacy -> /legal#privacy-policy (comparison N3, as in the parallel project).
+test("A11Y-4 + four pages: /accessibility, /privacy, /about and /destinations are the only redirects, each a 308", async () => {
   // Owner 2026-11-30: /about is the home #about section, /destinations the /vacations inspiration row.
-  for (const [from, to] of [["/accessibility", "/legal#accessibility-statement"], ["/about", "/#about"], ["/destinations", "/vacations#inspiration"]]) {
+  for (const [from, to] of [["/accessibility", "/legal#accessibility-statement"], ["/privacy", "/legal#privacy-policy"], ["/about", "/#about"], ["/destinations", "/vacations#inspiration"]]) {
     const response = await fetch(`${origin}${from}`, { redirect: "manual" });
     assert.equal(response.status, 308, from);
     assert.equal(response.headers.get("location"), to, from);
   }
   const { readFileSync } = await import("node:fs");
   const config = readFileSync("next.config.ts", "utf8");
-  assert.equal(config.match(/source: "[^"]+", destination:/g)?.length, 3, "exactly three redirect rules");
+  assert.equal(config.match(/source: "[^"]+", destination:/g)?.length, 4, "exactly four redirect rules");
   assert.equal((await fetch(`${origin}/legal`, { redirect: "manual" })).status, 200, "the target is not redirected");
 });
 

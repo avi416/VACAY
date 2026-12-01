@@ -8,7 +8,6 @@ import { israelPlaceholder } from "@/content/dialogs/vacation-israel";
 import { dialog as beach } from "@/content/dialogs/vacation-beach";
 import { dialog as ski } from "@/content/dialogs/vacation-ski";
 import { heroPhotos } from "@/content/home";
-import { servicePhotos } from "@/content/vacations";
 
 /** Unsplash License: free commercial use, no attribution required; the record satisfies the licence check (U4-7). */
 const unsplash = (id: string): Credit => ({
@@ -73,16 +72,10 @@ export const homeTilePhotos: Record<string, ImageRef> = {
 /** Owner 2026-12-01: the home "two worlds" pair (decorative): a beach, then a cruise ship. */
 export const worldsPhotos: [ImageRef, ImageRef] = [owner("category-beach"), owner("route-caribbean")];
 
-/** Owner 2026-12-01: the home everything-for-the-trip tiles, keyed by tile id. Flights: the owner's AI hero slide (a plane
-    over a bay, no third-party licence); car and transfers keep their Wikimedia credits; ski keeps its dialog photo. */
-export const homeServicePhotos: Record<string, ImageRef> = {
-  flights: { src: "/images/hero/home-slide-6.webp", width: 1672, height: 941, alt: "", credit: OWNER },
-  hotels: owner("inspiration-boutique"),
-  "car-rental": servicePhotos["השכרת רכב"],
-  transfers: servicePhotos["העברות"],
-  events: owner("category-event"),
-  ski: ski.cards[0].image,
-};
+// Owner 2026-12-01: the six trip-service tiles use the owner photos (3:4), keyed by tile id.
+export const homeServicePhotos: Record<string, ImageRef> = Object.fromEntries(
+  ["flights", "hotels", "car-rental", "transfers", "events", "ski"].map((id) => [id, owner(`service-${id}`)]),
+);
 
 /** "חופשות בארץ" on /vacations, keyed by tile id (owner photos 2026-12-01); the dialog cards keep their own images. */
 export const israelPhotos: Record<string, ImageRef> = Object.fromEntries(

@@ -30,7 +30,7 @@ export const heroPhotos = [
 ] satisfies ImageRef[];
 
 export const homeFeatures: { title: string; logo: "vacay" | "cruises"; action: Link }[] = [
-  { title: "חופשות בעולם", logo: "vacay", action: { label: "לכל היעדים", href: "/vacations" } },
+  { title: "חופשות בארץ ובעולם", logo: "vacay", action: { label: "לכל היעדים", href: "/vacations" } },
   { title: "עולם הקרוזים", logo: "cruises", action: { label: "לכל ההפלגות", href: "/cruises" } },
 ];
 

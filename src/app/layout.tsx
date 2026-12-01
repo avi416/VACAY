@@ -10,18 +10,22 @@ import { getPublished } from "@/lib/content";
 import { buildWhatsappUrl } from "@/lib/whatsapp";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationJsonLd } from "@/lib/structured-data";
-import { defaultTitle, robotsMetadata, socialImage } from "@/lib/seo";
+import { defaultTitle, robotsMetadata, siteVerification, socialImage } from "@/lib/seo";
 import { ScrollPosition } from "@/components/layout/ScrollPosition";
 import { googleSans } from "./fonts";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: { default: defaultTitle, template: `%s | ${site.name}` },
-  description: site.description,
-  robots: robotsMetadata,
-  openGraph: { type: "website", locale: "he_IL", siteName: site.name, title: defaultTitle, description: site.description, images: [socialImage] },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getPublished("settings");
+  return {
+    metadataBase: new URL(site.url),
+    title: { default: defaultTitle, template: `%s | ${site.name}` },
+    description: site.description,
+    robots: robotsMetadata,
+    verification: siteVerification(seo.googleVerification),
+    openGraph: { type: "website", locale: "he_IL", siteName: site.name, title: defaultTitle, description: site.description, images: [socialImage] },
+  };
+}
 
 export const viewport: Viewport = {
   // tokens.json colors.ground (palette v5 H9). Metadata needs a literal, not a CSS variable.

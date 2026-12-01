@@ -37,6 +37,8 @@ export const WHATSAPP = /^972\d{8,9}$/;
 export const PHONE_DISPLAY = /^\+?[0-9][0-9 ()-]{6,18}$/;
 export const SEO_TITLE_MAX = 70;
 export const SEO_DESCRIPTION_MAX = 170;
+/** The `content` token of Google's `<meta name="google-site-verification">` (PR-2 U-N). */
+export const GOOGLE_VERIFICATION = /^[A-Za-z0-9_-]{20,100}$/;
 export const HERO_IMAGES_MAX = 8;
 /** Trusted repo logos only (not uploads): the cruise line marks ship as SVG. */
 export const LOGO_SVG_SRC = /^\/images\/cruise-lines\/[a-z0-9_-]+\.svg$/;
@@ -224,10 +226,12 @@ const windowGroups = (dialog: Check): Check => (value, path, issues) => {
 function collections(options: ValidateOptions): Record<ContentKey, Check> {
   const credit = obj({ author: title, license: str(0, TITLE_MAX) }, { licenseUrl: url, sourceUrl: url });
   const imageFields = { src: imageSrc(options), alt: str(0, TEXT_MAX), width: int(1, 4000), height: int(1, 4000) };
-  const image = obj(imageFields, { credit });
+  // `decorative`: the editor's "תמונה דקורטיבית" choice (see missingAlt); optional, so stored docs stay valid.
+  const imageOptional = { credit, decorative: bool };
+  const image = obj(imageFields, imageOptional);
   const logoSrc: Check = (value, path, issues) =>
     typeof value === "string" && LOGO_SVG_SRC.test(value) ? value : imageSrc(options)(value, path, issues);
-  const logo = obj({ ...imageFields, src: logoSrc });
+  const logo = obj({ ...imageFields, src: logoSrc }, { decorative: bool });
   const dialogId = str(1, 80, /^(vacation|country|cruise|region)-[a-z0-9-]{1,60}$/, "מזהה חלון לא תקין");
   // E6 U-B §2.1: a window holds groups -> entries; `ctaTopic` per entry replaces the dialog `request` (E6-D5).
   const entryFields = { titleHe: title, summary: str(1, SUMMARY_MAX) };
@@ -254,7 +258,10 @@ function collections(options: ValidateOptions): Record<ContentKey, Check> {
         phoneDisplay: str(1, 20, PHONE_DISPLAY, "טלפון להצגה: ספרות, רווחים, מקפים וסוגריים בלבד"),
         whatsappGreeting: str(1, 300),
         footerText: title,
-        seo: obj({ home: seo, vacations: seo, cruises: seo, contact: seo }),
+        seo: obj(
+          { home: seo, vacations: seo, cruises: seo, contact: seo },
+          { googleVerification: str(20, 100, GOOGLE_VERIFICATION, "קוד אימות של Google: אותיות באנגלית, ספרות, מקף וקו תחתון (20–100 תווים)") },
+        ),
       },
       { social: obj({}, { facebook: url, instagram: url, tiktok: url, youtube: url }) },
     ),
@@ -262,7 +269,7 @@ function collections(options: ValidateOptions): Record<ContentKey, Check> {
       hero: obj({
         title: heroTitle,
         subtitle: title,
-        images: visibleGrid(arr(listItem(imageFields, { credit }), 1, "צריך לפחות תמונה אחת", HERO_IMAGES_MAX)),
+        images: visibleGrid(arr(listItem(imageFields, imageOptional), 1, "צריך לפחות תמונה אחת", HERO_IMAGES_MAX)),
       }),
       about: obj({ title, paragraphs: textList }),
       why: obj({ title, text, points: arr(title, 0) }),
@@ -319,6 +326,22 @@ function pages(image: Check): Record<"homePage" | "vacationsPage" | "cruisesPage
       quick: obj({ title, topics: visibleList(listItem({ label: title })) }, { intro: text }),
     }),
   };
+}
+
+/**
+ * PR-2 U-N, the alt rule, checked on publish only (drafts may be incomplete). An image is an object with a string `src`.
+ * - informative: `alt` has non-blank text;
+ * - decorative: `alt` is exactly "" and `decorative` is not false. `decorative: true` is the editor's checkbox; a stored
+ *   `alt: ""` without the flag (the defaults, older docs) counts as decorative, so no existing doc becomes invalid.
+ * Blocked: `alt` missing, whitespace-only, or "" with `decorative: false` (a new upload starts that way, ImageField).
+ */
+export function missingAlt(data: unknown, path = ""): ContentIssue[] {
+  if (!data || typeof data !== "object") return [];
+  if (Array.isArray(data)) return data.flatMap((item, index) => missingAlt(item, `${path}[${index}]`));
+  const node = data as Record<string, unknown>;
+  const hasAlt = (typeof node.alt === "string" && node.alt.trim() !== "") || (node.alt === "" && node.decorative !== false);
+  const own = typeof node.src === "string" && !hasAlt ? [{ path: join(path, "alt"), message: `חסר טקסט חלופי לתמונה: ${path || "(שורש)"}` }] : [];
+  return [...own, ...Object.entries(node).flatMap(([key, value]) => missingAlt(value, join(path, key)))];
 }
 
 /** The single entry point: every read from an external provider and every write goes through it. */

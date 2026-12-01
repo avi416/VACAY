@@ -83,16 +83,19 @@ async function inBrowser(element, run) {
 
 const buttons = (doc, text) => [...doc.querySelectorAll("button")].filter((button) => !button.closest("dialog") && button.textContent.startsWith(text));
 
-test("each page key has its editor mounted in a tab", async () => {
+// updated 2026-12-01 (P-D7): the tabs became area tiles on a start screen; "חזרה למסך הראשי" goes back.
+const tile = (doc, label) => [...doc.querySelectorAll("li > button")].find((b) => b.querySelector("span span")?.textContent === label);
+
+test("each page key has its editor mounted in its area", async () => {
   await inBrowser(createElement(AdminScreen, { initial: defaults, actions: stubActions }), async (window, act) => {
     const doc = window.document;
-    for (const [key, tab] of Object.entries(TABS)) {
-      const button = [...doc.querySelectorAll("h2 > button")].find((b) => b.textContent.replace(/[−+]$/, "") === tab);
-      assert.ok(button, `a "${tab}" tab`);
+    for (const [key, area] of Object.entries(TABS)) {
+      const button = tile(doc, area);
+      assert.ok(button, `a "${area}" tile`);
       await act(async () => button.click());
-      assert.equal(button.getAttribute("aria-expanded"), "true");
-      const panelEl = doc.getElementById(button.getAttribute("aria-controls"));
-      assert.ok(panelEl.querySelector(`[name^="${key}."]`), `the ${key} editor is in the "${tab}" tab`);
+      assert.equal(doc.querySelector("h1").textContent, area);
+      assert.ok(doc.querySelector(`[name^="${key}."]`), `the ${key} editor is in the "${area}" area`);
+      await act(async () => buttons(doc, "חזרה למסך הראשי")[0].click());
     }
   });
 });
@@ -102,16 +105,19 @@ test("adding, editing and hiding a topic saves a contactPage doc that passes the
   const actions = { ...stubActions, saveDraft: async (key, value, base) => { calls.push([key, value]); return { ok: true, version: base + 1 }; } };
   await inBrowser(createElement(AdminScreen, { initial: defaults, actions }), async (window, act) => {
     const doc = window.document;
-    const tab = [...doc.querySelectorAll("h2 > button")].find((b) => b.textContent.replace(/[−+]$/, "") === "צור קשר");
-    await act(async () => tab.click());
+    await act(async () => tile(doc, "צור קשר").click());
     await act(async () => buttons(doc, "הוספת נושא")[0].click());
     const topics = defaults.contactPage.quick.topics.length;
     const input = doc.querySelector(`[name="contactPage.quick.topics[${topics}].label"]`);
     assert.ok(input, "the new topic opens with its field");
     const setValue = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
     await act(async () => { setValue.call(input, "ירח דבש"); input.dispatchEvent(new window.Event("input", { bubbles: true })); });
-    await act(async () => buttons(doc, "הסתרה מהאתר").find((b) => b.textContent.endsWith(`: ${defaults.contactPage.quick.topics[0].label}`)).click());
-    await act(async () => buttons(doc, "שמירת שינויים")[0].click());
+    // updated 2026-12-01 (P-D7): hiding is a "הסתרה מהאתר" checkbox inside the opened row.
+    const first = defaults.contactPage.quick.topics[0].label;
+    await act(async () => buttons(doc, `1. ${first}`)[0].click());
+    const hide = [...doc.querySelectorAll("label")].find((label) => label.textContent === `הסתרה מהאתר: ${first}`);
+    await act(async () => doc.getElementById(hide.htmlFor).click());
+    await act(async () => buttons(doc, "שמירה בלי לפרסם")[0].click());
   });
   assert.equal(calls.length, 1);
   const [key, value] = calls[0];

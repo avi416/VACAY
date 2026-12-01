@@ -1,7 +1,8 @@
 // The content layer core (architecture-E4 §4): the provider contract, the errors, and the read/draft/publish rules.
 // No Next imports: `index.ts` wires the cache and revalidation; tests drive these functions with any provider.
 import { defaults, toGroups, toShips, type CardsDialog } from "./defaults";
-import { DOC_MAX_BYTES, SCHEMA_VERSION, SUMMARY_MAX, validateDoc, type ContentIssue } from "./schema";
+import { HISTORY_KEEP, historyItem, type HistoryEntry, type HistoryItem } from "./history";
+import { DOC_MAX_BYTES, missingAlt, SCHEMA_VERSION, SUMMARY_MAX, validateDoc, type ContentIssue } from "./schema";
 import type { ContentDoc, ContentKey, ContentMap } from "./types";
 
 export type ProviderName = "default" | "local" | "firebase";
@@ -12,8 +13,13 @@ export interface ContentRepository {
   /** null = this collection was never managed -> use defaults. Throws ContentError("unavailable") on I/O failure.
    *  The value is not trusted: `readDoc` validates it. */
   get<K extends ContentKey>(key: K): Promise<ContentDoc<K> | null>;
-  /** Throws ContentError("conflict") when the stored version !== baseVersion. Returns the new version. */
-  put<K extends ContentKey>(key: K, doc: ContentDoc<K>, baseVersion: number): Promise<number>;
+  /** Throws ContentError("conflict") when the stored version !== baseVersion. Returns the new version.
+   *  `history` (publish only): stored, and the key's history pruned to HISTORY_KEEP, in the same atomic write. */
+  put<K extends ContentKey>(key: K, doc: ContentDoc<K>, baseVersion: number, history?: HistoryEntry<K>): Promise<number>;
+  /** The key's stored history entries, any order, untrusted (`version` and `publishedAt` are enough). Absent = none. */
+  listHistory?(key: ContentKey): Promise<unknown[]>;
+  /** One stored history entry, untrusted; null = none. */
+  getHistory?(key: ContentKey, version: number): Promise<unknown>;
 }
 
 /** `unavailable` and `invalid` fall back; `not_configured` is loud; the rest go back to the admin as a result. */
@@ -146,6 +152,7 @@ async function write<K extends ContentKey>(
   key: K,
   baseVersion: number,
   next: (doc: ContentDoc<K>, now: string) => Pick<ContentDoc<K>, "published" | "draft">,
+  keepHistory = false,
 ): Promise<number> {
   if (!repo.writable) throw new ContentError("read_only");
   const current = (await readForAdmin(repo, key)).doc ?? { schemaVersion: SCHEMA_VERSION[key], key, version: 0, published: null, draft: null };
@@ -153,20 +160,69 @@ async function write<K extends ContentKey>(
   const candidate = { ...current, ...next(current, new Date().toISOString()), version: baseVersion + 1 };
   const result = validateDoc(key, candidate, validateOptions(repo));
   if (!result.ok) throw new ContentError("invalid", `content ${key} is invalid`, result.issues);
-  return repo.put(key, result.doc, baseVersion);
+  // U-L: the copy this publish replaces (validated, upgraded); put() stores it with the doc or not at all.
+  const history: HistoryEntry<K> | undefined =
+    keepHistory && current.published
+      ? { schemaVersion: SCHEMA_VERSION[key], key, version: baseVersion, publishedAt: current.published.updatedAt, published: current.published }
+      : undefined;
+  return repo.put(key, result.doc, baseVersion, history);
 }
 
 export const saveDraftTo = <K extends ContentKey>(repo: ContentRepository, key: K, data: unknown, baseVersion: number) =>
   write(repo, key, baseVersion, (doc, now) => ({ published: doc.published, draft: { data: data as ContentMap[K], updatedAt: now } }));
 
+/** PR-2 security review (PR2-p2-appsec M1): testimonials carry customer names, so a removed one must not linger in history. */
+const NO_HISTORY: ReadonlySet<ContentKey> = new Set<ContentKey>(["testimonials"]);
+
 export const publishTo = <K extends ContentKey>(repo: ContentRepository, key: K, baseVersion: number) =>
   write(repo, key, baseVersion, (doc, now) => {
     if (!doc.draft) throw new ContentError("no_draft");
+    // PR-2 U-N: alt text is checked on publish only; issue paths are relative to the collection, as the admin's checkKey.
+    const issues = missingAlt(doc.draft.data);
+    if (issues.length) throw new ContentError("invalid", `content ${key}: missing alt text`, issues);
     return { published: { data: doc.draft.data, updatedAt: now }, draft: null };
-  });
+  }, !NO_HISTORY.has(key));
 
 export const discardDraftFrom = <K extends ContentKey>(repo: ContentRepository, key: K, baseVersion: number) =>
   write(repo, key, baseVersion, (doc) => {
     if (!doc.draft) throw new ContentError("no_draft");
     return { published: doc.published, draft: null };
   });
+
+/** U-L: the key's publish history, newest first, at most HISTORY_KEEP, without data. Corrupt entries are skipped.
+ *  Throws ContentError("unavailable") on I/O failure, like getDraft. */
+export async function listHistoryFrom(repo: ContentRepository, key: ContentKey): Promise<HistoryItem[]> {
+  const entries = repo.listHistory ? await repo.listHistory(key) : [];
+  return entries
+    .map((entry) => historyItem(key, entry))
+    .filter((item): item is HistoryItem => item !== null)
+    .sort((a, b) => b.version - a.version)
+    .slice(0, HISTORY_KEEP);
+}
+
+/** `not_found`: no such entry for this key (restore only, so ContentErrorCode and the admin's codes stay as they are). */
+export type RestoreResult = { ok: true; version: number } | { ok: false; code: ContentErrorCode | "not_found"; issues: ContentIssue[] };
+
+/**
+ * U-L: one history entry -> the draft (never published). Size check, then upgrade(), then validateDoc, then the same
+ * write and optimistic concurrency as saveDraft (stale baseVersion -> conflict). Every ContentError is returned as a
+ * result, so a corrupt, oversized or missing entry never throws to the caller.
+ */
+export async function restoreToDraftFrom<K extends ContentKey>(repo: ContentRepository, key: K, version: number, baseVersion: number): Promise<RestoreResult> {
+  try {
+    if (!repo.writable) throw new ContentError("read_only");
+    const raw = Number.isSafeInteger(version) && version >= 0 && repo.getHistory ? await repo.getHistory(key, version) : null;
+    if (!isObject(raw) || raw.key !== key || raw.version !== version) return { ok: false, code: "not_found", issues: [] };
+    const invalid = (issues: ContentIssue[] = []) => new ContentError("invalid", `history ${key} is invalid`, issues);
+    // E6 review F1 order: the size cap before upgrade().
+    if (tooLarge(raw)) throw invalid();
+    const doc = upgrade(key, { schemaVersion: raw.schemaVersion, key, version: 0, published: raw.published, draft: null });
+    const result = validateDoc(key, doc, validateOptions(repo));
+    if (!result.ok) throw invalid(result.issues);
+    if (!result.doc.published) throw invalid();
+    return { ok: true, version: await saveDraftTo(repo, key, result.doc.published.data, baseVersion) };
+  } catch (error) {
+    if (error instanceof ContentError) return { ok: false, code: error.code, issues: error.issues };
+    throw error;
+  }
+}

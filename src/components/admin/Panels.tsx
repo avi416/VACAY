@@ -9,6 +9,7 @@ import { cn } from "@/lib/styles";
 import { Drill, useDrill } from "./Drill";
 import { ImageField } from "./ImageField";
 import { ListEditor } from "./ListEditor";
+import { Row } from "./Row";
 import { FieldError, fieldClass, smallButton, TextField, TextListField, useEditor, useFieldIssues } from "./Fields";
 import { getAt, issuePath, moveBetween, newId, type Path } from "./model";
 
@@ -17,13 +18,7 @@ const str = (value: unknown) => (typeof value === "string" ? value : "");
 const listed = (id: string) => ({ id, order: 0, visible: true });
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
-  const id = title.replace(/\s+/g, "-");
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-m rounded-card bg-(--cube-surface) p-m">
-      <h3 id={id} className="text-h3 font-extrabold text-mist">{title}</h3>
-      {children}
-    </section>
-  );
+  return <Row title={title}>{children}</Row>;
 }
 
 function WindowFields({ children }: { children: ReactNode }) {
@@ -144,7 +139,7 @@ function GroupsList({ path, photoOptional }: { path: Path; photoOptional?: boole
           <>
             <TextField path={[...p, "title"]} label="שם הקבוצה" hint="אפשר להשאיר ריק רק כשיש בחלון קבוצה אחת שמוצגת באתר." />
             <button
-              type="button" className={cn(smallButton, "self-start")} data-hover-grow="false"
+              type="button" className={cn(smallButton, "self-start")} data-hover-grow="false" data-path={issuePath([...p, "entries"])}
               onClick={(event) => drill.open(label, () => <EntriesLevel groupsPath={groupsPath} group={Number(p[p.length - 1])} photoOptional={photoOptional} />, event.currentTarget)}
             >
               עריכת הפריטים ({count}) ›<span className="sr-only">: {label}</span>
@@ -179,12 +174,12 @@ function TileImage({ path }: { path: Path }) {
   );
 }
 
-/** A category group whose content drills down: the same look as `Group`, and Drill owns the h3. */
+/** A row whose content drills down: the Drill levels own their h3 sections, so the row is not a section itself. */
 function DrillGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-m rounded-card bg-(--cube-surface) p-m">
-      <Drill label={title}>{children}</Drill>
-    </div>
+    <Row title={title} bare>
+      <Drill label={title} quietRoot>{children}</Drill>
+    </Row>
   );
 }
 
@@ -443,6 +438,10 @@ export function BusinessPanel() {
             <TextField path={["settings", "seo", key, "description"]} label="תיאור בתוצאות החיפוש" multiline />
           </fieldset>
         ))}
+        <TextField
+          path={["settings", "seo", "googleVerification"]} label="קוד האימות של גוגל" ltr optional
+          hint="בכלי של גוגל לבעלי אתרים (סרץ' קונסול): הגדרות ← אימות בעלות ← תג מטא. מעתיקים רק את הקוד הארוך שבין המירכאות האחרונות בתג, בלי שאר התגית."
+        />
       </Group>
     </>
   );

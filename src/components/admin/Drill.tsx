@@ -33,7 +33,8 @@ function slide(element: HTMLElement | null, forward: boolean) {
   element.animate([{ opacity: 0, transform: `translateX(${shift}px)` }, { opacity: 1, transform: "none" }], { duration: 200, easing: "cubic-bezier(.2, .7, .2, 1)" });
 }
 
-export function Drill({ label, children }: { label: string; children: ReactNode }) {
+/** `quietRoot`: the root heading is for screen readers only (a Row above already shows the same title, P-D7). */
+export function Drill({ label, children, quietRoot }: { label: string; children: ReactNode; quietRoot?: boolean }) {
   const uid = useId();
   const [stack, setStack] = useState<Level[]>([]);
   const [announce, setAnnounce] = useState("");
@@ -93,7 +94,7 @@ export function Drill({ label, children }: { label: string; children: ReactNode 
         <p aria-live="polite" className="sr-only">{announce}</p>
         {levels.map((level, index) => (
           <section key={index} id={`${uid}-level-${index}`} aria-labelledby={`${uid}-heading-${index}`} hidden={index !== depth} className="flex flex-col gap-s">
-            <h3 id={`${uid}-heading-${index}`} tabIndex={-1} className="text-h3 font-bold text-mist">{level.label}</h3>
+            <h3 id={`${uid}-heading-${index}`} tabIndex={-1} className={cn("text-h3 font-bold text-mist", quietRoot && index === 0 && "sr-only")}>{level.label}</h3>
             {level.render()}
           </section>
         ))}

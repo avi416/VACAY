@@ -1,7 +1,8 @@
 "use client";
 // The editor context and the text fields (moved from feat/e2-3-admin-ui `Editor.tsx`): label htmlFor, aria-describedby +
 // aria-invalid, the message next to the field. Values render as React text only (no dangerouslySetInnerHTML).
-import { createContext, useContext, useEffect, useId, useRef, useState } from "react";
+import { type ButtonHTMLAttributes, createContext, useContext, useEffect, useId, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, type LucideIcon, Plus, Trash2 } from "lucide-react";
 import type { ContentMap } from "@/lib/content/types";
 import { buttonClass } from "@/components/ui/Button";
 import { cn } from "@/lib/styles";
@@ -11,6 +12,25 @@ import { getAt, issuePath, type Path } from "./model";
 export const fieldClass =
   "min-h-11 w-full rounded-media border border-edge bg-white px-m py-xs text-body text-mist hover:border-teal focus-visible:border-mist aria-invalid:border-danger aria-invalid:border-2";
 export const smallButton = buttonClass("outline", "min-h-11 min-w-11", "compact");
+
+/** The dashed "add" button of a list (P-D7). */
+export const addClass =
+  "inline-flex min-h-12 items-center justify-center gap-xs self-stretch rounded-media border-2 border-dashed border-teal/50 px-m text-body font-bold text-teal hover:bg-gold-pale disabled:opacity-40";
+
+type IconButtonProps = { icon: LucideIcon; label: string; danger?: boolean } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type" | "children">;
+
+/** A 44px square icon button (P-D7 row controls); the text is for screen readers, the tooltip for the pointer. */
+export function IconButton({ icon: Icon, label, danger, className, ...props }: IconButtonProps) {
+  return (
+    <button
+      type="button" title={label.split(":")[0]} data-hover-grow="false" {...props}
+      className={cn("grid size-11 shrink-0 place-items-center rounded-media border border-edge/40 bg-white hover:bg-(--cube-surface) disabled:opacity-40", danger ? "text-danger" : "text-mist", className)}
+    >
+      <Icon aria-hidden="true" className="size-5" />
+      <span className="sr-only">{label}</span>
+    </button>
+  );
+}
 
 /** `other`: an optional third choice; the promise then resolves "other". */
 /** `danger`: a destructive confirm (delete, remove, discard, leave): the safe button gets the initial focus. */
@@ -123,21 +143,15 @@ export function TextListField({ path, label, noun, multiline }: { path: Path; la
         <div key={index} className="flex flex-col gap-3xs">
           <TextField path={[...path, index]} label={`${noun} ${index + 1}`} multiline={multiline} />
           <div className="flex flex-wrap gap-3xs">
-            <button id={`${id}-${index}-up`} type="button" className={smallButton} data-hover-grow="false" disabled={index === 0} onClick={() => move(index, index - 1)}>
-              למעלה<span className="sr-only">: {noun} {index + 1}</span>
-            </button>
-            <button id={`${id}-${index}-down`} type="button" className={smallButton} data-hover-grow="false" disabled={index === items.length - 1} onClick={() => move(index, index + 1)}>
-              למטה<span className="sr-only">: {noun} {index + 1}</span>
-            </button>
-            <button type="button" className={smallButton} data-hover-grow="false" onClick={async () => {
+            <IconButton id={`${id}-${index}-up`} icon={ArrowUp} label={`למעלה: ${noun} ${index + 1}`} disabled={index === 0} onClick={() => move(index, index - 1)} />
+            <IconButton id={`${id}-${index}-down`} icon={ArrowDown} label={`למטה: ${noun} ${index + 1}`} disabled={index === items.length - 1} onClick={() => move(index, index + 1)} />
+            <IconButton icon={Trash2} danger label={`מחיקה: ${noun} ${index + 1}`} onClick={async () => {
               if (await confirm({ title: `למחוק את ${noun} ${index + 1}?`, confirm: "מחיקה", danger: true })) set(path, items.filter((__, i) => i !== index));
-            }}>
-              מחיקה<span className="sr-only">: {noun} {index + 1}</span>
-            </button>
+            }} />
           </div>
         </div>
       ))}
-      <button type="button" className={cn(smallButton, "self-start")} onClick={() => set(path, [...items, ""])}>הוספת {noun}</button>
+      <button type="button" className={addClass} onClick={() => set(path, [...items, ""])}><Plus aria-hidden="true" className="size-5" />הוספת {noun}</button>
     </fieldset>
   );
 }

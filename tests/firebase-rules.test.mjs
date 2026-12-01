@@ -54,8 +54,23 @@ describe("Firebase rules and seed (emulator)", { skip: !HAS_EMULATOR && "no emul
         await assertFails(ref.delete());
       }
     }
-    // U-L's future `content-history` is denied as well until it gets rules of its own.
-    for (const [, ctx] of clients()) await assertFails(ctx.firestore().collection("content-history").get());
+  });
+
+  test("TC-PR2-UL-01 Firestore: content-history is denied to every client: list, query, get, create, update, delete", async () => {
+    const entry = { schemaVersion: 1, key: "settings", version: 3, publishedAt: "2026-11-30T10:00:00.000Z", published: { data: {}, updatedAt: "2026-11-30T10:00:00.000Z" } };
+    await env.withSecurityRulesDisabled((ctx) => ctx.firestore().doc("content-history/settings--3").set(entry));
+    for (const [, ctx] of clients()) {
+      const db = ctx.firestore();
+      const ref = db.doc("content-history/settings--3");
+      await assertFails(db.collection("content-history").get());
+      await assertFails(db.collection("content-history").where("key", "==", "settings").get());
+      await assertFails(ref.get());
+      await assertFails(db.doc("content-history/settings--4").set({ ...entry, version: 4 }));
+      await assertFails(ref.update({ published: null }));
+      await assertFails(ref.delete());
+      // Not as a subcollection of a content doc either.
+      await assertFails(db.doc("content/settings/history/3").get());
+    }
   });
 
   test("TC-E4-08-01 Firestore: every client is denied read and write on content paths", async () => {

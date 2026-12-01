@@ -1,7 +1,31 @@
 /* The quick-contact pills: the /cruises city pills (thin teal outline on the white page, centred).
    Selectors outrank chip-list's `.chip` (0,1,0). */
-.pills ul { max-inline-size: 64rem; margin-inline: auto; }
+/* Owner 2026-12-01: "שורה אחת, בהתאם לגודל המסך": one row at every width. Gap, padding and type shrink with the
+   section (cqi) between existing tokens; where the row still cannot fit (phones) it scrolls inline inside its box,
+   starting at the inline start (right in RTL). `safe center` keeps the first chip reachable when it overflows.
+   The block padding keeps the focus ring inside the scroll box; focusing a chip scrolls it into view natively. */
+.pills { container-type: inline-size; }
+.pills ul {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: safe center;
+  gap: clamp(var(--space-3xs), 0.8cqi, var(--space-2xs));
+  max-inline-size: 64rem;
+  margin-inline: auto;
+  padding: var(--space-3xs);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--space-3xs);
+  scrollbar-width: none;
+}
+.pills ul::-webkit-scrollbar { display: none; }
+.pills li { flex: none; scroll-snap-align: start; }
 .pills li > a {
+  min-block-size: 44px;
+  padding-inline: clamp(var(--space-2xs), 1.5cqi, var(--space-s));
+  font-size: clamp(var(--text-small), 1.75cqi, var(--text-nav));
+  white-space: nowrap;
   border-color: var(--color-teal);
   background-color: var(--color-white);
   transition: scale var(--duration-micro) var(--ease-out);

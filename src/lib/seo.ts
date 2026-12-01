@@ -11,6 +11,9 @@ export const robotsMetadata: Metadata["robots"] = indexingAllowed
   ? { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } }
   : { index: false, follow: false };
 
+/** PR-2 U-N: the managed Search Console token (settings.seo.googleVerification, schema-checked) -> `<meta name="google-site-verification">`. */
+export const siteVerification = (google?: string): Metadata["verification"] => (google ? { google } : undefined);
+
 /** Static page metadata. A string `title` is the page name (the root template adds "| VACAY"); no title = the home title. */
 export function pageMetadata(path: string, metadata: Metadata = {}): Metadata {
   const title = typeof metadata.title === "string" ? `${metadata.title} | ${site.name}` : defaultTitle;

@@ -33,7 +33,8 @@ test("built home: one h1, no sub-line, no WhatsApp link and no pills in the hero
 test("built home: the cut holds exactly two world cards, each one link with a logo, a title, a visual pill and a photo", { skip: !built && "run npm run build first" }, () => {
   const hero = home().querySelector("h1").closest("section");
   const links = [...hero.querySelectorAll("a")];
-  assert.deepEqual(links.map((a) => [a.getAttribute("href"), [...a.querySelectorAll("span span")].map(text)]), [["/vacations", ["חופשות בעולם", "לכל היעדים"]], ["/cruises", ["עולם הקרוזים", "לכל ההפלגות"]]]);
+  // updated 2026-12-01: owner - the vacations card reads "חופשות בארץ ובעולם".
+  assert.deepEqual(links.map((a) => [a.getAttribute("href"), [...a.querySelectorAll("span span")].map(text)]), [["/vacations", ["חופשות בארץ ובעולם", "לכל היעדים"]], ["/cruises", ["עולם הקרוזים", "לכל ההפלגות"]]]);
   for (const a of links) {
     const [logo, photo] = a.querySelectorAll("img");
     assert.match(logo.getAttribute("src"), /logo-(vacay|cruises)-v2\.png/);

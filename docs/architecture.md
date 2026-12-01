@@ -79,6 +79,9 @@ Pages that read through `getPublished`: `src/app/page.tsx`, `src/app/vacations/p
 Every write re-reads, checks `version === baseVersion` (else `conflict`), validates the whole next document, then
 `put`s with `baseVersion` (`repository.ts:81-94`).
 
+Publish history (2026-12-01): `publishTo` keeps the 5 newest replaced copies per key, except `testimonials`, which keep
+no history for privacy (customer names; PR2 security M1, `NO_HISTORY` in `repository.ts`).
+
 ## 3. Admin
 
 | Route | File | Notes |

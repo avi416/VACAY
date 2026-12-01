@@ -3,9 +3,9 @@
 // keyboard first), show on / hide from the site (`visible`), delete after confirmation, add. `where` edits one part of a
 // shared array (e.g. the places of one kind); moves stay inside that part.
 import { createContext, type ReactNode, useContext, useEffect, useId, useRef, useState } from "react";
-import { buttonClass } from "@/components/ui/Button";
+import { ArrowDown, ArrowUp, ChevronDown, Copy, Plus, Trash2 } from "lucide-react";
 import { cn } from "@/lib/styles";
-import { smallButton, useEditor } from "./Fields";
+import { addClass, IconButton, useEditor } from "./Fields";
 import { cloneWithNewIds, getAt, issuePath, moveItem, type Path, renumber } from "./model";
 
 type Item = Record<string, unknown>;
@@ -132,44 +132,42 @@ export function ListEditor({ path, heading, addLabel, noun, note, title, fields,
           const label = name(item, position);
           const hidden = item.visible === false;
           return (
-            <li key={key} className={cn("flex flex-col gap-s rounded-media border border-edge/40 bg-white p-s", hidden && "border-dashed")}>
-              <div className="flex flex-wrap items-center justify-between gap-xs">
-                <ItemHeading className="text-body font-bold text-mist">
-                  {position + 1}. {label}
-                  {hidden && <span className="ms-xs rounded-full bg-sky px-xs text-small font-bold">מוסתר מהאתר</span>}
-                  {hasIssues && <span className="ms-xs text-small font-bold text-danger">(יש שדות לתיקון)</span>}
-                </ItemHeading>
-                <div className="flex flex-wrap gap-3xs">
+            <li key={key} className={cn("flex flex-col rounded-media border border-edge/40 bg-white", hidden && "border-dashed")}>
+              {/* P-D7: the parallel admin's row. The title opens the row; up/down/copy/delete sit beside it. */}
+              <div className="flex flex-wrap items-center gap-3xs p-3xs">
+                <ItemHeading className="min-w-0 flex-1 basis-48 text-body font-bold text-mist">
                   <button
-                    id={`${uid}-${key}-edit`} type="button" className={smallButton} data-hover-grow="false" aria-expanded={expanded} aria-controls={`${uid}-${key}-fields`}
+                    id={`${uid}-${key}-edit`} data-path={prefix} type="button" aria-expanded={expanded} aria-controls={`${uid}-${key}-fields`}
+                    className="flex min-h-11 w-full items-center gap-xs rounded-media px-xs text-start hover:bg-(--cube-surface)"
                     onClick={() => setOpen((previous) => { const next = new Set(previous); if (next.has(key)) next.delete(key); else next.add(key); return next; })}
                   >
-                    {expanded ? "סגירה" : "עריכה"}<span className="sr-only">: {label}</span>
+                    <ChevronDown aria-hidden="true" className={cn("size-5 shrink-0 text-teal transition-transform duration-200 ease-out motion-reduce:transition-none", expanded && "rotate-180")} />
+                    <span className="min-w-0">
+                      {position + 1}. {label}
+                      {hidden && <span className="ms-xs rounded-full bg-sky px-xs text-small font-bold">מוסתר מהאתר</span>}
+                      {hasIssues && <span className="ms-xs text-small font-bold text-danger">(יש שדות לתיקון)</span>}
+                    </span>
                   </button>
-                  <button id={`${uid}-${key}-up`} type="button" className={smallButton} data-hover-grow="false" disabled={position === 0} onClick={() => move(position, position - 1)}>
-                    למעלה<span className="sr-only">: {label}</span>
-                  </button>
-                  <button id={`${uid}-${key}-down`} type="button" className={smallButton} data-hover-grow="false" disabled={position === indices.length - 1} onClick={() => move(position, position + 1)}>
-                    למטה<span className="sr-only">: {label}</span>
-                  </button>
-                  {make && (
-                    <button type="button" className={smallButton} data-hover-grow="false" disabled={indices.length >= max} onClick={() => duplicate(position)}>
-                      שכפול<span className="sr-only">: {label}</span>
-                    </button>
-                  )}
-                  {managed && (
-                    <button type="button" className={smallButton} data-hover-grow="false" onClick={() => toggleVisible(position)}>
-                      {hidden ? "הצגה באתר" : "הסתרה מהאתר"}<span className="sr-only">: {label}</span>
-                    </button>
-                  )}
-                  <button type="button" className={smallButton} data-hover-grow="false" onClick={() => void remove(position)}>
-                    מחיקה<span className="sr-only">: {label}</span>
-                  </button>
+                </ItemHeading>
+                <div className="flex flex-wrap gap-3xs">
+                  <IconButton id={`${uid}-${key}-up`} icon={ArrowUp} label={`למעלה: ${label}`} disabled={position === 0} onClick={() => move(position, position - 1)} />
+                  <IconButton id={`${uid}-${key}-down`} icon={ArrowDown} label={`למטה: ${label}`} disabled={position === indices.length - 1} onClick={() => move(position, position + 1)} />
+                  {make && <IconButton icon={Copy} label={`שכפול: ${label}`} disabled={indices.length >= max} onClick={() => duplicate(position)} />}
+                  <IconButton icon={Trash2} danger label={`מחיקה: ${label}`} onClick={() => void remove(position)} />
                 </div>
               </div>
               {expanded && (
-                <fieldset id={`${uid}-${key}-fields`} className="flex flex-col gap-s">
+                <fieldset id={`${uid}-${key}-fields`} className="flex flex-col gap-s border-t border-edge/40 p-s">
                   <legend className="sr-only">הפרטים של {label}</legend>
+                  {managed && (
+                    <div className="flex min-h-11 items-center gap-xs">
+                      <input
+                        id={`${uid}-${key}-hide`} type="checkbox" checked={hidden} onChange={() => toggleVisible(position)}
+                        className="size-5 accent-teal"
+                      />
+                      <label htmlFor={`${uid}-${key}-hide`} className="text-body font-bold text-mist">הסתרה מהאתר<span className="sr-only">: {label}</span></label>
+                    </div>
+                  )}
                   <Nested value>{fields([...path, index], item)}</Nested>
                 </fieldset>
               )}
@@ -179,7 +177,7 @@ export function ListEditor({ path, heading, addLabel, noun, note, title, fields,
       </ol>
       {make && (
         <div className="flex flex-col gap-3xs">
-          <button type="button" className={cn(buttonClass("outline", undefined, "compact"), "self-start")} disabled={indices.length >= max} onClick={add}>{addLabel}</button>
+          <button type="button" className={addClass} disabled={indices.length >= max} onClick={add}><Plus aria-hidden="true" className="size-5" />{addLabel}</button>
           {indices.length >= max && <p className="text-small text-muted">הגעתם למספר המרבי ({max}).</p>}
         </div>
       )}

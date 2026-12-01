@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { buttonClass } from "@/components/ui/Button";
 import { ChipList } from "@/components/ui/ChipList";
 import type { HeadingLevel, TileVariant } from "@/components/ui/TileCard";
@@ -9,6 +9,7 @@ import { TripDialog } from "@/components/ui/TripDialog";
 import { DialogDataView, useDialogData } from "@/components/ui/useDialogData";
 import { dialogCopy, type CruiseDialog, type DialogId, type ImageRef, type PlaceDialog, type Tile, type TripCardData, type VacationDialog } from "@/content/shared";
 import type { DialogEntry, DialogGroup } from "@/lib/content/types";
+import { dialogFromHash, setDialogHash } from "@/lib/dialog-hash";
 import { lead } from "@/lib/styles";
 import { keepSeparator } from "@/lib/typography";
 import cards from "./dialog-cards.module.css";
@@ -221,12 +222,44 @@ function DialogHost({ opened, onClose, contents, copy }: { opened: Opened | null
 /** Tiles that open a dialog (vacation categories, cruise styles, regions, inspiration). */
 export function DialogTiles({ tiles, level = 3, variant, contents, copy }: { tiles: Tile[]; level?: HeadingLevel; variant: TileVariant; contents?: Record<string, DialogContent>; copy?: DialogCopy }) {
   const [opened, setOpened] = useState<Opened | null>(null);
-  const open = (dialog: DialogId) => setOpened({ id: dialog, label: tiles.find((tile) => tile.dialog === dialog)?.title ?? "" });
+  const grid = useRef<HTMLDivElement>(null);
+  const closed = useRef<DialogId | null>(null);
+  const ids = tiles.flatMap((tile) => (tile.dialog ? [tile.dialog] : []));
+  const idList = ids.join(" ");
+  const show = (dialog: DialogId) => setOpened({ id: dialog, label: tiles.find((tile) => tile.dialog === dialog)?.title ?? "" });
+  // P-D2: opening and closing replace the hash (no history entry, so Back never reopens a dialog).
+  const open = (dialog: DialogId) => { setDialogHash(dialog); show(dialog); };
+  const close = () => {
+    if (opened && window.location.hash === `#${opened.id}`) setDialogHash(null);
+    closed.current = opened?.id ?? null;
+    setOpened(null);
+  };
+  // P-D2: `#<dialog id>` of one of these tiles opens it on load and on hashchange; any other hash is ignored.
+  useEffect(() => {
+    const known = idList.split(" ") as DialogId[];
+    const sync = () => {
+      const dialog = dialogFromHash(window.location.hash, known);
+      if (dialog) setOpened((current) => (current?.id === dialog ? current : { id: dialog, label: tiles.find((tile) => tile.dialog === dialog)?.title ?? "" }));
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed by the id list; titles come with the same tiles
+  }, [idList]);
+  // After TripDialog's own focus return (a child cleanup runs first): the closed dialog's tile, also when the hash opened it.
+  useEffect(() => {
+    const index = closed.current ? ids.indexOf(closed.current) : -1;
+    closed.current = null;
+    if (!opened && index >= 0) grid.current?.querySelectorAll<HTMLElement>('button[aria-haspopup="dialog"]')[index]?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the dialog opens or closes
+  }, [opened]);
   return (
     <>
-      {/* Photo tiles are the home explore row (owner 2026-11-30); mats and thumbs keep their grids. */}
-      <TileGrid tiles={tiles} level={level} variant={variant} onOpen={open} layout={variant === "photo" ? "row" : undefined} />
-      <DialogHost opened={opened} onClose={() => setOpened(null)} contents={contents} copy={copy} />
+      {/* Photo tiles are the home explore row (owner 2026-11-30); mats and thumbs keep their grids. `contents`: no box. */}
+      <div ref={grid} className="contents">
+        <TileGrid tiles={tiles} level={level} variant={variant} onOpen={open} layout={variant === "photo" ? "row" : undefined} />
+      </div>
+      <DialogHost opened={opened} onClose={close} contents={contents} copy={copy} />
     </>
   );
 }

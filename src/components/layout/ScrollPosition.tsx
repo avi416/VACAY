@@ -36,9 +36,13 @@ export function ScrollPosition() {
     };
     const position = () => {
       if (!restoring) return;
+      // A hash with no element on the page (a dialog id, P-D2) is not an anchor: the page keeps its normal start.
+      let anchor: HTMLElement | null = null;
       if (!reloading && window.location.hash) {
-        try { document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView({ behavior: "instant" }); } catch { /* Invalid hash. */ }
-      } else window.scrollTo({ top: target, left: 0, behavior: "instant" });
+        try { anchor = document.getElementById(decodeURIComponent(window.location.hash.slice(1))); } catch { /* Invalid hash. */ }
+      }
+      if (anchor) anchor.scrollIntoView({ behavior: "instant" });
+      else window.scrollTo({ top: target, left: 0, behavior: "instant" });
     };
     const stop = () => { restoring = false; observer?.disconnect(); };
     const key = (event: KeyboardEvent) => { if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " ", "Tab"].includes(event.key)) stop(); };

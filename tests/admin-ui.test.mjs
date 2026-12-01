@@ -27,7 +27,7 @@ const inEditor = (element, issues) => createElement(EditorContext, { value: edit
 const panelDocs = () => ["HomePanel", "VacationsPanel", "CruisesPanel", "ImagesPanel", "BusinessPanel"]
   .map((name) => [name, dom(renderToStaticMarkup(inEditor(createElement(Panels[name]))))]);
 // updated 2026-11-30: the header (with the <h1>) moved out of AdminScreen into the static shell (E4-13a).
-const screen = () => dom(renderToStaticMarkup(createElement(AdminFrame, null, createElement(AdminHeader), createElement(AdminScreen, { initial: defaults, unpublished: ["home"] }))));
+const screen = (initialView = "home") => dom(renderToStaticMarkup(createElement(AdminFrame, null, createElement(AdminHeader), createElement(AdminScreen, { initial: defaults, unpublished: ["home"], initialView }))));
 const login = () => dom(renderToStaticMarkup(createElement(LoginForm)));
 
 test("the screen has exactly one <h1>, and the login form adds none", () => {
@@ -81,7 +81,7 @@ async function inBrowser(element, run) {
 }
 
 test("delete asks first in a native <dialog>; cancelling keeps the item", async () => {
-  await inBrowser(createElement(AdminScreen, { initial: defaults }), async (window, act) => {
+  await inBrowser(createElement(AdminScreen, { initial: defaults, initialView: "home" }), async (window, act) => { // 2026-12-01 P-D7: open the home area
     const deletes = () => [...window.document.querySelectorAll("button")].filter((button) => !button.closest("dialog") && button.textContent.startsWith("מחיקה"));
     const before = deletes().length;
     assert.ok(before > 0, "the home category shows delete buttons");
@@ -98,7 +98,7 @@ test("delete asks first in a native <dialog>; cancelling keeps the item", async 
 
 // E4-R1b (design-lead #3): a destructive confirm opens on the safe button, so one Enter never deletes.
 test("delete and \"ביטול השינויים\" open their danger confirm with focus on the cancel button", async () => {
-  await inBrowser(createElement(AdminScreen, { initial: defaults, unpublished: ["home"] }), async (window, act) => {
+  await inBrowser(createElement(AdminScreen, { initial: defaults, unpublished: ["home"], initialView: "home" }), async (window, act) => {
     const outside = (text) => [...window.document.querySelectorAll("button")].find((button) => !button.closest("dialog") && button.textContent.startsWith(text));
     for (const [text, cancel] of [["מחיקה", "ביטול"], ["ביטול השינויים", "השארת השינויים"]]) {
       await act(async () => outside(text).click());
@@ -143,7 +143,7 @@ test("the heading outline has no skips and no same-level nesting, with nested li
 const discardButton = (doc) => [...doc.querySelectorAll("button")].find((button) => !button.closest("dialog") && button.textContent.startsWith("ביטול השינויים"));
 
 test("\"ביטול השינויים\" is disabled with nothing to discard", () => {
-  const doc = dom(renderToStaticMarkup(createElement(AdminScreen, { initial: defaults })));
+  const doc = dom(renderToStaticMarkup(createElement(AdminScreen, { initial: defaults, initialView: "home" }))); // 2026-12-01 P-D7: the button is in the area view
   assert.equal(discardButton(doc)?.disabled, true);
   assert.equal(discardButton(screen())?.disabled, false, "enabled when the category has an unpublished draft");
 });
@@ -151,7 +151,7 @@ test("\"ביטול השינויים\" is disabled with nothing to discard", () =
 test("\"ביטול השינויים\" confirms in a <dialog>, then calls discardDraft with the key and its version", async () => {
   const calls = [];
   const actions = { ...load(`${ADMIN}/contract.ts`).stubActions, discardDraft: async (key, version) => { calls.push([key, version]); return { ok: true, version: version + 1 }; } };
-  await inBrowser(createElement(AdminScreen, { initial: defaults, unpublished: ["home"], versions: { home: 4 }, actions }), async (window, act) => {
+  await inBrowser(createElement(AdminScreen, { initial: defaults, unpublished: ["home"], versions: { home: 4 }, actions, initialView: "home" }), async (window, act) => {
     await act(async () => discardButton(window.document).click());
     const dialog = window.document.querySelector("dialog");
     assert.ok(dialog.hasAttribute("open"));
@@ -175,12 +175,14 @@ test("the chips editor (\"יעדים מובילים בעולם\") is gone; the o
 
 test("the built /admin shell has the header and a real logout form outside <Suspense>", () => {
   const doc = new JSDOM(readFileSync(".next/server/app/admin.html", "utf8")).window.document;
-  const header = doc.querySelector("header h1")?.closest("header");
-  assert.equal(header?.querySelector("h1").textContent, "ניהול התוכן באתר");
-  assert.ok([...header.querySelectorAll("a")].some((link) => link.textContent.startsWith("הצגת האתר")));
+  // updated 2026-12-01 (P-D7): the parallel admin's sticky header: no <h1> (each view has one), "ניהול האתר", "צפייה באתר".
+  const header = doc.querySelector("header");
+  assert.equal(header?.querySelector("p").textContent, "ניהול האתר");
+  assert.equal(header.querySelector("h1"), null);
+  assert.ok([...header.querySelectorAll("a")].some((link) => link.textContent.startsWith("צפייה באתר")));
   const logout = [...header.querySelectorAll("form button")].find((button) => button.textContent === "יציאה");
   assert.equal(logout?.type, "submit");
-  assert.match(logout.className, /_button\b/, "the shared button styles");
+  assert.match(logout.className, /\bmin-h-11\b/, "a 44px target");
 });
 
 // E4-R1 (EM HIGH 2): the prerendered login has no public chrome (the admin host now redirects, so the browser path is /admin/login too).
@@ -258,7 +260,7 @@ test("the page loads drafts behind requireAdmin and the stubs have one swap poin
 
 // axe in JSDOM on the rendered screen, every category and the login (color contrast needs a real browser: not here).
 test("axe finds no WCAG 2.1 A/AA violations in the screen, the five categories and the login", async () => {
-  const pages = [["AdminScreen", renderToStaticMarkup(createElement(AdminScreen, { initial: defaults }))],
+  const pages = [["AdminScreen", renderToStaticMarkup(createElement(AdminScreen, { initial: defaults }))], ["AdminScreen home", renderToStaticMarkup(createElement(AdminScreen, { initial: defaults, initialView: "home" }))],
     ...["HomePanel", "VacationsPanel", "CruisesPanel", "ImagesPanel", "BusinessPanel"].map((name) =>
       [name, `<h1>ניהול</h1><h2>קטגוריה</h2>${renderToStaticMarkup(inEditor(createElement(Panels[name])))}`]),
     ["LoginForm", `<h1>כניסה</h1>${renderToStaticMarkup(createElement(LoginForm))}`]];

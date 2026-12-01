@@ -19,6 +19,8 @@ import {
   type ContentMap,
 } from "@/lib/content";
 import { defaults } from "@/lib/content/defaults";
+import type { HistoryItem } from "@/lib/content/history";
+import { listHistoryFrom, restoreToDraftFrom } from "@/lib/content/repository";
 import { DEV_UPLOAD_SRC, type ContentIssue } from "@/lib/content/schema";
 import { deleteDevImage, devImagesAvailable, saveDevImage } from "@/lib/images/dev-local";
 import { deleteStorageImage, saveStorageImage, storageImageName, storageImagesAvailable } from "@/lib/images/firebase-storage";
@@ -26,7 +28,7 @@ import { inspectImage, MAX_IMAGE_BYTES } from "@/lib/images/inspect";
 
 export type ActionError =
   | "unauthorized" | "invalid" | "conflict" | "read_only" | "unavailable" | "rate_limited" | "forbidden_origin" | "no_draft"
-  | "type" | "size" | "dimensions" | "not_available" | "network";
+  | "type" | "size" | "dimensions" | "not_available" | "network" | "not_found";
 export type Failure = { ok: false; error: ActionError; issues?: ContentIssue[] };
 export type Result<T extends object = object> = ({ ok: true } & T) | Failure;
 export type UploadedImage = { src: string; width: number; height: number };
@@ -53,11 +55,12 @@ async function authorize(): Promise<{ uid: string } | Failure> {
 }
 
 /** Auth, Origin and the write budget first; any throw after that becomes a code, never a stack. */
-async function guarded<T extends object>(action: string, key: string, work: () => Promise<Result<T>>): Promise<Result<T>> {
+/** `write: false` for reads (listVersions): authenticated, but not counted against the write budget (PR2 EM M1). */
+async function guarded<T extends object>(action: string, key: string, work: () => Promise<Result<T>>, write = true): Promise<Result<T>> {
   try {
     const auth = await authorize();
     if ("ok" in auth) return auth;
-    if (!takeWrite(auth.uid)) return fail("rate_limited");
+    if (write && !takeWrite(auth.uid)) return fail("rate_limited");
     return await work();
   } catch (error) {
     return failFrom(action, key, error);
@@ -122,6 +125,33 @@ export async function publish(key: ContentKey, baseVersion: number): Promise<Res
 
 export async function discardDraft(key: ContentKey, baseVersion: number): Promise<Result<{ version: number }>> {
   return guarded("discardDraft", logKey(key), async () => checkInput(key, baseVersion) ?? { ok: true, version: await discardStored(key, baseVersion) });
+}
+
+/** U-M: the key's earlier published copies, newest first, without data (a key that keeps no history -> []). */
+export async function listVersions(key: ContentKey): Promise<Result<{ versions: HistoryItem[] }>> {
+  return guarded("listVersions", logKey(key), async () => {
+    const invalid = checkInput(key, 0);
+    if (invalid) return invalid;
+    return { ok: true, versions: await listHistoryFrom(getRepository(), key) };
+  }, false);
+}
+
+/** A history entry's version is the publish's baseVersion, so always >= 1. */
+const isHistoryVersion = (version: unknown): version is number => isVersion(version) && version > 0;
+
+/** U-M: one earlier copy -> the draft (never published). Same version check as saveDraft; a missing entry -> not_found. */
+export async function restoreVersion(key: ContentKey, version: number, baseVersion: number): Promise<Result<{ version: number }>> {
+  return guarded("restoreVersion", logKey(key), async () => {
+    const invalid = checkInput(key, baseVersion) ?? (isHistoryVersion(version) ? null : fail("invalid", [{ path: "version", message: "גרסה לא תקינה" }]));
+    if (invalid) return invalid;
+    const result = await restoreToDraftFrom(getRepository(), key, version, baseVersion);
+    if (result.ok) return { ok: true, version: result.version };
+    if (result.code === "not_found") return fail("not_found");
+    if (result.code === "invalid") return fail("invalid", result.issues);
+    if (result.code === "conflict" || result.code === "read_only" || result.code === "no_draft") return fail(result.code);
+    console.error(`[admin] restoreVersion ${key}: ${result.code}`);
+    return fail("unavailable");
+  });
 }
 
 /** `default` provider -> read_only; no image store (Firebase not configured, local in production) -> not_available. */

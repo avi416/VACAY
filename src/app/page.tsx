@@ -89,22 +89,20 @@ export default async function HomePage() {
       </section>
       {/* Owner 2026-11-30: the former /about page as a home section (/about redirects here), on the white page. */}
       <section id="about" aria-labelledby="about-title" className={rowSection}>
-        <div className={rowHeading}>
-          <SplitHeading id="about-title">{about.title}</SplitHeading>
-        </div>
         {/* Owner 2026-12-01: the photo beside the text, first in DOM so it sits at the inline start (right in RTL) and
-            above the text once the row wraps; fluid (flex-wrap, no breakpoint). Owner 2026-12-01: smaller, rounded like the
-            other photos. */}
+            above the text once the row wraps; fluid (flex-wrap, no breakpoint), rounded like the other photos.
+            Owner 2026-12-01: the photo a bit larger (24rem), and the heading moves into the text column beside it. */}
         <div className="flex flex-wrap items-center justify-center gap-xl">
           <Image
             src={page.aboutImage.src}
             alt={page.aboutImage.alt}
             width={page.aboutImage.width}
             height={page.aboutImage.height}
-            sizes="(max-width: 24rem) 100vw, 20rem"
-            className="h-auto w-full max-w-[20rem] flex-[1_1_16rem] rounded-card"
+            sizes="(max-width: 28rem) 100vw, 24rem"
+            className="h-auto w-full max-w-[24rem] flex-[1_1_20rem] rounded-card"
           />
           <div className="flex max-w-[65ch] flex-[999_1_22rem] flex-col gap-m text-body">
+            <SplitHeading id="about-title">{about.title}</SplitHeading>
             {about.paragraphs.map((text) => <p key={text}>{text}</p>)}
           </div>
         </div>

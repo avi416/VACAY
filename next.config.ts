@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/accessibility", destination: "/legal#accessibility-statement", permanent: true },
+      { source: "/privacy", destination: "/legal#privacy-policy", permanent: true }, // comparison N3 (as in the parallel project)
       { source: "/about", destination: "/#about", permanent: true },
       { source: "/destinations", destination: "/vacations#inspiration", permanent: true },
     ];

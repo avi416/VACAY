@@ -3,11 +3,11 @@
 // contactPage, mounted beside the category panels. Links stay in code (§2.2): the owner edits text, topics and photos.
 // Each group links to its public anchor ("איפה זה באתר"), which shows what is already published.
 import type { ReactNode } from "react";
-import { useId } from "react";
 import { ICONS } from "@/lib/content/schema";
 import { contactTypes } from "@/content/shared";
 import { ImageField } from "./ImageField";
 import { ListEditor } from "./ListEditor";
+import { Row } from "./Row";
 import { SelectField, TextField } from "./Fields";
 import { newId, type Path } from "./model";
 
@@ -34,15 +34,13 @@ function WhereLink({ where, name }: { where: string; name: string }) {
   );
 }
 
-/** Same look as the Group in Panels.tsx (not exported there); the id comes from useId so equal titles never collide. */
+/** A row that opens on click (P-D7), like the Group in Panels.tsx, with its "איפה זה באתר" link first. */
 function Group({ title, where, children }: { title: string; where: string; children: ReactNode }) {
-  const id = useId();
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-m rounded-card bg-(--cube-surface) p-m">
-      <h3 id={id} className="text-h3 font-extrabold text-mist">{title}</h3>
+    <Row title={title}>
       <WhereLink where={where} name={title} />
       {children}
-    </section>
+    </Row>
   );
 }
 

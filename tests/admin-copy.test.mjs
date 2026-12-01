@@ -22,7 +22,7 @@ test("design-lead ruling (b): the exact replacements in contract.ts", () => {
 
 test("content reviewer: replacing a photo says it shows after save AND publish", () => {
   const source = readFileSync(`${ADMIN}/ImageField.tsx`, "utf8");
-  assert.match(source, /היא תופיע באתר אחרי \\"שמירת שינויים\\" ו\\"פרסום באתר\\"/);
+  assert.match(source, /היא תופיע באתר אחרי \\"שמירה בלי לפרסם\\" ו\\"פרסום באתר\\"/);
   assert.doesNotMatch(source, /אחרי שמירה\./);
 });
 

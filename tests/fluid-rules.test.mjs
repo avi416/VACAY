@@ -55,7 +55,9 @@ test("TC-E1-801: no px font sizes; every font-size is a text token or relative",
   const allowed = /^(var\(--text-[a-z0-9]+\)|inherit|100%|[0-9.]+em)$/;
   const HERO_FIT = (file, value) => file === "src/components/sections/home-hero.module.css" && value === "var(--text-hero-fit)"; // hero-v4 §6, local token
   // updated 2026-12-01: owner - tile text scales with the card: clamp(text token, N cqi, text token), the card is the container.
-  const TILE_CQI = (file, value) => file === "src/components/ui/tile-card.module.css" && /^clamp\(var\(--text-[a-z0-9]+\), [0-9.]+cqi, var\(--text-[a-z0-9]+\)\)$/.test(value);
+  // updated 2026-12-01: owner - the /contact quick-topic chips (one row) scale the same way, the pills section is the container.
+  // updated 2026-12-01: the admin header title and bottom-bar labels (phones) scale the same way, in named containers.
+  const TILE_CQI = (file, value) => ["src/components/ui/tile-card.module.css", "src/app/contact/contact.module.css", "src/components/admin/admin.module.css"].includes(file) && /^clamp\(var\(--text-[a-z0-9]+\), [0-9.]+cqi, var\(--text-[a-z0-9]+\)\)$/.test(value);
   const bad = cssFiles.flatMap((file) => [...stripComments(read(file)).matchAll(/font-size:\s*([^;}!]+)/g)]
     .map(([, value]) => value.trim())
     .filter((value) => !allowed.test(value) && !(file === GLOBALS && value === "112.5%") && !HERO_FIT(file, value) && !TILE_CQI(file, value))

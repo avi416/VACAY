@@ -30,7 +30,7 @@ async function inBrowser(run) {
       window.document.body.innerHTML = '<div id="root"></div>';
       const root = createRoot(window.document.getElementById("root"));
       roots.push(root);
-      await act(async () => root.render(createElement(AdminScreen, { initial: defaults, actions })));
+      await act(async () => root.render(createElement(AdminScreen, { initial: defaults, actions, initialView: "home" }))); // 2026-12-01 P-D7: the home area
     };
     try {
       await run(window, act, mount);
@@ -100,14 +100,14 @@ test("a save answered `unauthorized` keeps the edits in sessionStorage; they com
   await inBrowser(async (window, act, mount) => {
     await mount({ ...stubActions, saveDraft: async () => ({ ok: false, error: "unauthorized" }) });
     await type(window, act, "כותרת שלא נשמרה");
-    await act(async () => button(window, "שמירת שינויים").click());
+    await act(async () => button(window, "שמירה בלי לפרסם").click());
     assert.match(window.document.body.textContent, /יחזרו אחרי הכניסה/);
     assert.equal(JSON.parse(window.sessionStorage.getItem("vacay-admin-unsaved:home")).hero.subtitle, "כותרת שלא נשמרה");
 
     await mount(stubActions); // logged in again: a fresh screen with the server's content
     assert.equal(field(window).value, "כותרת שלא נשמרה");
     assert.match(window.document.body.textContent, /השינויים שלא נשמרו לפני שהכניסה הסתיימה הוחזרו/);
-    await act(async () => button(window, "שמירת שינויים").click());
+    await act(async () => button(window, "שמירה בלי לפרסם").click());
     assert.equal(window.sessionStorage.getItem("vacay-admin-unsaved:home"), null, "a successful save clears the stash");
   });
 });

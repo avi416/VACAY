@@ -4,6 +4,7 @@ import type { ContentKey } from "@/lib/content/types";
 import { ImageField } from "./ImageField";
 import { useEditor } from "./Fields";
 import { issuePath, type Path } from "./model";
+import { Row } from "./Row";
 
 const GROUPS: [ContentKey, string][] = [
   ["home", "עמוד הבית"],
@@ -17,7 +18,7 @@ const GROUPS: [ContentKey, string][] = [
   ["cruisesPage", "עמוד הקרוזים: חלקים נוספים"],
   ["contactPage", "צור קשר"],
 ];
-const NAME_KEYS = ["titleHe", "title", "label", "name", "question"];
+export const NAME_KEYS =["titleHe", "title", "label", "name", "question"];
 
 const isImage = (value: unknown): value is { src: string } =>
   !!value && typeof value === "object" && typeof (value as { src?: unknown }).src === "string" && typeof (value as { width?: unknown }).width === "number";
@@ -40,14 +41,13 @@ export function ImagesPanel() {
       {GROUPS.map(([key, title]) => {
         const found = findImages(data[key], [key]);
         return (
-          <section key={key} aria-labelledby={`images-${key}`} className="flex flex-col gap-m rounded-card bg-(--cube-surface) p-m">
-            <h3 id={`images-${key}`} className="text-h3 font-extrabold text-mist">{title} <span className="text-body font-normal">({found.length})</span></h3>
+          <Row key={key} title={`${title} (${found.length})`}>
             <ul className="grid gap-s md:grid-cols-2">
               {found.map(({ path, name }, index) => (
                 <li key={issuePath(path)}><ImageField path={path} label={name || `תמונה ${index + 1}`} /></li>
               ))}
             </ul>
-          </section>
+          </Row>
         );
       })}
     </>

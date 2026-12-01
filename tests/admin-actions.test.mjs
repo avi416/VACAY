@@ -81,6 +81,8 @@ const writeCalls = () => [
   ["discardDraft", () => actions.discardDraft("places", 0)],
   ["uploadImage", () => actions.uploadImage(file(png(10, 10)))],
   ["deleteImage", () => actions.deleteImage("/uploads-dev/0123456789ab.png")],
+  // added 2026-12-01 (U-M): restore writes a draft, so it is guarded like every write.
+  ["restoreVersion", () => actions.restoreVersion("places", 1, 0)],
 ];
 
 test("every write action without a session -> unauthorized; nothing is written", async () => {
@@ -184,6 +186,8 @@ test("happy path: save -> publish -> updateTag; a stale baseVersion -> conflict;
 test("saves are rate limited per uid (60 writes an hour)", async () => {
   for (let i = 0; i < limits.WRITES_PER_UID; i += 1) assert.notEqual((await actions.publish("places", 0)).error, "rate_limited");
   assert.deepEqual(await actions.publish("places", 0), { ok: false, error: "rate_limited" });
+  // updated 2026-12-01 (PR2 EM M1): reading the history is not a write - it still answers with the budget spent.
+  assert.equal((await actions.listVersions("places")).ok, true, "listVersions is not counted as a write");
 });
 
 test("upload: PNG and WebP by their bytes; the stored name is the content hash, never the user's name", async () => {
@@ -254,4 +258,37 @@ test("errors never leak: an unexpected failure is `unavailable` and the log hold
     console.error = original;
   }
   assert.deepEqual(logged, ["[admin] saveDraft places: not_configured"]);
+});
+
+// 2026-12-01 U-M (history in the admin): listVersions and restoreVersion go through guarded + requireAdmin + checkInput.
+test("history: no session -> unauthorized; bad key or version -> invalid; publish -> listed -> restored to the draft", async () => {
+  jar.clear();
+  assert.deepEqual(await actions.listVersions("places"), { ok: false, error: "unauthorized" });
+  jar.set(session.SESSION_COOKIE, session.stampSession(session.createSessionValue(MOCK_UID, SECRET)));
+  requestHeaders = { ...SAME_ORIGIN, origin: "https://evil.example" };
+  assert.deepEqual(await actions.listVersions("places"), { ok: false, error: "forbidden_origin" });
+  requestHeaders = { ...SAME_ORIGIN };
+  for (const key of ["__proto__", "leads", 7, null]) {
+    assert.equal((await actions.listVersions(key)).error, "invalid", `list ${key}`);
+    assert.equal((await actions.restoreVersion(key, 1, 0)).error, "invalid", `restore ${key}`);
+  }
+  for (const version of [0, -1, 1.5, "1", null, Number.MAX_SAFE_INTEGER + 1]) {
+    const result = await actions.restoreVersion("places", version, 0);
+    assert.equal(result.error, "invalid", `version ${version}`);
+    assert.deepEqual(result.issues.map((issue) => issue.path), ["version"]);
+  }
+  assert.equal((await actions.restoreVersion("places", 1, -1)).error, "invalid", "bad baseVersion");
+  assert.equal(existsSync(contentFile), false, "nothing written");
+
+  assert.deepEqual(await actions.listVersions("places"), { ok: true, versions: [] });
+  await actions.saveDraft("places", defaults.places, 0);
+  await actions.publish("places", 1);
+  await actions.saveDraft("places", defaults.places.slice(0, 2), 2);
+  await actions.publish("places", 3);
+  const listed = await actions.listVersions("places");
+  assert.equal(listed.ok, true);
+  assert.deepEqual(listed.versions.map((item) => item.version), [3]);
+  assert.deepEqual(await actions.restoreVersion("places", 9, 4), { ok: false, error: "not_found" });
+  assert.deepEqual(await actions.restoreVersion("places", 3, 1), { ok: false, error: "conflict" });
+  assert.deepEqual(await actions.restoreVersion("places", 3, 4), { ok: true, version: 5 });
 });

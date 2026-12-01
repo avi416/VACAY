@@ -35,7 +35,10 @@ export type ManagedVacationDialog = Omit<VacationDialog, "cards" | "request"> & 
 export type IsraelDialog = ManagedVacationDialog;
 export type ManagedCruiseDialog = Omit<CruiseDialog, "ships"> & { ships: Item<ShipCardData>[] };
 
-export type PlaceKind = "chip" | "region" | "inspiration";
+/** A managed image may carry the editor's "תמונה דקורטיבית" choice; the rule is `missingAlt` in schema.ts (PR-2 U-N). */
+export type ManagedImageRef = ImageRef & { decorative?: boolean };
+
+export type PlaceKind ="chip" | "region" | "inspiration";
 
 export type PageSeo = { title: string; description: string };
 export type SocialNetwork = "facebook" | "instagram" | "tiktok" | "youtube";
@@ -50,7 +53,8 @@ export type ContentMap = {
     /** https only. */
     social?: Partial<Record<SocialNetwork, string>>;
     footerText: string;
-    seo: Record<"home" | "vacations" | "cruises" | "contact", PageSeo>;
+    /** `googleVerification`: the token of Google's site-verification meta tag, ^[A-Za-z0-9_-]{20,100}$ (PR-2 U-N). */
+    seo: Record<"home" | "vacations" | "cruises" | "contact", PageSeo> & { googleVerification?: string };
   };
   home: {
     /** `images`: 1..8, at least one visible. */
