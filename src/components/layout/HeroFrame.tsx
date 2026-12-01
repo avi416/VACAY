@@ -57,6 +57,9 @@ export function HeroFrame({ images, logo, brandName, links, title, subtitle, abo
   const titleId = useId();
   const slides = images.filter((image) => image.src);
   const [active, setActive] = useState(0);
+  // Slides up to this one are in the page. The first loads alone, the second once the first has arrived,
+  // and each later one a turn before it shows, so the opening photograph never waits behind the others.
+  const [reach, setReach] = useState(0);
   const [paused, setPaused] = useState(false);
   const still = useReducedMotion();
   const canPlay = slides.length > 1 && !still;
@@ -64,7 +67,11 @@ export function HeroFrame({ images, logo, brandName, links, title, subtitle, abo
 
   useEffect(() => {
     if (!playing) return;
-    const timer = window.setInterval(() => { if (!document.hidden) setActive((index) => (index + 1) % slides.length); }, INTERVAL);
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      setActive((index) => (index + 1) % slides.length);
+      setReach((last) => Math.min(slides.length - 1, last + 1));
+    }, INTERVAL);
     return () => window.clearInterval(timer);
   }, [playing, slides.length]);
 
@@ -94,9 +101,12 @@ export function HeroFrame({ images, logo, brandName, links, title, subtitle, abo
       <div className="hx-cube">
         <div className="hx-stage">
           <div className="hx-media">
-            {slides.length === 1 ? <Image src={slides[0].src} alt={slides[0].alt} fill sizes="100vw" quality={85} priority /> : slides.map((image, index) => (
+            {slides.length === 1 ? <Image src={slides[0].src} alt={slides[0].alt} fill sizes="100vw" quality={85} preload /> : slides.map((image, index) => (
               <div key={image.src} className="hx-slide" data-active={index === active} aria-hidden={index !== active}>
-                <Image src={image.src} alt={index === active ? image.alt : ""} fill sizes="100vw" quality={85} priority={index === 0} />
+                {index <= Math.max(reach, active) ? (
+                  <Image src={image.src} alt={index === active ? image.alt : ""} fill sizes="100vw" quality={85} preload={index === 0}
+                    onLoad={index === 0 ? () => setReach((last) => Math.max(last, 1)) : undefined} />
+                ) : null}
               </div>
             ))}
           </div>

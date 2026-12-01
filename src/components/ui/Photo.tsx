@@ -10,5 +10,5 @@ const lift = "brightness-[1.05] contrast-[1.04] saturate-[1.15]";
  */
 export function Photo({ image, sizes, priority = false, className = "", tone = true }: { image: ImageValue; sizes: string; priority?: boolean; className?: string; tone?: boolean }) {
   if (!image.src) return null;
-  return <Image src={image.src} alt={image.alt} fill sizes={sizes} priority={priority} quality={tone ? 85 : undefined} className={`object-cover ${tone ? lift : ""} ${className}`} />;
+  return <Image src={image.src} alt={image.alt} fill sizes={sizes} preload={priority} quality={tone ? 85 : undefined} className={`object-cover ${tone ? lift : ""} ${className}`} />;
 }
