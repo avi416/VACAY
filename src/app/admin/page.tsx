@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { AdminFrame, AdminHeader } from "@/components/admin/AdminHeader";
 import { AdminScreen } from "@/components/admin/AdminScreen";
 import { requireAdmin } from "@/lib/admin/auth";
+import "@/lib/firebase/auth"; // E4-D5: registers the Firebase Auth adapter when configured (the page checks the session itself)
 import { getDraft, getRepository } from "@/lib/content";
 import { readDoc } from "@/lib/content/repository";
 import { CONTENT_KEYS, type ContentMap } from "@/lib/content/types";
