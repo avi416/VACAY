@@ -54,7 +54,7 @@ export function TripCard({ card, headingLevel = 4 }: Props) {
           alt={card.image.alt}
           width={card.image.width}
           height={card.image.height}
-          sizes={`${max}px`}
+          sizes={`(max-width: ${max}px) 100vw, ${max}px`}
           className={styles.photo}
           style={{ maxInlineSize: max, aspectRatio: "3 / 2", objectPosition: objectPosition(card.image) }}
         />
