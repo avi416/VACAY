@@ -57,10 +57,14 @@ const details = () => ({
 const detailCard = (nameLabel = "שם") => group("כרטיס", { title: text(nameLabel, { max: 80 }), text: longText("תיאור קצר", { max: 240 }), image: image("תמונה"), ...details() });
 
 const legalDoc = (label: string) => group(label, {
+  nav: text("שם בשורת הקישורים בראש העמוד", { max: 40 }),
   title: text("כותרת המסמך", { max: 120 }),
-  updated: text("תאריך עדכון", { max: 40, help: "למשל: נובמבר 2026" }),
+  updated: text("תאריך עדכון", { max: 80, help: "למשל: נובמבר 2026. ריק מסתיר את השורה." }),
   intro: longText("פתיח", { max: 3000 }),
-  sections: list("פרקים", "פרק", group("פרק", { heading: text("כותרת הפרק", { max: 160 }), body: longText("תוכן הפרק", { max: 8000, help: "שורה ריקה מפרידה בין פסקאות." }) }), { max: 40 }),
+  sections: list("פרקים", "פרק", group("פרק", {
+    heading: text("כותרת הפרק", { max: 160 }),
+    body: longText("תוכן הפרק", { max: 20000, help: "שורה ריקה מפרידה בין פסקאות. שורה שמתחילה ב־״- ״ היא נקודה ברשימה. שורות עם ״ | ״ הן טבלה (השורה הראשונה היא הכותרת). **מודגש**. קישור: [טקסט](כתובת). {{English text}} שומר על מקומו של ביטוי באנגלית בתוך משפט בעברית (קישור באנגלית נשמר כך מעצמו). `כתובת` מוצגת משמאל לימין." }),
+  }), { max: 40 }),
 });
 
 export const siteModel = group("תוכן האתר", {
@@ -394,14 +398,18 @@ export const siteModel = group("תוכן האתר", {
     }),
   }, "מילים קטנות שחוזרות בכמה מקומות באתר: כפתורים, שדות הטופס והודעות."),
 
-  legal: group("מסמכים משפטיים", {
+  legal: group("מידע משפטי", {
+    title: text("כותרת העמוד", { max: 160 }),
+    notice: longText("הערה בראש העמוד", { max: 400, help: "ריק מסתיר את ההערה." }),
+    back: text("קישור החזרה לדף הבית", { max: 40 }),
+    terms: legalDoc("תנאי שימוש"),
     privacy: legalDoc("מדיניות פרטיות"),
     accessibility: legalDoc("הצהרת נגישות"),
+    licenses: legalDoc("רישיונות וקרדיטים"),
     labels: group("מילים קבועות במסמכים", {
-      updated: text("לפני תאריך העדכון", { max: 20 }),
-      businessId: text("לפני מספר העסק", { max: 30 }),
+      updated: text("לפני תאריך העדכון", { max: 40 }),
     }),
-  }),
+  }, "כל המסמכים מוצגים בעמוד אחד, /legal. מדיניות הפרטיות זמינה גם בכתובת /legal#privacy-policy והצהרת הנגישות בכתובת /legal#accessibility-statement."),
 });
 
 export type SiteContent = Infer<typeof siteModel>;

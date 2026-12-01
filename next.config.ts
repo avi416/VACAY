@@ -16,6 +16,15 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  // Older addresses, as on the reference site: the legal documents live on one page, and the about and inspiration parts on their pages.
+  async redirects() {
+    return [
+      { source: "/accessibility", destination: "/legal#accessibility-statement", permanent: true },
+      { source: "/privacy", destination: "/legal#privacy-policy", permanent: true },
+      { source: "/about", destination: "/#about", permanent: true },
+      { source: "/destinations", destination: "/vacations#inspiration", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

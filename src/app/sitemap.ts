@@ -4,6 +4,6 @@ import { siteUrl } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   if (!siteUrl) return [];
-  const pages = Object.values(routes).map((path) => ({ url: `${siteUrl}${path === "/" ? "" : path}`, changeFrequency: "weekly" as const, priority: path === "/" ? 1 : path === "/privacy" || path === "/accessibility" ? 0.2 : 0.8 }));
-  return pages;
+  // The four main pages, as on the reference site.
+  return [routes.home, routes.vacations, routes.cruises, routes.contact].map((path) => ({ url: `${siteUrl}${path === "/" ? "" : path}`, changeFrequency: "weekly" as const, priority: path === "/" ? 1 : 0.7 }));
 }

@@ -718,27 +718,196 @@ export const defaultContent: SiteContent = {
   },
 
   legal: {
-    privacy: {
-      title: "מדיניות פרטיות",
-      updated: "",
-      intro: "מסמך זה מסביר איזה מידע נאסף באתר, למה, ומה אפשר לעשות לגביו. הנוסח הוא טיוטה שיש להשלים ולאשר לפני הפרסום.",
-      sections: [
-        { heading: "איזה מידע נאסף", body: "כשאתם ממלאים את שאלון ההתאמה, נשמרים הפרטים שמסרתם: שם, טלפון, אימייל (אם נמסר) ופרטי החופשה המבוקשת. הפרטים נשלחים גם בהודעת וואטסאפ שאתם בוחרים לשלוח." },
-        { heading: "למה משמש המידע", body: "המידע משמש אך ורק כדי לחזור אליכם עם הצעה לחופשה ולתת לכם שירות. איננו מוכרים או מעבירים את המידע לצדדים שלישיים לצורכי שיווק." },
-        { heading: "עוגיות ומדידה", body: "האתר משתמש בעוגיות חיוניות להפעלתו. עוגיות מדידה ופרסום (כגון Meta Pixel) מופעלות רק אם אישרתם זאת בחלונית העוגיות, ואפשר לשנות את הבחירה בכל עת דרך ״העדפות עוגיות״ בתחתית האתר." },
-        { heading: "הזכויות שלכם", body: "אפשר לבקש לעיין במידע שנשמר עליכם, לתקן אותו או למחוק אותו. לשם כך פנו אלינו בפרטי הקשר שבאתר." },
-      ],
+    "title": "תנאי שימוש, מדיניות פרטיות והצהרת נגישות",
+    "notice": "המסמכים בעמוד זה הם טיוטה וממתינים לאישור משפטי.",
+    "back": "חזרה לדף הבית",
+    "terms": {
+      "nav": "תנאי שימוש",
+      "title": "תנאי שימוש — VACAY",
+      "updated": "[חסר: תאריך פרסום]",
+      "intro": "",
+      "sections": [
+        {
+          "heading": "1. כללי",
+          "body": "ברוכים הבאים לאתר VACAY, אתר של [חסר: שם משפטי של העסק] (להלן: \"VACAY\"). השימוש באתר מהווה הסכמה לתנאים האלה. אם אינכם מסכימים, אל תשתמשו באתר.\n\nהנוסח כתוב בלשון רבים לנוחות, והוא פונה לנשים וגברים כאחד."
+        },
+        {
+          "heading": "2. מה האתר",
+          "body": "האתר הוא אתר מידע והשראה. הוא מציג חופשות, יעדים וקרוזים, ומאפשר לפנות אלינו.\n\nבאתר אין הזמנה, תשלום או חשבון משתמש. כל הזמנה נעשית בשיחה ישירה איתנו."
+        },
+        {
+          "heading": "3. מידע, מחירים וזמינות",
+          "body": "- התכנים באתר הם להשראה בלבד, ולא הצעה מחייבת.\n- אנחנו משתדלים שהמידע יהיה נכון, אבל פרטים כמו מחירים, מסלולים, תאריכים, זמינות וחוויות עשויים להשתנות אצל הספקים. לכן הם נקבעים רק בשיחה ישירה איתנו, ורק בהצעה בכתב.\n- התמונות והתיאורים באתר נועדו להמחשה. כך ייראה היעד או האונייה בפועל עשוי להיות שונה.\n- שמות החברות, האוניות והמותגים המוזכרים באתר שייכים לבעליהם. אין בהזכרתם הצהרה על קשר מסחרי או חסות. [חסר: אישור הלקוחה שאין לה הסכם או חסות רשמיים שצריך לציין]"
+        },
+        {
+          "heading": "4. פנייה אלינו",
+          "body": "כשאתם שולחים פנייה דרך הטופס, ההודעה נפתחת בוואטסאפ ונשלחת רק אם אתם לוחצים \"שלח\". פנייה אינה התחייבות שלכם או שלנו. מה קורה עם הפרטים שלכם מפורט ב[מדיניות הפרטיות](/legal#privacy-policy)."
+        },
+        {
+          "heading": "5. שימוש מותר",
+          "body": "השתמשו באתר למטרות חוקיות בלבד. אסור לנסות לפגוע בפעילות האתר, לעקוף מנגנוני אבטחה או להעמיס עליו בכוונה."
+        },
+        {
+          "heading": "6. זכויות יוצרים וקרדיטים",
+          "body": "- הטקסטים, העיצוב והלוגו של VACAY שייכים ל-VACAY. [חסר: אישור הלקוחה על הבעלות בלוגו ובטקסטים]\n- חלק מהתמונות באתר מקורן ב-Wikimedia Commons, ומשוחררות ברישיונות חופשיים כמו CC BY ו-CC BY-SA. שם הצלם והרישיון מופיעים בפרק \"רישיונות וקרדיטים\" בעמוד זה. התמונות נשארות בבעלות הצלמים ובכפוף לרישיון שלהן.\n- שימוש חוזר בתמונה של צלם דורש לעמוד בתנאי הרישיון שלה. לשימוש בטקסטים או בלוגו נדרשת הסכמה בכתב מ-VACAY.\n- אם אתם בעלי זכויות ורואים תמונה שמופיעה בטעות או בלי קרדיט נכון, כתבו לנו ונתקן. פרטי קשר בסעיף 10."
+        },
+        {
+          "heading": "7. קישורים חיצוניים",
+          "body": "באתר קישורים לאתרים של חברות שייט ולמקורות אחרים, כולל וואטסאפ. הם נפתחים בלשונית חדשה. אנחנו לא אחראים לתוכן שלהם, לזמינות שלהם או למדיניות הפרטיות שלהם. הקישור אינו המלצה על אתר או שירות."
+        },
+        {
+          "heading": "8. זמינות האתר",
+          "body": "האתר ניתן \"כפי שהוא\". ייתכנו הפסקות, תקלות או שינויים בלי הודעה מראש. אנחנו רשאים לשנות את האתר או להפסיק אותו."
+        },
+        {
+          "heading": "9. אחריות",
+          "body": "- אנחנו לא אחראים לנזק שנגרם משימוש באתר או מהסתמכות על התוכן שבו, כל עוד לא הגענו להצעה מחייבת בכתב. זאת במידה שהדין מתיר, ואין בכך כדי לפגוע בזכויות שהדין מעניק לכם כצרכנים.\n- התנאים של חופשה או קרוז שתזמינו דרכנו ייקבעו בהסכם ההזמנה, ולא בתנאים האלה.\n- [חסר: ניסוח עורך דין לסעיף האחריות, לרבות אחריות סוכנות תיירות לפי הדין החל ובכפוף לחוק הגנת הצרכן]"
+        },
+        {
+          "heading": "10. יצירת קשר",
+          "body": "- טלפון / וואטסאפ: 050-668-4262\n- דוא\"ל: [חסר: דוא\"ל ליצירת קשר]\n- כתובת: [חסר: כתובת, אם הלקוחה רוצה לפרסם]"
+        },
+        {
+          "heading": "11. שינויים בתנאים",
+          "body": "נוכל לעדכן את התנאים. הנוסח שבאתר, עם התאריך שבראש המסמך, הוא הנוסח התקף."
+        },
+        {
+          "heading": "12. דין וסמכות שיפוט",
+          "body": "על התנאים חל הדין הישראלי. [חסר: סמכות שיפוט — לקבוע עם עורך הדין]"
+        }
+      ]
     },
-    accessibility: {
-      title: "הצהרת נגישות",
-      updated: "",
-      intro: "אנחנו רואים חשיבות רבה במתן שירות שווה לכל הגולשים. הנוסח הוא טיוטה שיש להשלים ולאשר לפני הפרסום.",
-      sections: [
-        { heading: "מה נעשה באתר", body: "האתר נבנה במטרה לעמוד בדרישות התקן הישראלי ת״י 5568 ברמה AA: ניווט מלא במקלדת, תיאור טקסטואלי לתמונות, ניגודיות צבעים, מבנה כותרות תקין ותמיכה בקוראי מסך.\n\nבאתר קיים תפריט נגישות שמאפשר להגדיל טקסט, להגביר ניגודיות, להדגיש קישורים ולעצור אנימציות." },
-        { heading: "נתקלתם בבעיה?", body: "אם נתקלתם בקושי בגלישה באתר, נשמח שתפנו אלינו בפרטי הקשר שבאתר, ונטפל בכך בהקדם." },
-      ],
+    "privacy": {
+      "nav": "מדיניות פרטיות",
+      "title": "מדיניות פרטיות — VACAY",
+      "updated": "[חסר: תאריך פרסום]",
+      "intro": "",
+      "sections": [
+        {
+          "heading": "1. מי אנחנו",
+          "body": "אתר VACAY מופעל על ידי [חסר: שם משפטי של העסק] (להלן: \"VACAY\", \"אנחנו\"). VACAY היא סוכנות תיירות בוטיק לחופשות וקרוזים.\n\nפרטי קשר: טלפון ווואטסאפ 050-668-4262. דוא\"ל: [חסר: דוא\"ל ליצירת קשר ולפניות פרטיות]. כתובת: [חסר: כתובת, אם הלקוחה רוצה לפרסם].\n\nמספר רישום או רישיון: [חסר: מספר רישיון/רישום של הסוכנות, אם נדרש לפרסום]."
+        },
+        {
+          "heading": "2. המדיניות בקצרה",
+          "body": "- באתר אין חשבון משתמש, אין תשלום ואין הרשמה.\n- כשאתם לוחצים על \"פתיחת הפנייה בוואטסאפ\", הפרטים שמילאתם בטופס נשמרים גם במערכת הניהול של VACAY, כדי שנוכל לחזור אליכם.\n- ההודעה בוואטסאפ נשלחת רק אם אתם בוחרים לשלוח אותה.\n- אין באתר ניתוח התנהגות (אנליטיקס), פיקסלים או עוגיות שיווק. [חסר: אם יופעל בעתיד פיקסל של Meta לפרסום בפייסבוק ובאינסטגרם, הוא ייטען רק אחרי הסכמה בחלונית העוגיות, ויש לעדכן את המדיניות]"
+        },
+        {
+          "heading": "3. איזה מידע נאסף ואיך",
+          "body": "**א. מה שאתם מקלידים בטופס \"צור קשר\".** הטופס בונה הודעת וואטסאפ מוכנה מהשדות שמילאתם. השדות הם:\n\n- שם מלא (חובה)\n- טלפון / וואטסאפ (חובה)\n- מספר נוסעים\n- דוא\"ל\n- מה תרצו לתכנן (חופשה בחו\"ל, קרוז, קרוז בשילוב טיול קיים)\n- יעד או סגנון מועדף\n- הרכב הנוסעים\n- מועד מועדף וגמישות בתאריכים\n- בקשות מיוחדות\n\nמסירת השדות שאינם חובה היא רשות. בלי שדות החובה לא נוכל לפתוח את ההודעה.\n\nבשדה \"הרכב הנוסעים\" אפשר לציין גילאים של ילדים. אם אינכם רוצים, אל תציינו.\n\n**ב. מה שאתם כותבים בוואטסאפ.** אם תפנו אלינו ישירות בוואטסאפ או בטלפון, נקבל את מה שתכתבו או תאמרו.\n\n**ג. מידע שאנחנו לא אוספים באתר.** אין באתר ניתוח התנהגות, מעקב בין אתרים, מזהי פרסום או עוגיות שיווק. האתר לא מבקש תעודת זהות, פרטי אשראי או מספרי דרכון.\n\n**ד. אל תכתבו מידע רגיש.** בשדה \"בקשות מיוחדות\" אפשר לכתוב מה חשוב לכם בחופשה. בבקשה אל תכתבו שם מידע רפואי או מידע רגיש אחר. אם יש צורך בו, נבקש לדבר על זה בשיחה."
+        },
+        {
+          "heading": "4. לאן הפרטים הולכים",
+          "body": "- כשאתם לוחצים על \"פתיחת הפנייה בוואטסאפ\", הדפדפן שלכם פותח את וואטסאפ עם הודעה מוכנה, בכתובת `wa.me`. הפרטים שמילאתם נמצאים בכתובת הזאת.\n- וואטסאפ מופעלת על ידי WhatsApp (חברה של Meta). מהרגע שההודעה בוואטסאפ, חלים תנאי השימוש ומדיניות הפרטיות של WhatsApp. אנחנו לא שולטים בהם.\n- הכתובת עם הפרטים עלולה להישמר בהיסטוריית הדפדפן שלכם. אם אתם משתמשים במחשב משותף, אפשר למחוק את ההיסטוריה.\n- ההודעה בוואטסאפ נשלחת רק אם אתם לוחצים \"שלח\" בוואטסאפ.\n- באותה לחיצה על הכפתור, הפרטים נשמרים גם במערכת הניהול של VACAY, כדי שנוכל לחזור אליכם. האתר לא מעביר אותם לאף גורם אחר. [חסר: ספק האחסון של מערכת הניהול (Google Firebase) ומיקום השרתים, לאישור עורך הדין]\n- ייתכן שהעברת הפרטים דרך וואטסאפ כרוכה בהעברת מידע אל מחוץ לישראל. [חסר: אישור עורך דין לנוסח הסעיף על העברה אל מחוץ לישראל]"
+        },
+        {
+          "heading": "5. למה אנחנו משתמשים בפרטים",
+          "body": "רק כדי לחזור אליכם ולהכין הצעה לחופשה או לקרוז שביקשתם. אנחנו לא משתמשים בהם לדיוור שיווקי. אם נרצה לשלוח הודעות שיווק בעתיד, נבקש הסכמה נפרדת. [חסר: אישור הלקוחה שאין כוונה לשלוח הודעות שיווק]"
+        },
+        {
+          "heading": "6. מה נשמר בדפדפן שלכם",
+          "body": "האתר שומר בדפדפן שלכם שני פריטים בלבד, לצורך תפעול האתר. הם לא מזהים אתכם ולא נשלחים אלינו:\n\nשם | למה הוא משמש\n`vacay-a11y` | לזכור את העדפות הנגישות שבחרתם בלוח הנגישות (למשל גודל טקסט), כדי שלא תצטרכו לבחור שוב\n`vacay-consent-v1` | לזכור את הבחירה שלכם בחלונית העוגיות, כדי שלא תוצג שוב\n\nשני הפריטים נשמרים במכשיר שלכם עד שתמחקו אותם (localStorage).\n\nאפשר למחוק את הפריטים האלה בכל רגע דרך הגדרות הדפדפן. אם תמחקו, האתר ימשיך לעבוד, ורק ההעדפות יתאפסו."
+        },
+        {
+          "heading": "7. עוגיות",
+          "body": "האתר לא מציב עוגיות שיווק, עוגיות מדידה או עוגיות של צד שלישי. את הבחירה בחלונית העוגיות אפשר לשנות בכל רגע בכפתור \"העדפות עוגיות\" שבסוף העמוד."
+        },
+        {
+          "heading": "8. קישורים לאתרים אחרים",
+          "body": "באתר יש קישורים לאתרים של חברות שייט ולמקורות מידע. כשאתם עוברים אליהם, חלה עליהם המדיניות שלהם, לא המדיניות הזאת."
+        },
+        {
+          "heading": "9. כמה זמן נשמר המידע",
+          "body": "הפניות שנשלחו מהטופס נשמרות במערכת הניהול של VACAY. [חסר: כמה זמן VACAY שומרת פניות מהטופס, ומתי היא מוחקת אותן]\n\nההודעות שאתם שולחים בוואטסאפ נשמרות בחשבון הוואטסאפ של VACAY ואצל WhatsApp. [חסר: כמה זמן VACAY שומרת פניות ושיחות, ומתי היא מוחקת אותן]"
+        },
+        {
+          "heading": "10. אבטחה",
+          "body": "הפניות נשמרות במערכת ניהול שהכניסה אליה מוגנת. [יושלם לאחר העלאת האתר לכתובת הסופית: אימות ההצפנה (HTTPS)] אין אבטחה מושלמת, ואנחנו לא יכולים להבטיח שהמידע שתשלחו בוואטסאפ מוגן מכל סיכון."
+        },
+        {
+          "heading": "11. הזכויות שלכם",
+          "body": "לפי הדין, אתם יכולים לבקש מ-VACAY:\n\n- לעיין במידע שנמצא אצלנו עליכם\n- לתקן מידע שגוי\n- למחוק מידע, בכפוף לדין\n\nאנחנו מחזיקים מידע רק אם שלחתם פנייה בטופס, הודעה בוואטסאפ או שדיברתם איתנו. כדי לבקש, כתבו או התקשרו:\n\n- טלפון / וואטסאפ: 050-668-4262\n- דוא\"ל לפניות פרטיות: [חסר: דוא\"ל לפניות פרטיות]\n\nנחזור אליכם תוך [חסר: משך זמן לטיפול בפנייה, לפי הדין ולפי עורך הדין]. כדי להגן עליכם, ייתכן שנבקש לאמת שהבקשה באמת שלכם."
+        },
+        {
+          "heading": "12. קטינים",
+          "body": "האתר מיועד למבוגרים שמתכננים חופשה. אל תמלאו את הטופס בשם קטין בלי הסכמת הורה."
+        },
+        {
+          "heading": "13. שינויים במדיניות",
+          "body": "נעדכן את המסמך כשהאתר ישתנה. התאריך בראש המסמך מראה מתי עודכן לאחרונה."
+        },
+        {
+          "heading": "14. מאגר מידע",
+          "body": "[חסר: חוות דעת עורך דין — האם רשימת הפניות במערכת הניהול ובוואטסאפ של VACAY נחשבת \"מאגר מידע\" לפי חוק הגנת הפרטיות (כולל תיקון 13), והאם נדרשים רישום, ממונה הגנת פרטיות או הודעה נוספת. אין להשאיר סעיף זה בפרסום בלי הכרעה.]"
+        }
+      ]
     },
-    labels: { updated: "עודכן:", businessId: "ח״פ / עוסק" },
+    "accessibility": {
+      "nav": "הצהרת נגישות",
+      "title": "הצהרת נגישות — VACAY",
+      "updated": "[חסר: תאריך עדכון ההצהרה]",
+      "intro": "",
+      "sections": [
+        {
+          "heading": "1. מחויבות",
+          "body": "אנחנו רוצים שכל אדם יוכל להשתמש באתר VACAY, כולל אנשים עם מוגבלות. אנחנו פועלים להתאים את האתר לתקן הישראלי ת\"י 5568 ולהנחיות WCAG 2.1 ברמה AA."
+        },
+        {
+          "heading": "2. רמת הנגישות",
+          "body": "יעד ההתאמה: ת\"י 5568 ו-WCAG 2.1 ברמה AA.\n\n[יושלם לאחר בדיקת הנגישות: רמת ההתאמה בפועל, תאריך הבדיקה ושיטת הבדיקה]\n\nאין באמור כאן הצהרה שהאתר עומד בתקן. ההצהרה הסופית תתבסס על דוח הבדיקה בלבד."
+        },
+        {
+          "heading": "3. מה עשינו",
+          "body": "האתר נבנה עם התכונות האלה, כפי שהוגדרו בתכנון. כל סעיף מחכה לאישור בבדיקה:\n\n- שפת האתר עברית וכיוון הקריאה מימין לשמאל. [יושלם לאחר בדיקת הנגישות]\n- קישור \"דילוג לתוכן\" בראש כל עמוד. [יושלם לאחר בדיקת הנגישות]\n- בכל עמוד באתר יש כותרת ראשית אחת וסדר כותרות תקין. ניווט ותוכן ראשי יש בכל העמודים. כותרת תחתונה יש בכל העמודים חוץ מעמוד המסמכים המשפטיים הזה. [יושלם לאחר בדיקת הנגישות]\n- האתר נבנה כך שאפשר לנווט בו במקלדת, ולרכיבים יש סימון פוקוס. [יושלם לאחר בדיקת הנגישות: מעבר מלא במקלדת בדפדפן על כל העמודים]\n- חלונות המידע על יעדים וקרוזים נסגרים במקש Esc. [יושלם לאחר בדיקת הנגישות: חזרת הפוקוס לכרטיס שפתח את החלון, ופתיחת החלון מחדש אחרי שנסגר]\n- בטופס: תווית לכל שדה, הודעת שגיאה בעברית מתחת לשדה הבעייתי, ומעבר הפוקוס לשדה הראשון הפגום. [יושלם לאחר בדיקת הנגישות]\n- בעמוד הבית מצגת התמונות מתחלפת מעצמה, ויש לה כפתור עצירה והפעלה. גם הכרטיסים המתחלפים בראש עמודי החופשות והקרוזים נעצרים בכפתור. למי שביקש להפחית תנועה הם לא מתחלפים בכלל. [יושלם לאחר בדיקת הנגישות]\n- פס השירותים (שורת הקישורים לטיסות, מלונות, השכרת רכב ועוד) נע מעצמו. יש לו כפתור עצירה והפעלה, והוא נעצר כשמעמידים עליו את העכבר וכשהפוקוס נמצא בו. למי שביקש להפחית תנועה, בהגדרות המכשיר או באפשרות \"עצירת אנימציות\" בלוח הנגישות של האתר, הפס לא זז בכלל. [יושלם לאחר בדיקת הנגישות]\n- אנימציות מופחתות כשהמכשיר מוגדר להפחתת תנועה. [יושלם לאחר בדיקת הנגישות]\n- טקסט חלופי לתמונות מידע, ותמונות דקורטיביות מסומנות כך שקורא מסך מדלג עליהן. [יושלם לאחר בדיקת הנגישות]\n- כל קישור שנפתח בלשונית חדשה, כולל כפתור הוואטסאפ הצף, מסומן בטקסט שקורא מסך מקריא: \"נפתח בלשונית חדשה\". [יושלם לאחר בדיקת הנגישות]\n- זוגות הצבעים של האתר נבדקו בחישוב מול יחסי הניגודיות של WCAG 2.1 ברמה AA (4.5:1 לטקסט רגיל, 3:1 לטקסט גדול ולרכיבי ממשק). [יושלם לאחר בדיקת הנגישות: בדיקת הניגודיות בדפדפן, וגודל הטקסט]"
+        },
+        {
+          "heading": "4. לוח נגישות",
+          "body": "באתר לוח נגישות צף. ההעדפות שבוחרים בו נשמרות בדפדפן שלכם בלבד. [יושלם לאחר בדיקת הנגישות: רשימת האפשרויות בלוח הנגישות]\n\nהלוח הוא תוספת. הוא לא מחליף נגישות בסיסית של האתר ולא מחליף את הכלים שבדפדפן או במכשיר שלכם."
+        },
+        {
+          "heading": "5. טכנולוגיות מסייעות",
+          "body": "[יושלם לאחר בדיקת הנגישות: באילו דפדפנים ובאילו קוראי מסך נבדק האתר]"
+        },
+        {
+          "heading": "6. מגבלות ידועות",
+          "body": "- **תמונות:** חלק מהתמונות באתר הן צילומים מ-Wikimedia Commons. הטקסט החלופי שלהן מציין את שם היעד או האונייה, ולא מתאר את התמונה במלואה. [יושלם לאחר בדיקת הנגישות: האם יש צורך בתיאור מלא יותר]\n- **חלונות מידע:** התוכן בחלונות היעדים והקרוזים נטען בלחיצה. [יושלם לאחר בדיקת הנגישות: האם נמצאו בעיות בחלונות המידע]\n- **אתרים חיצוניים:** האתרים של חברות השייט ושל וואטסאפ אינם בשליטתנו, והנגישות שלהם באחריותם.\n- **ממצאים נוספים:** [יושלם לאחר בדיקת הנגישות: רשימת הליקויים שנמצאו ולא תוקנו]"
+        },
+        {
+          "heading": "7. דרך חלופית לקבל שירות",
+          "body": "אם משהו באתר לא נגיש לכם, אפשר לפנות אלינו ישירות ונסייע בדרך אחרת:\n\n- טלפון / וואטסאפ: 050-668-4262"
+        },
+        {
+          "heading": "8. רכז/ת נגישות ופניות",
+          "body": "לדיווח על בעיית נגישות או לבקשת התאמה:\n\n- שם רכז/ת הנגישות: [חסר: שם רכז/ת נגישות]\n- טלפון: [חסר: טלפון רכז/ת נגישות]\n- דוא\"ל: [חסר: דוא\"ל רכז/ת נגישות]\n\nכשאתם פונים, כתבו איזה עמוד, איזה מכשיר ודפדפן, ואיזו טכנולוגיה מסייעת אתם משתמשים. נחזור אליכם תוך [חסר: משך זמן למענה, לפי עורך הדין ולפי הלקוחה]."
+        },
+        {
+          "heading": "9. עדכון ההצהרה",
+          "body": "הצהרת הנגישות נמצאת בכתובת `/legal#accessibility-statement`, וגם הכתובת `/accessibility` מובילה אליה. נעדכן את ההצהרה אחרי כל בדיקה או שינוי מהותי באתר. התאריך בראש המסמך מראה מתי עודכנה לאחרונה."
+        }
+      ]
+    },
+    "licenses": {
+      "nav": "רישיונות וקרדיטים",
+      "title": "רישיונות וקרדיטים",
+      "updated": "",
+      "intro": "",
+      "sections": [
+        {
+          "heading": "תמונות",
+          "body": "הצילומים באתר מתפרסמים לפי הרישיונות הבאים.\n\n- אגם בלד, סלובניה: {{Petar Milošević}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Blejsko_jezero_%28Lake_Bled_in_autumn%29.jpg)\n- אגם גארדה, איטליה: {{Arne Müseler / arne-mueseler.com}} · [CC BY-SA 3.0 de](https://creativecommons.org/licenses/by-sa/3.0/de/) · [מקור](https://commons.wikimedia.org/wiki/File:Italy_-_Sirmione.jpg)\n- אוסטריה · וינה: {{C.Stadler/Bwag}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:Wien_-_Schloss_Sch%C3%B6nbrunn.JPG)\n- אורלנדו, ארצות הברית: {{TheWanderingTraders}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Cinderella_Castle%2C_Magic_Kingdom_%282026%29.jpg)\n- איחוד האמירויות · דובאי ואבו דאבי: {{Norlando Pobre}} · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) · [מקור](https://commons.wikimedia.org/wiki/File:Dubai_Marina_Skyline.jpg)\n- איטליה · רומא, מילאנו ופירנצה: {{FeaturedPics}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg)\n- איי הבהאמה: {{Mike's Birds from Riverside, CA, US}} · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:Pink_Sands_Beach,_Harbour_Island,_Bahamas_%285279465868%29.jpg)\n- איי סיישל: {{Tobias Alt, Tobi 87}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Anse_Source_d%27Argent_2-La_Digue.jpg)\n- אינדונזיה · באלי: {{TMFalkner}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:Padang_Padang_Beach_Bali.jpg)\n- אירועי ספורט ומוטוריקה: {{Jason Puddephatt · CC BY-SA 4.0}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Audi_and_Williams_F1_Cars_%2855383878428%29.jpg)\n- אישגל: {{Gürkan Sengün}} · [Public domain](https://commons.wikimedia.org/wiki/File:Panorama_Ischgl_Pardorama.jpg) · [מקור](https://commons.wikimedia.org/wiki/File:Panorama_Ischgl_Pardorama.jpg)\n- ארצות הברית · הוואי: {{Radosław Botev}} · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/pl/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:Waikiki_Beach_Honolulu_%281%29.jpg)\n- ארצות הברית · ניו יורק: {{Christian David}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:Brooklyn_Bridge_and_the_Lower_Manhattan_skyline_from_Pebble_Beach%2C_New_York.jpg)\n- באלי, אינדונזיה: {{Sgroey}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Sweet_orange_walk_3.jpg)\n- בודפשט, הונגריה: {{Plug (Wikivoyage)}} · [Public domain](https://commons.wikimedia.org/wiki/File:Parliament%2C_Budapest%2C_Hungary.jpg) · [מקור](https://commons.wikimedia.org/wiki/File:Parliament%2C_Budapest%2C_Hungary.jpg)\n- בורובץ: {{Yosef Ben Melamed}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Ski_resort%2C_Borovets2.jpg)\n- בנסקו: {{www.bdmundo.com}} · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Bansko_ski_resort_%2823917454674%29.jpg)\n- בריטניה · לונדון: {{Fuzzypiggy}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · [מקור](https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_Dawn.jpg)\n- גודאורי: {{Андрей Бобровский}} · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:%D0%93%D1%83%D0%B4%D0%B0%D1%83%D1%80%D0%B8_-_panoramio_%2829%29.jpg)\n- גרמניה · ברלין ומינכן: {{Thomas Wolf, www.foto-tw.de}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · [מקור](https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_abends.jpg)\n- גרנדוולירה: {{Carlos Delgado}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Grau_Roig-GrandValira.jpg)\n- דובאי ואבו דאבי, איחוד האמירויות: {{Floness}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Ferrariworld_by_Flo_Ness.jpg)\n- האגמים והרכבות של שווייץ: {{Markus Schweizer}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Chillon%3B_Veytaux-Montreux.jpg)\n- האיים המלדיביים: {{Nicolai Edgar Andersen}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:Maafushi-Beach-Maldives.jpg)\n- האיים המלדיביים: {{Jpatokal (Wikivoyage)}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Thulhagiri_Bungalows_Row.JPG)\n- הולנד: {{Rémih}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Efteling_The_House_of_the_Five_Senses.jpg)\n- הונגריה · בודפשט: {{Kilyann Le Hen}} · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:Hungarian_Parliament_Building_from_across_the_Danube%2C_2025-01-11.jpg)\n- הופעות בינלאומיות: {{Sam Lavi · CC BY 2.0}} · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Britney_Spears_Concert_London.jpg)\n- היער השחור, גרמניה: {{Christian.maier}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Titisee-blick_von_hochfirst.jpg)\n- הפיליפינים · פלאוואן ובורקאי: {{Ray in Manila}} · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:White_Beach,_Boracay.jpg)\n- הרפובליקה הדומיניקנית · פונטה קאנה: {{Oleg Yunakov}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:2024_-_B%C3%A1varo_Beach_-_01.jpg)\n- ואל טורנס: {{DimiTalen}} · [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · [מקור](https://commons.wikimedia.org/wiki/File:View_of_Val_Thorens_in_the_morning_from_Boismint_1.jpg)\n- וויסלר: {{Andysonic777}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Whistler_Mountain_3.jpg)\n- ונציה, איטליה: {{Didier Descouens}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:View_of_the_Grand_Canal_from_Rialto_to_Ca%27Foscari.jpg)\n- זאלבך: {{MattiPaavola}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Hinterglemm_from_Zw%C3%B6lferkogelbahn_2010-02-09.jpg)\n- חוף אמלפי, איטליה: {{Mihael Grmek}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Positano_-_01.jpg)\n- טוסקנה, איטליה: {{Stefanoacetelli}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Val_d%27orcia_-pienza.JPG)\n- טין: {{Tonkie}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Tignes-winter.JPG)\n- טירול וזלצבורג, אוסטריה: {{Nicholas Even}} · [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) · [מקור](https://commons.wikimedia.org/wiki/File:Hellbrunn2.JPG)\n- טנזניה · זנזיבר: {{Kamusiyakitaa}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:Nungwi_Beach_Zanzibar.jpg)\n- יוון · אתונה וסלוניקי: {{Steve Swayne}} · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) · [מקור](https://commons.wikimedia.org/wiki/File:The_Parthenon_in_Athens.jpg)\n- יוון · כרתים, רודוס, קורפו, מיקונוס וסנטוריני: {{dronepicr}} · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:Balos_Beach_on_Crete,_Greece.jpg)\n- יפן · טוקיו: {{Akonnchiroll}} · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:Sensoji_2023.jpg)\n- כדורגל בעולם: {{Arne Müseler / arne-mueseler.com · CC BY-SA 3.0 DE}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/de/deed.de) · [מקור](https://commons.wikimedia.org/wiki/File:London_Emirates_Stadium_arsenal.jpg)\n- כרתים ורודוס, יוון: {{Bernard Gagnon}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Medieval_City_of_Rhodes_03.jpg)\n- ליביניו: {{Dispe}} · [CC0](https://creativecommons.org/publicdomain/zero/1.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Livigno_Snow_Park_-_01.jpg)\n- ליסבון, פורטו ומדיירה, פורטוגל: {{Diego Delso}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Cais_da_Ribeira%2C_Oporto%2C_Portugal%2C_2012-05-09%2C_DD_09.JPG)\n- מאוריציוס: {{dronepicr}} · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:Le_Morne_Beach_Mauritius_%2853698222865%29.jpg)\n- מאיירהופן: {{Sammlung Rhomberg, Vorarlberger Landesbibliothek}} · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Penkenseilbahn_bei_Mayrhofen.jpg)\n- מדונה די קמפיליו: {{Luca Capuccini}} · [Copyrighted free use](https://commons.wikimedia.org/wiki/File:Madonna_di_Campiglio.JPG) · [מקור](https://commons.wikimedia.org/wiki/File:Madonna_di_Campiglio.JPG)\n- מונית צהובה נוסעת ברחוב במידטאון מנהטן, ניו יורק: {{DrewWilliam}} · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Taxi_in_Midtown_Manhattan.jpg)\n- מופעים וחוויות בידור: {{Artiestjen89 · CC BY-SA 3.0}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Circus_acrobatics.jpg)\n- מחזות זמר ותיאטרון: {{Andy Roberts · CC BY 2.0}} · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) · [מקור](https://commons.wikimedia.org/wiki/File:London_Dominion_Theatre_marquee_2007.jpg)\n- מקסיקו · קנקון והריביירה מאיה: {{Pikilita1024}} · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:Playa_Delfines.jpg)\n- מריבל: {{Jean-Maurice Gouédard}} · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:MERIBEL.jpg)\n- ניסקו: {{Alisterio1010}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Niseko_United_Ski_Resort_in_Hokkaido_Japan.jpg)\n- סיישל: {{Taktilis}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:Anse_Source_d'Argent,_La_Digue,_Seychelles.jpg)\n- סינגפור: {{Shiny Things}} · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Supertree_Grove%2C_Gardens_by_the_Bay%2C_Singapore_-_20120712-02.jpg)\n- סלובניה: {{Canadianhockey91}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Lake_Bled_from_the_Mountain.jpg)\n- סנטוריני, יוון: {{Pedro Szekely}} · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Oia%2C_Santorini_HDR_sunset.jpg)\n- ספרד · איביזה, מיורקה והאיים הקנריים: {{Matze2305}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:Cala_Comte.jpg)\n- ספרד · ברצלונה ומדריד: {{essetefano}} · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) · [מקור](https://commons.wikimedia.org/wiki/File:Parc_guell_-_panoramio.jpg)\n- פולין · ורשה וקרקוב: {{Jorge Lascar}} · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) · [מקור](https://commons.wikimedia.org/wiki/File:Sukiennice_and_Main_Market_Square_Krakow_Poland.JPG)\n- פמפורובו: {{Dave Usher}} · [Public domain](https://commons.wikimedia.org/wiki/File:Pamporovoresort.jpg) · [מקור](https://commons.wikimedia.org/wiki/File:Pamporovoresort.jpg)\n- פסטיבלי מוזיקה: {{Rodw · CC BY-SA 4.0}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:The_pyramid_stage_during_Glastonbury_Festival_2019_01.jpg)\n- פריז, צרפת: {{Skyguy414}} · [Public domain](https://commons.wikimedia.org/wiki/File:View_of_the_Seine_in_Paris_in_september_2006.jpg) · [מקור](https://commons.wikimedia.org/wiki/File:View_of_the_Seine_in_Paris_in_september_2006.jpg)\n- פריז, צרפת: {{Almondox}} · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:77700_Chessy%2C_France_-_panoramio_%2810%29.jpg)\n- צ׳כיה · פראג: {{Peter K Burian}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:Charles_Bridge_%28Karl%C5%AFv_most%29%2C_Vltava_River%2C_Prague%2C_2015.jpg)\n- צרמט וסנט מוריץ: {{Cable1 / Papa Lima Whiskey 2}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:KleinMatterhorn_edit.jpg)\n- צרפת · פריז: {{Benh LIEU SONG}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · [מקור](https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg)\n- קוסטה דוראדה, ספרד: {{Jarashi}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Shambala_%26_Dragon_Khan2.jpg)\n- קורטינה ד׳אמפצו: {{Alessio Battistella}} · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Ronco%2C_Cortina_d%27Ampezzo_13-12-2020.jpg)\n- קורשבל: {{Nikgrech}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Courchevel_1850.JPG)\n- קפריסין: {{Catauggie}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [מקור](https://commons.wikimedia.org/wiki/File:Fig_Tree_Bay.jpg)\n- קפריסין · פאפוס, איה נאפה ולרנקה: {{Urieli100}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:Nissi-Beach.jpg)\n- רכב שטח כסוף עומד על כביש עפר פתוח בנוף איסלנדי: {{cogdogblog}} · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:Mercedes-Benz_ML_class_W164_on_road_427,_following_the_south_edge_of_Iceland.jpg)\n- תאילנד: {{René Hasekamp}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) · [מקור](https://commons.wikimedia.org/wiki/File:PhuketPortugees.jpg)\n- תאילנד · פוקט, קוסמוי וקראבי: {{Diggnet}} · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.en) · [מקור](https://commons.wikimedia.org/wiki/File:Railay_Beach.jpg)\n- {{Celebrity Ascent}}: {{ND44}} · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:Celebrity_Ascent_-_Le_Pir%C3%A9e_-_June_2024.jpg)\n- {{Celebrity Beyond}}: {{Didier Duforest}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:Celebrity_BEYOND_La_Rochelle.jpg)\n- {{Discovery Princess}}: {{Blake Handley from Victoria, Canada}} · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) · [מקור](https://commons.wikimedia.org/wiki/File:2023_04_29b_Discovery_Princess_16_%2852935882014%29.jpg)\n- {{Disney Wish}}: {{Jack Adamenko}} · [מקור](https://commons.wikimedia.org/wiki/File:Disney_Wish_Departs_Port_Canaveral_%28September_2026%29.jpg)\n- {{EXPLORA I}}: {{Pjotr Mahhonin}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:Explora_I_moored_at_Quay_Port_of_Rhodes_27_August_2024.jpg)\n- {{Icon of the Seas}}: {{Corey Seeman}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:Icon_of_the_Seas_Puerto_Rico_2025_%28cropped%29.jpg)\n- {{Koningsdam}}: {{kees torn}} · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) · [מקור](https://commons.wikimedia.org/wiki/File:Koningsdam_%2827606053523%29.jpg)\n- {{Mardi Gras}}: {{kees torn}} · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) · [מקור](https://commons.wikimedia.org/wiki/File:Mardi_Gras_ship_22-12-2020_front_view.jpg)\n- {{MS Roald Amundsen}}: {{Birgitta Michal}} · [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0) · [מקור](https://commons.wikimedia.org/wiki/File:Hurtigrutten_Roald_amundsen.jpg)\n- {{MSC Seashore}}: {{Jack Adamenko}} · [מקור](https://commons.wikimedia.org/wiki/File:MSC_Seashore_Departs_Port_Canaveral_%28September_2026%29.jpg)\n- {{MSC World Europa}}: {{ND44}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:MSC_World_Europa_-_Saint-Nazaire_-_June_2022.jpg)\n- {{Norwegian Bliss}}: {{Sea Cow}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:Norwegian_Bliss_SE.jpg)\n- {{Norwegian Viva}}: {{Master0Garfield}} · [מקור](https://commons.wikimedia.org/wiki/File:Norwegian_Viva_Mar_1_2024.jpg)\n- {{Queen Anne}}: {{A normal commentor}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:MV_Queen_Anne.png)\n- {{Rotterdam}}: {{Cavernia}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:9837470_Rotterdam_2021.jpg)\n- {{Scarlet Lady}}: {{silver-novice ~ ne res adversae impediant}} · [CC BY 2.0](https://creativecommons.org/licenses/by/2.0) · [מקור](https://commons.wikimedia.org/wiki/File:Scarlet_Lady_in_Liverpool_February_2020_%28cropped%29.jpg)\n- {{Seabourn Ovation}}: {{Quintin Soloviev}} · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:MV_Seabourn_Ovation_in_Portofino%2C_Italy.jpg)\n- {{Seven Seas Grandeur}}: {{Mustang Joe}} · [מקור](https://commons.wikimedia.org/wiki/File:Regent_Seven_Seas_Grandeur_%2853824101578%29.jpg)\n- {{Silver Nova}}: {{Narwhalian1}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:Silver_nova.jpg)\n- {{Star of the Seas}}: {{Zarateman}} · [מקור](https://commons.wikimedia.org/wiki/File:C%C3%A1diz_-_Crucero_Star_of_the_Seas%2C_atracado_en_el_puerto_de_C%C3%A1diz_%2825_julio_2025%29_01.jpg)\n- {{Sun Princess}}: {{Adamdl06204917}} · [מקור](https://commons.wikimedia.org/wiki/File:Sun_Princess_at_Piraeus_Harbour.jpg)\n- {{Viking Star}}: {{Pjotr Mahhonin}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:Viking_Star_at_Pier_24_in_Tallinn_20_May_2016.jpg)\n- {{Viking Venus}}: {{Jason2035}} · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [מקור](https://commons.wikimedia.org/wiki/File:Viking_Venus_at_Liverpool.jpg)\n\nהתמונות בעמוד הבית (שקופיות הפתיחה וכרטיסי העולמות) וחלק מהתמונות בחלונות התוכן הן מ-{{Unsplash}}, לפי [Unsplash License](https://unsplash.com/license)."
+        },
+        {
+          "heading": "גופן",
+          "body": "הגופן באתר הוא {{Google Sans}}, לפי [SIL Open Font License 1.1](https://openfontlicense.org). {{Copyright 2025 The Google Sans Project Authors}}."
+        },
+        {
+          "heading": "אייקונים",
+          "body": "האייקונים ברצועת השירותים הם מ-{{Lucide}}, לפי [ISC License](https://lucide.dev/license). {{Copyright (c) Lucide Contributors}}."
+        }
+      ]
+    },
+    "labels": {
+      "updated": "תאריך עדכון אחרון:"
+    }
   },
 };
 

@@ -25,7 +25,7 @@ const guide: Record<SectionKey, { icon: LucideIcon; about: string; page?: string
   settings: { icon: Settings, about: "טלפון, וואטסאפ, רשתות חברתיות, לוגו ושמות התפריט." },
   landings: { icon: Megaphone, about: "עמוד קצר לכל קמפיין בפייסבוק ובאינסטגרם, עם קישור מוכן למודעה." },
   ui: { icon: Type, about: "מילים קטנות שחוזרות באתר: כפתורים, שדות הטופס, חלונית העוגיות ועמוד ״לא נמצא״." },
-  legal: { icon: FileText, about: "מדיניות הפרטיות והצהרת הנגישות.", page: "/legal" },
+  legal: { icon: FileText, about: "תנאי השימוש, מדיניות הפרטיות, הצהרת הנגישות והקרדיטים.", page: "/legal" },
 };
 const order: SectionKey[] = ["home", "vacations", "cruises", "contact", "services", "landings", "settings", "ui", "legal"];
 
