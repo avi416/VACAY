@@ -9,9 +9,10 @@ const FORBIDDEN_PARTS = [join("a", "kd"), join("fire", "base"), join("googletag"
 const FORBIDDEN = new RegExp(FORBIDDEN_PARTS.join("|"), "i");
 // E4 owner mandate 2026-11-30: Firebase preparation (disabled) is now required, so the word is allowed only in the
 // admin and content layers and their tests. AKD's project id stays banned everywhere through NEVER below.
-const FIREBASE_OK = /^(src\/lib\/(admin|content|firebase)\/|src\/lib\/images\/firebase-storage\.ts$|src\/app\/admin\/|src\/components\/admin\/|tests\/(admin|content|firebase|rules)[-\w]*\.test\.mjs$|tests\/removed-images\.mjs$|next\.config\.ts$|package\.json$|\.gitignore$|src\/content\/legal\.json$)/;
+const FIREBASE_OK = /^(src\/lib\/(admin|content|firebase)\/|src\/lib\/images\/firebase-storage\.ts$|src\/app\/admin\/|src\/components\/admin\/|tests\/(admin|content|firebase|rules)[-\w]*\.test\.mjs$|tests\/removed-images\.mjs$|next\.config\.ts$|package\.json$|\.gitignore$|src\/content\/legal\.json$|src\/content\/firebase-only\.json$)/;
 // updated 2026-12-01 (owner): the privacy policy discloses Google Firebase as a processor abroad (legal.test pins it to one mention).
 // updated 2026-12-01 (E9-B): + the CONTENT_FIREBASE_ONLY build guard (next.config.ts) and the manifest helper.
+// updated 2026-12-01 (E9-B cleanup): + src/content/firebase-only.json, the manifest the cleanup writes (its `firebaseOnly` key).
 // E4-06 adds src/lib/firebase; E4-08 adds package.json (the deps and the test:rules script) and .gitignore (the emulator logs) above.
 const FORBIDDEN_NO_FIREBASE = new RegExp(FORBIDDEN_PARTS.filter((part) => part !== join("fire", "base")).join("|"), "i");
 // Leftovers that must never appear anywhere, with no exception: AKD's Firebase project id, its Meta Pixel id, the studio owner's name.

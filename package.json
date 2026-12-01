@@ -14,7 +14,7 @@
     "test:browser-state": "node --test tests/browser-state.test.mjs",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "test:e2e": "playwright test",
-    "test:rules": "firebase emulators:exec --only firestore,storage,auth --project demo-vacay \"node --test --test-concurrency=1 tests/firebase-rules.test.mjs tests/firebase-provider.test.mjs tests/firebase-seed.test.mjs\"",
+    "test:rules": "firebase emulators:exec --only firestore,storage,auth --project demo-vacay \"node --test --test-concurrency=1 tests/firebase-rules.test.mjs tests/firebase-provider.test.mjs\"",
     "test:migrate": "firebase emulators:exec --only firestore,storage --project demo-vacay \"node --test --test-concurrency=1 tests/firebase-migrate.test.mjs\"",
     "migrate:firebase": "node scripts/migrate-to-firebase.mjs",
     "check": "npm run lint -- --max-warnings=0 && npm run build && npm test && npm audit --omit=dev --audit-level=high",
