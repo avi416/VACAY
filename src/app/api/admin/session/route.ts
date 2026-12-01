@@ -32,7 +32,9 @@ export async function POST(request: NextRequest) {
     if (Date.now() / 1000 - token.auth_time > 5 * 60) return NextResponse.json({ error: "stale" }, { status: 401 });
     if (!isAllowed(token.email, token.email_verified)) return NextResponse.json({ error: "not-allowed" }, { status: 403 });
     return withSession(await auth.createSessionCookie(idToken, { expiresIn: maxAge * 1000 }));
-  } catch {
+  } catch (error) {
+    // The reason goes to the server log only (Vercel > Logs): a wrong setting shows up there, not to the visitor.
+    console.error("Admin sign-in failed:", (error as { code?: string }).code ?? "", error instanceof Error ? error.message : String(error));
     return NextResponse.json({ error: "invalid" }, { status: 401 });
   }
 }
