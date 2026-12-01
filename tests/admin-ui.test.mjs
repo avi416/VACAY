@@ -38,7 +38,8 @@ test("the screen has exactly one <h1>, and the login form adds none", () => {
 test("every field on every category and on the login has a linked <label>", () => {
   for (const [name, doc] of [...panelDocs(), ["AdminScreen", screen()], ["LoginForm", login()]]) {
     const fields = [...doc.querySelectorAll("input, textarea, select")].filter((field) => field.type !== "hidden");
-    assert.ok(!["HomePanel", "BusinessPanel", "LoginForm"].includes(name) || fields.length > 0, `${name}: no fields rendered`); // list items start folded
+    // updated 2026-12-01 (P-D9): the login has no fields (Google link, or one dev-mock button).
+    assert.ok(!["HomePanel", "BusinessPanel"].includes(name) || fields.length > 0, `${name}: no fields rendered`); // list items start folded
     for (const field of fields) {
       const linked = field.id && [...doc.querySelectorAll("label")].find((label) => label.htmlFor === field.id);
       assert.ok(linked || field.getAttribute("aria-label"), `${name}: ${field.outerHTML.slice(0, 120)} has no label`);
@@ -193,7 +194,9 @@ test("the built /admin/login has no site header, footer or floating cluster", (t
   assert.equal(doc.querySelector("footer"), null, "site footer");
   assert.equal(doc.querySelector("header[data-scrolled], a[href='/vacations'], a[href='/cruises']"), null, "site header");
   assert.equal(doc.querySelector("[aria-label='אפשרויות נגישות'], a[href*='wa.me']"), null, "floating cluster");
-  assert.ok(doc.querySelector("form input[type='password']"), "the login form itself rendered");
+  // updated 2026-12-01 (P-D9): production renders the Google link, not a password form.
+  assert.ok(doc.querySelector("a[href='/admin/login/google']"), "the Google sign-in itself rendered");
+  assert.equal(doc.querySelector("input[type='password'], input[type='email']"), null);
 });
 
 test("the image drop zone is a keyboard-reachable <button> that opens the file chooser", () => {

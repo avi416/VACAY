@@ -1,5 +1,5 @@
 // `/vacations` content, verbatim from the client demo (#vacations). Dialog data: `dialogs/vacation-*.ts`, `dialogs/countries.ts`.
-import { contactHref, images, quizLabel, type CtaContent, type DialogId, type ImageRef, type PageHeroContent, type Tile } from "./shared";
+import { contactHref, images, quizLabel, type CtaContent, type DialogId, type PageHeroContent, type Tile } from "./shared";
 
 export const vacationsHero: PageHeroContent = {
   title: "חופשות בארץ ובעולם",
@@ -67,35 +67,6 @@ export const vacationRegions: { title: string; intro: string; tiles: Omit<Tile, 
     { id: "oceania", title: "אוסטרליה וניו זילנד", text: "מסידני ועד הפיורדים של ניו זילנד", dialog: "region-oceania" },
     { id: "africa", title: "אפריקה", text: "ספארי, שמורות טבע ועיירות חוף", dialog: "region-africa" },
   ],
-};
-
-/** Real photos for the two services whose stand-ins showed something else (a cruise ship, the Amalfi coast).
-    Owner 2026-11-30: transfers show a New York yellow cab. */
-export const servicePhotos: Record<"העברות" | "השכרת רכב", ImageRef> = {
-  "העברות": {
-    src: "/images/service-transfer.webp",
-    alt: "מונית צהובה נוסעת ברחוב במידטאון מנהטן, ניו יורק",
-    width: 1080,
-    height: 720,
-    credit: {
-      author: "DrewWilliam",
-      license: "CC BY 4.0",
-      licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
-      sourceUrl: "https://commons.wikimedia.org/wiki/File:Taxi_in_Midtown_Manhattan.jpg",
-    },
-  },
-  "השכרת רכב": {
-    src: "/images/service-car-rental.webp",
-    alt: "רכב שטח כסוף עומד על כביש עפר פתוח בנוף איסלנדי",
-    width: 1080,
-    height: 810,
-    credit: {
-      author: "cogdogblog",
-      license: "CC0 1.0",
-      licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-      sourceUrl: "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_ML_class_W164_on_road_427,_following_the_south_edge_of_Iceland.jpg",
-    },
-  },
 };
 
 export const vacationsCta: CtaContent = {

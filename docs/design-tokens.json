@@ -77,7 +77,10 @@
     "danger": "#b3261e",
     "whatsapp": "#1a9e4f",
     "teal": "#08716c",
-    "white": "#ffffff"
+    "white": "#ffffff",
+    "gray-50": "#f4f5f6",
+    "gray-200": "#dcdfe3",
+    "black": "#111111"
   },
   "colors-high-contrast": { "mist": "#001f33", "muted": "#001f33", "subtle": "#013250", "brass": "#013250", "edge": "#013250" },
   "pairs": [
@@ -92,7 +95,7 @@
     ["mist", "sky"], ["muted", "sky"], ["subtle", "sky"], ["gold-light", "sky"], ["teal", "sky"], ["brass", "sky"],
     ["ink", "gold"], ["ink", "gold-soft"], ["ink", "gold-pale"],
     ["on-cream", "cream"], ["on-cream-accent", "cream"], ["on-cream-muted", "cream"], ["cream", "on-cream-accent"],
-    ["white", "cream"], ["white", "mist"], ["white", "brass"], ["on-cream-muted", "brass"],
+    ["black", "ground"], ["black", "gray-50"], ["white", "cream"], ["white", "mist"], ["white", "brass"], ["on-cream-muted", "brass"],
     ["focus", "ground", "ui"], ["focus", "wine-800", "ui"], ["focus", "wine-950", "ui"], ["focus", "navy-950", "ui"], ["focus", "navy-900", "ui"], ["focus", "navy-800", "ui"], ["focus", "surface", "ui"], ["focus", "sky", "ui"],
     ["edge", "ground", "ui"], ["edge", "wine-800", "ui"], ["edge", "wine-950", "ui"], ["edge", "navy-950", "ui"], ["edge", "navy-900", "ui"], ["edge", "navy-800", "ui"], ["edge", "surface", "ui"],
     ["on-cream", "cream", "ui"], ["white", "whatsapp", "ui"], ["whatsapp", "ground", "ui"], ["whatsapp", "wine-950", "ui"], ["whatsapp", "navy-950", "ui"], ["whatsapp", "cream", "ui"], ["gold-light", "navy-800", "ui"], ["teal", "navy-900", "ui"], ["accent-gold", "surface", "ui"]

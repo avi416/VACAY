@@ -18,19 +18,23 @@ const REJECTED = new Set([
 function signInUrl(): string {
   const emulator = process.env.NODE_ENV === "development" ? process.env.FIREBASE_AUTH_EMULATOR_HOST : undefined;
   const base = emulator ? `http://${emulator}/identitytoolkit.googleapis.com` : "https://identitytoolkit.googleapis.com";
-  return `${base}/v1/accounts:signInWithPassword?key=${encodeURIComponent(process.env.FIREBASE_WEB_API_KEY ?? "")}`;
+  return `${base}/v1/accounts:signInWithIdp?key=${encodeURIComponent(process.env.FIREBASE_WEB_API_KEY ?? "")}`;
 }
 
-async function passwordIdToken(email: string, password: string): Promise<string | null> {
+/** P-D9: the Firebase idToken for a Google id_token (already checked by src/lib/admin/google.ts). Creates the user on first sign-in. */
+async function googleIdpIdToken(googleIdToken: string, requestUri: string): Promise<string | null> {
   const response = await fetch(signInUrl(), {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ email, password, returnSecureToken: true }),
+    body: JSON.stringify({
+      postBody: new URLSearchParams({ id_token: googleIdToken, providerId: "google.com" }).toString(),
+      requestUri,
+      returnSecureToken: true,
+    }),
     cache: "no-store",
     signal: AbortSignal.timeout(SIGN_IN_TIMEOUT_MS),
   });
-  // 400 is Identity Toolkit's answer for every credential problem; anything else (5xx, 403 key restriction) is ours.
-  if (response.status === 400) return null;
+  // Any refusal (a disabled provider, a bad key, 5xx) is configuration or infrastructure, not the user's account.
   if (!response.ok) throw Object.assign(new Error("sign-in failed"), { code: `identitytoolkit/${response.status}` });
   const body: unknown = await response.json().catch(() => null);
   const idToken = (body as { idToken?: unknown } | null)?.idToken;
@@ -48,9 +52,9 @@ function rejectedOrThrow(error: unknown): null {
 }
 
 export const firebaseAdminAuth: FirebaseAdminAuth = {
-  async signIn(email, password) {
+  async signInWithGoogle(googleIdToken, requestUri) {
     const auth = await getFirebaseAdminAuth();
-    const idToken = auth && (await passwordIdToken(email, password));
+    const idToken = auth && (await googleIdpIdToken(googleIdToken, requestUri));
     if (!auth || !idToken) return null;
     const decoded = await auth.verifyIdToken(idToken, true).catch(rejectedOrThrow);
     if (!decoded || !isAdmin(decoded) || Date.now() / 1000 - decoded.auth_time > MAX_AUTH_AGE_SECONDS) return null;

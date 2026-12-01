@@ -40,6 +40,9 @@
   --color-whatsapp: #1a9e4f;
   --color-teal: #08716c;
   --color-white: #ffffff;
+  --color-gray-50: #f4f5f6; /* owner 2026-12-01: /legal tab bar (grey, neutral) */
+  --color-gray-200: #dcdfe3; /* decorative line only (1.35:1 on white), never a sole boundary */
+  --color-black: #111111; /* owner 2026-12-01: /legal text; --color-ink is already the deep blue */
 
   --ease-out: cubic-bezier(.2, .7, .2, 1);
   --ease-in: cubic-bezier(.4, 0, 1, 1);

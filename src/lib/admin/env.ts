@@ -12,6 +12,11 @@ export function firebaseConfigured(): boolean {
   return process.env.NODE_ENV === "development" && Boolean(env.FIREBASE_AUTH_EMULATOR_HOST);
 }
 
+/** P-D9: admin sign-in is Google only (server-side OAuth); without the OAuth client the admin is disabled (503). */
+export function googleConfigured(): boolean {
+  return Boolean(process.env.GOOGLE_OAUTH_CLIENT_ID && process.env.GOOGLE_OAUTH_CLIENT_SECRET);
+}
+
 export function mockSecret(): string {
   const secret = process.env.ADMIN_SESSION_SECRET ?? "";
   if (Buffer.byteLength(secret) < MIN_SECRET_BYTES) throw new Error(`ADMIN_SESSION_SECRET must be at least ${MIN_SECRET_BYTES} bytes`);
@@ -31,7 +36,7 @@ export function envAdminMode(hasAdapter = true): AdminMode {
     }
     throw new Error("ADMIN_AUTH_MOCK is allowed only with NODE_ENV=development, the value 1 and VERCEL unset");
   }
-  return firebaseConfigured() && hasAdapter ? "firebase" : "disabled";
+  return firebaseConfigured() && googleConfigured() && hasAdapter ? "firebase" : "disabled";
 }
 
 /**
@@ -44,6 +49,26 @@ export function assertNoDevOnlyFlagsInProduction(): void {
   if (mockFlag) throw new Error(`${mockFlag} is set in a production build. The admin mock is for local development only.`);
   const emulatorFlag = ["FIRESTORE_EMULATOR_HOST", "FIREBASE_AUTH_EMULATOR_HOST", "FIREBASE_STORAGE_EMULATOR_HOST"].find((name) => process.env[name]);
   if (emulatorFlag) throw new Error(`${emulatorFlag} is set in a production build. The Firebase emulators are for local development only.`);
+}
+
+/** E9-B (docs/firebase-sync.md step 7): with CONTENT_FIREBASE_ONLY=1 the content comes only from Firebase. */
+export const firebaseOnly = (): boolean => process.env.CONTENT_FIREBASE_ONLY === "1";
+
+const FIREBASE_ONLY_NEEDS =
+  "CONTENT_PROVIDER=firebase, FIREBASE_PROJECT_ID, FIREBASE_WEB_API_KEY, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY, FIREBASE_STORAGE_BUCKET";
+
+/** null when the switch is off or its configuration is complete; otherwise the reason (names only, never values). */
+export function firebaseOnlyProblem(): string | null {
+  if (!firebaseOnly()) return null;
+  if (process.env.CONTENT_PROVIDER === "firebase" && firebaseConfigured() && process.env.FIREBASE_STORAGE_BUCKET) return null;
+  return `CONTENT_FIREBASE_ONLY=1 needs ${FIREBASE_ONLY_NEEDS}`;
+}
+
+/** E9-B, called by next.config.ts beside the dev-flag guard: a Firebase-only production build without its config fails. */
+export function assertFirebaseOnlyConfig(): void {
+  if (process.env.NODE_ENV !== "production") return;
+  const problem = firebaseOnlyProblem();
+  if (problem) throw new Error(`${problem}. Without it the site would have no content to show.`);
 }
 
 /** For the proxy: a misconfigured mock flag counts as disabled (503), never as mock. */

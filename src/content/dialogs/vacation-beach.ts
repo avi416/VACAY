@@ -342,7 +342,7 @@ export const dialog: VacationDialog = {
         "height": 720,
         "credit": {
           "author": "Radosław Botev",
-          "license": "CC BY 3.0",
+          "license": "CC BY 3.0 PL",
           "licenseUrl": "https://creativecommons.org/licenses/by/3.0/pl/deed.en",
           "sourceUrl": "https://commons.wikimedia.org/wiki/File:Waikiki_Beach_Honolulu_(1).jpg"
         }

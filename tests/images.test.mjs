@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { readFileSync, readdirSync } from "node:fs";
 import imageSize from "./image-size.mjs";
 import createLoader from "./load-source.cjs";
+import { isRemovedImage } from "./removed-images.mjs";
 
 const load = createLoader({});
 const read = (file) => readFileSync(file, "utf8");
@@ -30,7 +31,7 @@ test("next.config serves the original files (images.unoptimized)", () => {
 test("every content ImageRef declares the real width and height of its file, so caps built on image.width never upscale", () => {
   const refs = contentImages();
   assert.ok(refs.length >= 50, `found ${refs.length} image refs`);
-  const wrong = refs.map((ref) => ({ ref, real: imageSize(`public${ref.src}`) }))
+  const wrong = refs.filter((ref) => !isRemovedImage(ref.src)).map((ref) => ({ ref, real: imageSize(`public${ref.src}`) }))
     .filter(({ ref, real }) => ref.width !== real.width || ref.height !== real.height)
     .map(({ ref, real }) => `${ref.src}: declared ${ref.width}x${ref.height}, file ${real.width}x${real.height}`);
   assert.deepEqual(wrong, []);

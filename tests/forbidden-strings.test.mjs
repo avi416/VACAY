@@ -9,7 +9,9 @@ const FORBIDDEN_PARTS = [join("a", "kd"), join("fire", "base"), join("googletag"
 const FORBIDDEN = new RegExp(FORBIDDEN_PARTS.join("|"), "i");
 // E4 owner mandate 2026-11-30: Firebase preparation (disabled) is now required, so the word is allowed only in the
 // admin and content layers and their tests. AKD's project id stays banned everywhere through NEVER below.
-const FIREBASE_OK = /^(src\/lib\/(admin|content|firebase)\/|src\/lib\/images\/firebase-storage\.ts$|src\/app\/admin\/|src\/components\/admin\/|tests\/(admin|content|firebase|rules)[-\w]*\.test\.mjs$|package\.json$|\.gitignore$)/;
+const FIREBASE_OK = /^(src\/lib\/(admin|content|firebase)\/|src\/lib\/images\/firebase-storage\.ts$|src\/app\/admin\/|src\/components\/admin\/|tests\/(admin|content|firebase|rules)[-\w]*\.test\.mjs$|tests\/removed-images\.mjs$|next\.config\.ts$|package\.json$|\.gitignore$|src\/content\/legal\.json$)/;
+// updated 2026-12-01 (owner): the privacy policy discloses Google Firebase as a processor abroad (legal.test pins it to one mention).
+// updated 2026-12-01 (E9-B): + the CONTENT_FIREBASE_ONLY build guard (next.config.ts) and the manifest helper.
 // E4-06 adds src/lib/firebase; E4-08 adds package.json (the deps and the test:rules script) and .gitignore (the emulator logs) above.
 const FORBIDDEN_NO_FIREBASE = new RegExp(FORBIDDEN_PARTS.filter((part) => part !== join("fire", "base")).join("|"), "i");
 // Leftovers that must never appear anywhere, with no exception: AKD's Firebase project id, its Meta Pixel id, the studio owner's name.
@@ -55,9 +57,9 @@ test("TC-E1-013 the AKD root config, scripts, docs and create-next-app leftovers
   const removed = [".firebaserc", "dependency-audit.json",
     "public/file.svg", "public/globe.svg", "public/next.svg", "public/vercel.svg", "public/window.svg", join("tests/fixtures/a", "kd-icons.json")];
   assert.deepEqual(removed.filter((file) => existsSync(file)), []);
-  const SCRIPTS_OK = new Set(["firebase-seed.mjs", "set-admin-claim.mjs"]);
+  const SCRIPTS_OK = new Set(["firebase-seed.mjs", "set-admin-claim.mjs", "migrate-to-firebase.mjs", "cleanup-local-content.mjs"]); // E9-B: + the Firebase-only cleanup // updated 2026-12-01: + the E9 migration (P-D8)
   assert.deepEqual(existsSync("scripts") ? readdirSync("scripts").filter((file) => !SCRIPTS_OK.has(file)) : [], []);
   // updated 2026-11-30: E4 mandate adds the project docs; the old AKD docs stay banned (only these files may exist).
-  const DOCS_OK = new Set(["architecture.md", "customer-guide-he.md", "deployment.md", "firebase-activation.md", "testing.md", "design-tokens.json"]); // updated 2026-12-01: + the published design tokens
+  const DOCS_OK = new Set(["architecture.md", "customer-guide-he.md", "deployment.md", "firebase-activation.md", "testing.md", "design-tokens.json", "firebase-sync.md"]); // updated 2026-12-01: + the published design tokens; + the E9 Firebase sync guide
   assert.deepEqual(existsSync("docs") ? readdirSync("docs").filter((file) => !DOCS_OK.has(file)) : [], []);
 });

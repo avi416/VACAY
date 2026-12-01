@@ -4,12 +4,14 @@
    section (cqi) between existing tokens; where the row still cannot fit (phones) it scrolls inline inside its box,
    starting at the inline start (right in RTL). `safe center` keeps the first chip reachable when it overflows.
    The block padding keeps the focus ring inside the scroll box; focusing a chip scrolls it into view natively. */
+/* Updated 2026-12-01 (owner screenshot: the last chip cut on desktop): minimums lowered to --text-caption / --space-3xs so
+   all 8 chips fit with no overflow once the section is >= ~40rem (768px and up); phones keep the inline scroll. */
 .pills { container-type: inline-size; }
 .pills ul {
   display: flex;
   flex-wrap: nowrap;
   justify-content: safe center;
-  gap: clamp(var(--space-3xs), 0.8cqi, var(--space-2xs));
+  gap: clamp(var(--space-3xs), 0.6cqi, var(--space-2xs));
   max-inline-size: 64rem;
   margin-inline: auto;
   padding: var(--space-3xs);
@@ -23,8 +25,8 @@
 .pills li { flex: none; scroll-snap-align: start; }
 .pills li > a {
   min-block-size: 44px;
-  padding-inline: clamp(var(--space-2xs), 1.5cqi, var(--space-s));
-  font-size: clamp(var(--text-small), 1.75cqi, var(--text-nav));
+  padding-inline: clamp(var(--space-3xs), 1cqi, var(--space-s));
+  font-size: clamp(var(--text-caption), 1.5cqi, var(--text-nav));
   white-space: nowrap;
   border-color: var(--color-teal);
   background-color: var(--color-white);

@@ -2,7 +2,7 @@ import "server-only";
 // Admin authentication and authorization (architecture-E4 §6, baseline SES-03/04/05/09, FC-01/02, HOST-02/03).
 // Fail closed: without a dev mock or a configured Firebase Auth provider, nothing gets in.
 import { cookies, headers } from "next/headers";
-import { loginBlocked, recordLoginFailure, recordLoginSuccess } from "./limits";
+import { loginBlocked, recordLoginFailure } from "./limits";
 import { clientIp, isSameOrigin } from "./request";
 import { adminMode, getFirebaseAdminAuth, type AdminMode } from "./mode";
 import { COOKIE_OPTIONS, MAX_COOKIE_LENGTH, SESSION_COOKIE, stampSession, unstampSession } from "./session";
@@ -15,12 +15,10 @@ export type LoginError = "invalid" | "rate_limited" | "not_configured" | "forbid
 export type LoginResult = { ok: true } | { ok: false; error: LoginError };
 
 export const MOCK_UID = "dev-admin";
-const MAX_INPUT_BYTES = 256;
-const EMAIL = /^[^\s@]+@[^\s@]+$/;
 const SAFE_CODE = /^[\w/.-]{1,64}$/;
 
 /** E4-R2 EM#3: an infrastructure failure is logged by its code or error name only (never a message, body, email or credential). */
-function logFailure(operation: string, error: unknown): void {
+export function logFailure(operation: string, error: unknown): void {
   const { code, name } = (error ?? {}) as { code?: unknown; name?: unknown };
   const label = [code, name].find((value): value is string => typeof value === "string" && SAFE_CODE.test(value));
   console.error(`[admin] ${operation}: ${label ?? "unexpected"}`);
@@ -64,36 +62,22 @@ export async function requireAdmin(options: { origin?: "required" | "skip" } = {
   return { status: "ok", uid: session.uid };
 }
 
-const validInput = (value: unknown, pattern?: RegExp): value is string =>
-  typeof value === "string" && value.length > 0 && Buffer.byteLength(value) <= MAX_INPUT_BYTES && (!pattern || pattern.test(value));
-
-/** Login: configuration, Origin, rate limit, then credentials. The password is never stored or logged. */
-export async function adminLogin(email: unknown, password: unknown): Promise<LoginResult> {
+/**
+ * The dev-mock login ("כניסת פיתוח"): configuration, Origin, rate limit. P-D9: Firebase mode signs in with Google only
+ * (src/lib/admin/google.ts), so here it is `invalid` and counted, like any other refused login.
+ */
+export async function adminLogin(): Promise<LoginResult> {
   const mode = adminMode();
   if (mode === "disabled") return { ok: false, error: "not_configured" };
   const requestHeaders = await headers();
   if (!isSameOrigin(requestHeaders)) return { ok: false, error: "forbidden_origin" };
   const ip = clientIp(requestHeaders);
-  if (loginBlocked(ip, email)) return { ok: false, error: "rate_limited" };
-  let value: string | null = null;
-  const firebaseAuth = getFirebaseAdminAuth();
-  if (mode === "mock") value = (await import("./mock")).mockSession(MOCK_UID);
-  else if (firebaseAuth && validInput(email, EMAIL) && validInput(password)) {
-    try {
-      value = (await firebaseAuth.signIn(email, password))?.sessionCookie ?? null;
-    } catch (error) {
-      // Not the user's fault: no failure is counted toward the limits.
-      logFailure("signIn", error);
-      return { ok: false, error: "unavailable" };
-    }
-  }
-  const stamped = value && stampSession(value);
-  if (!stamped || stamped.length > MAX_COOKIE_LENGTH) {
-    recordLoginFailure(ip, email);
+  if (loginBlocked(ip)) return { ok: false, error: "rate_limited" };
+  if (mode !== "mock") {
+    recordLoginFailure(ip);
     return { ok: false, error: "invalid" };
   }
-  recordLoginSuccess(email);
-  (await cookies()).set(SESSION_COOKIE, stamped, COOKIE_OPTIONS);
+  (await cookies()).set(SESSION_COOKIE, stampSession((await import("./mock")).mockSession(MOCK_UID)), COOKIE_OPTIONS);
   return { ok: true };
 }
 

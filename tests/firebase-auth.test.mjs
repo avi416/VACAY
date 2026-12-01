@@ -11,11 +11,14 @@ const require = createRequire(import.meta.url);
 const createLoader = require("./load-source.cjs");
 
 const ENV_KEYS = ["NODE_ENV", "ADMIN_AUTH_MOCK", "VERCEL", "ADMIN_HOST", "FIREBASE_PROJECT_ID", "FIREBASE_WEB_API_KEY",
-  "FIREBASE_CLIENT_EMAIL", "FIREBASE_PRIVATE_KEY", "FIREBASE_AUTH_EMULATOR_HOST"];
+  "FIREBASE_CLIENT_EMAIL", "FIREBASE_PRIVATE_KEY", "FIREBASE_AUTH_EMULATOR_HOST", "GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"];
 const saved = Object.fromEntries(ENV_KEYS.map((key) => [key, process.env[key]]));
 const savedFetch = globalThis.fetch;
 const configured = { NODE_ENV: "production", ADMIN_HOST: "admin.example.com", FIREBASE_PROJECT_ID: "demo-p", FIREBASE_WEB_API_KEY: "web-key",
-  FIREBASE_CLIENT_EMAIL: "svc@demo-p.example", FIREBASE_PRIVATE_KEY: "-----BEGIN TEST-----\\nnot-a-key\\n-----END TEST-----" };
+  FIREBASE_CLIENT_EMAIL: "svc@demo-p.example", FIREBASE_PRIVATE_KEY: "-----BEGIN TEST-----\\nnot-a-key\\n-----END TEST-----",
+  GOOGLE_OAUTH_CLIENT_ID: "gid", GOOGLE_OAUTH_CLIENT_SECRET: "gsecret" }; // updated 2026-12-01 (P-D9): Firebase mode needs the Google OAuth client
+const GOOGLE = { GOOGLE_OAUTH_CLIENT_ID: "gid", GOOGLE_OAUTH_CLIENT_SECRET: "gsecret" };
+const URI = "https://admin.example.com/admin/login/google/callback";
 
 function setEnv(values) {
   for (const key of ENV_KEYS) delete process.env[key];
@@ -59,18 +62,16 @@ function loadAdapter() {
   return { firebase: load("src/lib/firebase/auth.ts"), admin: load("src/lib/admin/auth.ts"), app: load("src/lib/firebase/admin.ts") };
 }
 
-// Identity Toolkit stub: records the request; a wrong password gets Google's error body, which must never surface.
+// Identity Toolkit stub (updated 2026-12-01, P-D9: signInWithIdp with a Google id_token "g-<kind>"); "g-bad" gets
+// Google's error body, which must never surface.
 let requests;
 function stubFetch() {
   requests = [];
   globalThis.fetch = async (url, init) => {
     requests.push({ url: String(url), body: JSON.parse(init.body) });
-    const { email, password } = JSON.parse(init.body);
-    if (password !== "right-password") {
-      return new Response(JSON.stringify({ error: { message: "INVALID_PASSWORD : secret-detail" } }), { status: 400 });
-    }
-    const idToken = email.startsWith("admin") ? "id-admin" : email.startsWith("stale") ? "id-stale" : email.startsWith("unverified") ? "id-unverified" : "id-user";
-    return new Response(JSON.stringify({ idToken }), { status: 200 });
+    const googleToken = new URLSearchParams(JSON.parse(init.body).postBody).get("id_token");
+    if (googleToken === "g-bad") return new Response(JSON.stringify({ error: { message: "INVALID_IDP_RESPONSE : secret-detail" } }), { status: 400 });
+    return new Response(JSON.stringify({ idToken: `id-${googleToken.slice(2)}` }), { status: 200 });
   };
 }
 
@@ -93,7 +94,7 @@ test("not configured: no registration, no SDK, no fetch; the admin stays not_con
     assert.equal(firebase.registerFirebaseAdminAuth(), false, JSON.stringify(env));
     assert.equal(admin.adminMode(), "disabled");
     assert.equal(await app.getFirebaseAdminAuth(), null);
-    assert.equal(await firebase.firebaseAdminAuth.signIn("admin@example.com", "right-password"), null);
+    assert.equal(await firebase.firebaseAdminAuth.signInWithGoogle("g-admin", URI), null);
     assert.equal(await firebase.firebaseAdminAuth.verifySession("sc-id-admin"), null);
   }
   assert.equal(sdk.calls.init.length, 0);
@@ -111,12 +112,12 @@ test("configured: registered at import, private key \\n restored, one named app"
   assert.equal(sdk.calls.cert[0].privateKey, "-----BEGIN TEST-----\nnot-a-key\n-----END TEST-----");
 });
 
-test("happy path: server-side Identity Toolkit sign-in, fresh auth_time, 8h session cookie, then verified", async () => {
+test("happy path: server-side Identity Toolkit signInWithIdp (updated 2026-12-01, P-D9), fresh auth_time, 8h session cookie, then verified", async () => {
   setEnv(configured);
   const { firebase } = loadAdapter();
-  assert.deepEqual(await firebase.firebaseAdminAuth.signIn("admin@example.com", "right-password"), { sessionCookie: "sc-id-admin" });
-  assert.equal(requests[0].url, "https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=web-key");
-  assert.deepEqual(requests[0].body, { email: "admin@example.com", password: "right-password", returnSecureToken: true });
+  assert.deepEqual(await firebase.firebaseAdminAuth.signInWithGoogle("g-admin", URI), { sessionCookie: "sc-id-admin" });
+  assert.equal(requests[0].url, "https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=web-key");
+  assert.deepEqual(requests[0].body, { postBody: "id_token=g-admin&providerId=google.com", requestUri: URI, returnSecureToken: true });
   assert.deepEqual(sdk.calls.verifyId, [true]);
   assert.equal(sdk.calls.expiresIn, 8 * 60 * 60 * 1000);
   assert.deepEqual(await firebase.firebaseAdminAuth.verifySession("sc-id-admin"), { uid: "u-admin" });
@@ -128,9 +129,9 @@ test("happy path: server-side Identity Toolkit sign-in, fresh auth_time, 8h sess
 test("missing admin claim or unverified email -> unauthorized, at sign-in and on every request", async () => {
   setEnv(configured);
   const { firebase } = loadAdapter();
-  assert.equal(await firebase.firebaseAdminAuth.signIn("user@example.com", "right-password"), null);
+  assert.equal(await firebase.firebaseAdminAuth.signInWithGoogle("g-user", URI), null);
   assert.equal(await firebase.firebaseAdminAuth.verifySession("sc-id-user"), null);
-  assert.equal(await firebase.firebaseAdminAuth.signIn("unverified@example.com", "right-password"), null);
+  assert.equal(await firebase.firebaseAdminAuth.signInWithGoogle("g-unverified", URI), null);
   assert.equal(await firebase.firebaseAdminAuth.verifySession("sc-id-unverified"), null);
   assert.equal(sdk.calls.expiresIn, undefined, "no session cookie minted without the claim");
 });
@@ -140,44 +141,30 @@ test("revoked or expired cookie, and a stale sign-in (auth_time > 5 min), are re
   const { firebase } = loadAdapter();
   assert.equal(await firebase.firebaseAdminAuth.verifySession("sc-revoked"), null);
   assert.equal(await firebase.firebaseAdminAuth.verifySession("forged"), null);
-  assert.equal(await firebase.firebaseAdminAuth.signIn("stale@example.com", "right-password"), null);
+  assert.equal(await firebase.firebaseAdminAuth.signInWithGoogle("g-stale", URI), null);
 });
 
-// updated 2026-12-01: an infrastructure failure throws (EM#3) so admin/auth.ts answers `unavailable` instead of `invalid`.
-test("Identity Toolkit error text never reaches the client: a wrong password is a plain null; a network or 5xx failure throws", async () => {
+// updated 2026-12-01 (P-D9): every Identity Toolkit refusal of a Google id_token (a disabled provider, a bad key, 5xx)
+// is configuration or infrastructure, so it throws and the callback answers `unavailable` (tests/admin-google.test.mjs).
+test("Identity Toolkit error text never reaches the client: any refusal or network failure throws with a code only", async () => {
   setEnv(configured);
   const { firebase, admin } = loadAdapter();
-  const wrong = await firebase.firebaseAdminAuth.signIn("admin@example.com", "wrong");
-  assert.equal(wrong, null);
+  await assert.rejects(firebase.firebaseAdminAuth.signInWithGoogle("g-bad", URI), (error) => error.code === "identitytoolkit/400" && !/secret/.test(error.message));
   globalThis.fetch = async () => { throw new Error("ECONNREFUSED secret-detail"); };
-  await assert.rejects(firebase.firebaseAdminAuth.signIn("admin@example.com", "right-password"));
+  await assert.rejects(firebase.firebaseAdminAuth.signInWithGoogle("g-admin", URI));
   globalThis.fetch = async () => new Response(JSON.stringify({ error: { message: "secret-detail" } }), { status: 503 });
-  await assert.rejects(firebase.firebaseAdminAuth.signIn("admin@example.com", "right-password"), { code: "identitytoolkit/503" });
+  await assert.rejects(firebase.firebaseAdminAuth.signInWithGoogle("g-admin", URI), { code: "identitytoolkit/503" });
   await assert.rejects(firebase.firebaseAdminAuth.verifySession("sc-down"), { code: "app/network-error" });
   assert.equal(sdk.calls.verifyId.length, 0);
-  // Through the admin layer the client sees `unavailable` and the log has the code only.
-  const original = console.error;
-  const logged = [];
-  console.error = (line) => logged.push(line);
-  const headers = { origin: "https://admin.example.com", "x-forwarded-for": "9.9.9.9" };
-  const load = createLoader({ "server-only": {}, "firebase-admin/app": sdk.app, "firebase-admin/auth": sdk.auth,
-    "next/headers": { cookies: async () => ({ get: () => undefined, set: () => {} }), headers: async () => ({ get: (name) => headers[name] ?? null }) } });
-  load("src/lib/firebase/auth.ts");
-  try {
-    assert.deepEqual(await load("src/lib/admin/auth.ts").adminLogin("admin@example.com", "right-password"), { ok: false, error: "unavailable" });
-  } finally {
-    console.error = original;
-  }
-  assert.deepEqual(logged, ["[admin] signIn: identitytoolkit/503"]);
   assert.equal(admin.adminMode(), "firebase");
 });
 
 test("the Auth emulator is used only in development", async () => {
-  setEnv({ NODE_ENV: "development", FIREBASE_PROJECT_ID: "demo-p", FIREBASE_WEB_API_KEY: "fake", FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:9099" });
+  setEnv({ NODE_ENV: "development", FIREBASE_PROJECT_ID: "demo-p", FIREBASE_WEB_API_KEY: "fake", FIREBASE_AUTH_EMULATOR_HOST: "127.0.0.1:9099", ...GOOGLE });
   const { firebase, admin } = loadAdapter();
   assert.equal(admin.adminMode(), "firebase");
-  await firebase.firebaseAdminAuth.signIn("admin@example.com", "right-password");
-  assert.equal(requests[0].url, "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=fake");
+  await firebase.firebaseAdminAuth.signInWithGoogle("g-admin", URI);
+  assert.equal(requests[0].url, "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=fake");
   assert.deepEqual(sdk.calls.init[0].options, { projectId: "demo-p" }, "no credentials against the emulator");
 });
 

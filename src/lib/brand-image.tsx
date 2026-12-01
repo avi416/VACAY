@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
 /* ImageResponse (Satori) cannot read CSS variables; these mirror src/app/globals.css (palette v5). */
-const WHITE = "#ffffff"; // --color-white
 const PAGE_TINT = "#e5f5f4"; // --color-navy-950 (light-aqua page tint)
 
 /** The site logo (logo-vacay-v2.png), natural 465×112. */
@@ -12,18 +11,17 @@ const LOGO = { width: 465, height: 112 };
 const dataUrl = (file: string) => `data:image/png;base64,${readFileSync(join(process.cwd(), file)).toString("base64")}`;
 
 /* Read once at module scope: the handlers then touch no uncached I/O, so /icon, /apple-icon and /opengraph-image prerender as static routes. */
-const MARK_SRC = dataUrl("public/images/logo/favicon-mark.png"); // owner's heart + plane, 512×512, ~8% transparent padding
+// 2026-12-01: the parallel project's icon (full-bleed navy square, teal heart, gold plane), 512×512, white artefact cleaned.
+const MARK_SRC = dataUrl("public/images/logo/favicon-mark.png");
 const LOGO_SRC = dataUrl("public/images/logo/logo-vacay-v2.png");
 
-/** Square icon: the owner's mark centred. Small icons stay transparent; larger ones (apple-icon) sit on white because iOS has no transparency. */
+/** Square icon: the full-bleed navy mark scaled to the whole square, no padding or background (opaque, so fine on iOS). */
 export async function brandIcon(size: number): Promise<ImageResponse> {
-  const isFavicon = size <= 64;
-  const mark = Math.round(size * (isFavicon ? 0.9 : 0.7));
   return new ImageResponse(
     (
-      <div style={{ display: "flex", width: "100%", height: "100%", alignItems: "center", justifyContent: "center", background: isFavicon ? "transparent" : WHITE }}>
+      <div style={{ display: "flex", width: "100%", height: "100%" }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img>, not next/image. */}
-        <img src={MARK_SRC} alt="" width={mark} height={mark} />
+        <img src={MARK_SRC} alt="" width={size} height={size} />
       </div>
     ),
     { width: size, height: size },

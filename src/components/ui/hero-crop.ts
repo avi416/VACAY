@@ -14,9 +14,20 @@ const FOCUS: Record<string, string> = {
 
 export type HeroCrop = { position: string; width: number };
 
+/**
+ * E9: after the migration the same files live in Storage as content-images/<sha256:12>.webp (the migration's name),
+ * so each crop is also found by that name. Recompute a hash only if one of these files changes.
+ */
+const STORED: Record<string, string> = {
+  "8d63d8c75a83.webp": "/images/hero/hero-greece.webp",
+  "dceb8c32053d.webp": "/images/hero/hero-inspiration.webp",
+};
+const storedName = (src: string): string | undefined => /content-images%2F([a-f0-9]{12}\.webp)(?:\?|$)/.exec(src)?.[1];
+
 /** The crop of a hero picture with baked-in text, or undefined for a picture shown whole. */
 export function heroCrop(image: Pick<ImageRef, "src" | "width" | "height">): HeroCrop | undefined {
-  const position = FOCUS[image.src];
+  const stored = storedName(image.src);
+  const position = FOCUS[(stored && STORED[stored]) || image.src];
   return position ? { position, width: Math.min(image.width, image.height * 2) } : undefined;
 }
 

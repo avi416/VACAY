@@ -66,6 +66,14 @@ test("UI parts meet 3:1: focus ring, field borders, WhatsApp button and its icon
   assert.ok(ratio(colors[icon], colors[background]) >= 3, `${icon} icon on ${background}`);
 });
 
+// added 2026-12-01 (owner p2, /legal): black text on white and on the grey tab bar; the grey-200 line is decorative (under 3:1), so the bar fill differs from white.
+test("/legal neutrals: black on ground and gray-50 at least 4.5:1", () => {
+  assert.ok(ratio(colors.black, colors.ground) >= 4.5, "black on ground");
+  assert.ok(ratio(colors.black, colors["gray-50"]) >= 4.5, "black on gray-50");
+  assert.ok(ratio(colors["gray-200"], colors.ground) < 3, "gray-200 is a decorative line, never a sole boundary");
+  assert.notEqual(colors["gray-50"], colors.ground, "the bar fill differs from the page");
+});
+
 test("every pair in tokens.json meets its threshold (4.5 text, 3 ui)", () => {
   assert.ok(tokens.pairs.length > 0);
   for (const [foreground, background, kind] of tokens.pairs) {

@@ -29,8 +29,8 @@ export const dialog: VacationDialog = {
         "width": 960,
         "height": 719,
         "credit": {
-          "author": "Arne Müseler / arne-mueseler.com · CC BY-SA 3.0 DE",
-          "license": "CC BY-SA 3.0",
+          "author": "Arne Müseler / arne-mueseler.com",
+          "license": "CC BY-SA 3.0 DE",
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.de",
           "sourceUrl": "https://commons.wikimedia.org/wiki/File:London_Emirates_Stadium_arsenal.jpg"
         }
@@ -73,7 +73,7 @@ export const dialog: VacationDialog = {
         "width": 1080,
         "height": 810,
         "credit": {
-          "author": "Rodw · CC BY-SA 4.0",
+          "author": "Rodw",
           "license": "CC BY-SA 4.0",
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
           "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_pyramid_stage_during_Glastonbury_Festival_2019_01.jpg"
@@ -117,7 +117,7 @@ export const dialog: VacationDialog = {
         "width": 1080,
         "height": 720,
         "credit": {
-          "author": "Jason Puddephatt · CC BY-SA 4.0",
+          "author": "Jason Puddephatt",
           "license": "CC BY-SA 4.0",
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
           "sourceUrl": "https://commons.wikimedia.org/wiki/File:Audi_and_Williams_F1_Cars_%2855383878428%29.jpg"
@@ -144,7 +144,7 @@ export const dialog: VacationDialog = {
         "width": 750,
         "height": 1000,
         "credit": {
-          "author": "Artiestjen89 · CC BY-SA 3.0",
+          "author": "Artiestjen89",
           "license": "CC BY-SA 3.0",
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
           "sourceUrl": "https://commons.wikimedia.org/wiki/File:Circus_acrobatics.jpg"

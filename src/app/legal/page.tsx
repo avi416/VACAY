@@ -2,21 +2,25 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo";
-import { LICENSES, legalDraftNotice, legalSections, PHOTO_CREDITS, type LegalBlock } from "@/content/legal";
+import { LICENSES, legalSections, PHOTO_CREDITS, type LegalBlock } from "@/content/legal";
 import { ExternalLink } from "@/components/sections/TripCard";
 import { photoCredits } from "@/lib/photo-credits";
 import styles from "./legal.module.css";
 
-// noindex until the placeholders are filled and the client's lawyer approves (L5); /legal stays out of the sitemap.
-export const metadata: Metadata = { ...pageMetadata("/legal", { title: "מידע משפטי" }), robots: { index: false, follow: false } };
+// updated 2026-12-01 (owner): the documents are final, so /legal follows the site-wide indexing rule and is in the sitemap.
+export const metadata: Metadata = pageMetadata("/legal", { title: "מידע משפטי" });
 
-const INLINE = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(\/(?![\/\\])[^)\s\\]*\))/;
+// updated 2026-12-01: + [address](mailto:address) for the business contact email (a strict address, LTR).
+const MAILTO = /^\[([^\]]+)\]\(mailto:([\w.+-]+@[\w-]+(?:\.[\w-]+)+)\)$/;
+const INLINE = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(\/(?![\/\\])[^)\s\\]*\)|\[[^\]]+\]\(mailto:[\w.+-]+@[\w-]+(?:\.[\w-]+)+\))/;
 
 /** Renders the draft's inline markup: `code` as an LTR island, **bold**, and [label](/path) site links (never `//host` or `/\host`, which browsers treat as external). */
 function inline(text: string): ReactNode[] {
   return text.split(INLINE).filter(Boolean).map((part, index) => {
     if (part.startsWith("`")) return <code key={index} dir="ltr">{part.slice(1, -1)}</code>;
     if (part.startsWith("**")) return <strong key={index}>{part.slice(2, -2)}</strong>;
+    const mail = part.match(MAILTO);
+    if (mail) return <a key={index} href={`mailto:${mail[2]}`} dir="ltr">{mail[1]}</a>;
     const link = part.match(/^\[([^\]]+)\]\((\/(?![\/\\])[^)\s\\]*)\)$/);
     return link ? <Link key={index} href={link[2]}>{link[1]}</Link> : part;
   });
@@ -42,7 +46,6 @@ export default function LegalPage() {
     </nav>
     <article className={styles.article}>
       <h1>תנאי שימוש, מדיניות פרטיות והצהרת נגישות</h1>
-      <p role="note" className={styles.notice}>{legalDraftNotice}</p>
       {legalSections.map((section) => <section id={section.id} key={section.id} aria-labelledby={`${section.id}-title`}>
         <h2 id={`${section.id}-title`}>{section.title}</h2>
         {section.paragraphs.map((text, index) => <p key={index}>{inline(text)}</p>)}
@@ -61,7 +64,8 @@ export default function LegalPage() {
               : <bdi lang="en" dir="ltr">{credit.license}</bdi>}</> : null}
             {credit.sourceUrl ? <>{" · "}<ExternalLink href={credit.sourceUrl}>מקור</ExternalLink></> : null}
           </li>)}</ul>
-          <p>התמונות בעמוד הבית (שקופיות הפתיחה וכרטיסי העולמות) הן מ-<bdi dir="ltr" lang="en">Unsplash</bdi>, לפי
+          {/* 2026-12-01: the home slides are the owner's own; Unsplash stays on the two home world cards and the /contact hero. */}
+          <p>התמונות בשני כרטיסי העולמות בעמוד הבית ותמונת הפתיחה בעמוד צור קשר הן מ-<bdi dir="ltr" lang="en">Unsplash</bdi>, לפי
             {" "}<ExternalLink href="https://unsplash.com/license"><bdi dir="ltr" lang="en">Unsplash License</bdi></ExternalLink>.</p>
         </section>
         <h3>גופן</h3>
@@ -69,9 +73,18 @@ export default function LegalPage() {
           {" "}<ExternalLink href="https://openfontlicense.org"><bdi dir="ltr" lang="en">SIL Open Font License 1.1</bdi></ExternalLink>.
           {" "}<bdi dir="ltr" lang="en">Copyright 2025 The Google Sans Project Authors</bdi>.</p>
         <h3>אייקונים</h3>
-        <p>האייקונים ברצועת השירותים הם מ-<bdi dir="ltr" lang="en">Lucide</bdi>, לפי
+        <p>האייקונים ברצועת השירותים, וצורות האייקונים בטופס יצירת הקשר ובשאלות הנפוצות, הם מ-<bdi dir="ltr" lang="en">Lucide</bdi>, לפי
           {" "}<ExternalLink href="https://lucide.dev/license"><bdi dir="ltr" lang="en">ISC License</bdi></ExternalLink>.
           {" "}<bdi dir="ltr" lang="en">Copyright (c) Lucide Contributors</bdi>.</p>
+        <p>אייקוני הרשתות החברתיות הם של <bdi dir="ltr" lang="en">Font Awesome Free</bdi>, לפי
+          {" "}<ExternalLink href="https://creativecommons.org/licenses/by/4.0/"><bdi dir="ltr" lang="en">CC BY 4.0</bdi></ExternalLink>
+          {" "}(<ExternalLink href="https://fontawesome.com/license/free"><bdi dir="ltr" lang="en">Font Awesome Free License</bdi></ExternalLink>).
+          {" "}<bdi dir="ltr" lang="en">Copyright (c) Fonticons, Inc.</bdi></p>
+        <p>אייקון הנגישות בכפתור הצף הוא של <bdi dir="ltr" lang="en">Bootstrap Icons</bdi>, לפי
+          {" "}<ExternalLink href="https://github.com/twbs/icons/blob/main/LICENSE"><bdi dir="ltr" lang="en">MIT License</bdi></ExternalLink>.
+          {" "}<bdi dir="ltr" lang="en">Copyright (c) The Bootstrap Authors</bdi>.</p>
+        <p>שניהם מגיעים דרך הספרייה <bdi dir="ltr" lang="en">react-icons</bdi>, לפי
+          {" "}<ExternalLink href="https://github.com/react-icons/react-icons/blob/master/LICENSE"><bdi dir="ltr" lang="en">MIT License</bdi></ExternalLink>.</p>
       </section>
     </article>
     <div className={styles.bottom}>

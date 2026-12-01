@@ -36,8 +36,7 @@ test("login: a temporary server failure (`unavailable`) shows its own message in
     const { createRoot } = await import("react-dom/client");
     const root = createRoot(window.document.getElementById("root"));
     await act(async () => root.render(createElement(LoginForm, { action: async () => ({ error: "unavailable" }) })));
-    window.document.querySelector('input[type="email"]').value = "owner@example.com";
-    window.document.querySelector('input[type="password"]').value = "secret";
+    // updated 2026-12-01 (P-D9): the dev-mock form has no fields, only "כניסת פיתוח".
     await act(async () => window.document.querySelector("form").requestSubmit());
     assert.equal(window.document.querySelector('[role="alert"]').textContent, "אי אפשר להיכנס כרגע בגלל תקלה זמנית. נסו שוב בעוד כמה דקות.");
     await act(async () => root.unmount());

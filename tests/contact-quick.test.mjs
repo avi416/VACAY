@@ -33,6 +33,17 @@ test("quick contact pills: one row (nowrap + inline overflow), fluid sizes, 44px
   assert.doesNotMatch(css, /\b(left|right)\s*:|(margin|padding)-(left|right)|@media[^{]*width/, "logical properties, no breakpoints");
 });
 
+// updated 2026-12-01: owner - all 8 chips fit one row with no overflow from ~40rem (768px) up; measured at 768-1440.
+test("quick contact pills: the token minimums that let the row fit from tablet width up", () => {
+  const css = readFileSync("src/app/contact/contact.module.css", "utf8");
+  const row = css.match(/\n\.pills ul\s*\{([^}]+)\}/)[1];
+  const chip = css.match(/\n\.pills li > a\s*\{([^}]+)\}/)[1];
+  assert.match(css, /\n\.pills \{ container-type: inline-size; \}/, "cqi is the pills section");
+  assert.match(row, /gap: clamp\(var\(--space-3xs\), 0\.6cqi, var\(--space-2xs\)\);/);
+  assert.match(chip, /padding-inline: clamp\(var\(--space-3xs\), 1cqi, var\(--space-s\)\);/);
+  assert.match(chip, /font-size: clamp\(var\(--text-caption\), 1\.5cqi, var\(--text-nav\)\);/);
+});
+
 test("built /contact: the pills follow the hero, open WhatsApp in a new tab with the greeting and the topic", { skip: !existsSync(HTML) && "run npm run build first" }, () => {
   const doc = new JSDOM(readFileSync(HTML, "utf8")).window.document;
   const section = doc.getElementById("quick-title").closest("section");

@@ -214,12 +214,14 @@ export async function logout(): Promise<void> {
   redirect("/admin/login");
 }
 
-/** useActionState shape: redirects to /admin on success; otherwise `{ error }`. Origin and rate limit live in adminLogin. */
-export async function login(_state: { error: LoginError } | null, form: FormData): Promise<{ error: LoginError } | null> {
-  const field = (name: string) => (form instanceof FormData ? form.get(name) : null);
+/**
+ * The dev-mock login ("כניסת פיתוח"), useActionState shape: redirects to /admin on success; otherwise `{ error }`.
+ * Origin and rate limit live in adminLogin. P-D9: Firebase mode signs in with Google (src/lib/admin/google.ts); no form fields are read.
+ */
+export async function login(): Promise<{ error: LoginError } | null> {
   let result: Awaited<ReturnType<typeof adminLogin>>;
   try {
-    result = await adminLogin(field("email"), field("password"));
+    result = await adminLogin();
   } catch {
     console.error("[admin] login: unexpected");
     return { error: "not_configured" };

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import createLoader from "./load-source.cjs";
 import sharedImageSize from "./image-size.mjs";
+import { isRemovedImage, removedImages } from "./removed-images.mjs";
 
 const load = createLoader();
 const categories = ["city", "beach", "ski", "couple", "family", "event"];
@@ -84,6 +85,7 @@ test("every ImageRef has a string alt, the real width/height and an existing low
   for (const img of images) {
     assert.equal(typeof img.alt, "string", img.src);
     assert.match(img.src, /^\/images\/([a-z0-9/-]+\.(webp|png)|cruise-lines\/[a-z0-9-]+\.svg)$/, img.src); // SVG: the cruise line logos only
+    if (isRemovedImage(img.src)) continue; // E9-B: in Storage only (tests/removed-images.mjs)
     const file = join("public", img.src);
     assert.ok(existsSync(file), `${file} missing`);
     assert.deepEqual([img.width, img.height], imageSize(file), img.src);
@@ -94,7 +96,7 @@ test("every image under public/images/{hero,cards,countries,ships,vacation} is a
   const files = [];
   const walk = (dir) => { for (const e of readdirSync(dir, { withFileTypes: true })) { if (e.isDirectory()) walk(join(dir, e.name)); else files.push(join(dir, e.name)); } };
   for (const group of ["hero", "cards", "countries", "ships", "vacation"]) walk(join("public/images", group));
-  assert.equal(files.length, 190); // updated 2026-12-01: +6 owner trip-service tiles (cards/owner/service-*.webp); +6 right-place dialog photos (cards/rome, kyoto, capetown, fjord-norway, tokyo-night -portrait.webp, countries/florida-portrait.webp) replace wrong-place owner reuse; dialog photos: 5 countries/*.webp replaced by *-portrait.webp, 6 unreferenced cards/*.webp removed (regions use owner photos); owner photo set (+36 cards/owner/*.webp, +2 hero/*-owner.webp); +6 owner home-slide-1..6.webp (2026-11-30, the former slides stay for /contact and /vacations); +ships/world-cruise.webp (owner-picked world photo); cards/islands.webp removed: unreferenced (FIN-3); 5 owner-picked home-*.webp replace the 3 hero-v3 ones; unused hero-paris.webp deleted
+  assert.equal(files.length, 190 - removedImages.filter((src) => /^\/images\/(hero|cards|countries|ships|vacation)\//.test(src)).length); // updated 2026-12-01: +6 owner trip-service tiles (cards/owner/service-*.webp); +6 right-place dialog photos (cards/rome, kyoto, capetown, fjord-norway, tokyo-night -portrait.webp, countries/florida-portrait.webp) replace wrong-place owner reuse; dialog photos: 5 countries/*.webp replaced by *-portrait.webp, 6 unreferenced cards/*.webp removed (regions use owner photos); owner photo set (+36 cards/owner/*.webp, +2 hero/*-owner.webp); +6 owner home-slide-1..6.webp (2026-11-30, the former slides stay for /contact and /vacations); +ships/world-cruise.webp (owner-picked world photo); cards/islands.webp removed: unreferenced (FIN-3); 5 owner-picked home-*.webp replace the 3 hero-v3 ones; unused hero-paris.webp deleted
   for (const file of files) { assert.match(file.replaceAll("\\", "/"), /^public\/images\/[a-z0-9/-]+\.webp$/); imageSize(file); }
 });
 

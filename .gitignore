@@ -69,5 +69,9 @@ firestore-debug.log
 /test-results/
 /playwright-report/
 
+# E9 migration backups (they hold the live content)
+/firebase-backup/
+/firebase-sync-progress.md
+
 # Internal project notes are not published.
 /.claude/

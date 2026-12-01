@@ -60,6 +60,7 @@ test("robots and sitemap keep the admin out in both indexing modes (E4-03)", () 
 });
 
 // updated 2026-12-01: owner favicon (heart + plane)
+// updated 2026-12-01 (p2/favicon): favicon-mark.png is now the parallel project's full-bleed navy icon; favicon.ico carries 16, 32 and 48.
 test("TC-E1-020 brand icons are generated from favicon-mark.png; the AKD files are gone", () => {
   for (const file of ["public/favicon.ico", "public/logo-white.png", "public/social-card.png", "src/app/icon.png", "src/app/apple-icon.png"]) {
     assert.equal(existsSync(file), false, file);
@@ -70,6 +71,9 @@ test("TC-E1-020 brand icons are generated from favicon-mark.png; the AKD files a
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], size, file);
   }
   assert.match(readFileSync("src/lib/brand-image.tsx", "utf8"), /favicon-mark\.png/);
+  const ico = readFileSync("src/app/favicon.ico");
+  const entries = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => ico[6 + 16 * i]);
+  assert.deepEqual([ico.readUInt16LE(0), ico.readUInt16LE(2), entries], [0, 1, [16, 32, 48]]);
   for (const [file, width] of [["src/app/icon.tsx", 32], ["src/app/apple-icon.tsx", 180], ["src/app/opengraph-image.tsx", 1200]]) {
     assert.match(readFileSync(file, "utf8"), new RegExp(`width: ${width}`), file);
   }

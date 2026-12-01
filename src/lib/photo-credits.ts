@@ -11,7 +11,6 @@ import { dialog as ski } from "@/content/dialogs/vacation-ski";
 import { cruiseDialogs, ships } from "@/content/dialogs/ships";
 import { countries } from "@/content/dialogs/countries";
 import { inspiration, regions } from "@/content/dialogs/regions";
-import { servicePhotos } from "@/content/vacations";
 
 export type PhotoCredit = Credit & { src: string; label: string; lang?: "en" };
 
@@ -28,9 +27,9 @@ export function photoCredits(): PhotoCredit[] {
   const all = [
     ...homeHero.slides.flatMap((slide) => entry(slide, slide.alt || HERO_LABEL)),
     ...[city, beach, ski, couple, family, event].flatMap((dialog) => dialog.cards.flatMap((card) => entry(card.image, card.titleHe))),
+    // updated 2026-12-01: countries stay credited - their files are served and the admin can show them again.
     ...[countries, regions, inspiration].flatMap((group) => Object.values(group).flatMap((place) => entry(place.image, place.title))),
     ...[...ships, ...Object.values(cruiseDialogs).flatMap((dialog) => dialog.ships)].flatMap((ship) => entry(ship.image, ship.name, "en")),
-    ...Object.values(servicePhotos).flatMap((image) => entry(image, image.alt)),
   ];
   // Tiles and feature cards reuse these records by reference (lib/hires-media), so they are covered here.
   const unique = [...new Map(all.map((item) => [item.sourceUrl ?? item.src, item])).values()];

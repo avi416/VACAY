@@ -59,15 +59,19 @@ test("TC-E1-361 one h1, the three documents and the photo credits as labelled se
     assert.deepEqual([...nav.querySelectorAll("ul > li > a")].map((a) => a.getAttribute("href")), ANCHORS.map((id) => `#${id}`));
     // Owner layout: each document title is followed by its "last updated" line (styled by `.article h2 + p`).
     for (const id of ANCHORS) assert.match(doc.querySelector(`#${id} > h2 + p`).textContent, /^תאריך עדכון אחרון: /, id);
-    assert.equal(doc.querySelector('[role="note"]').textContent, "המסמכים בעמוד זה הם טיוטה וממתינים לאישור משפטי.", "U8-2: public draft notice at the top");
+    // updated 2026-12-01 (owner): the documents are final - the public draft notice is gone.
+    assert.equal(doc.querySelector('[role="note"]'), null, "no draft notice");
+    assert.doesNotMatch(doc.body.textContent, /המסמכים בעמוד זה הם טיוטה/, "no draft notice text");
     assert.doesNotMatch(doc.body.textContent, /קריטריון L5|פריטי צ'קליסט/, "U8-2: no internal terms on the page");
     assert.equal(doc.querySelector("[onclick], div[role=button]"), null);
     for (const th of doc.querySelectorAll("th")) assert.ok(th.getAttribute("scope"), "table headers have scope");
   } finally { dom.window.close(); }
 });
 
-test("TC-E1-362 legal.json holds no AKD, Firebase, Google or tracking vendor strings, and no markdown leaks into the page", () => {
-  assert.doesNotMatch(legalSource, /akd|firebase|firestore|google|googletagmanager|facebook|meta.?pixel|gtag/i);
+test("TC-E1-362 legal.json holds no AKD or tracking vendor strings, and no markdown leaks into the page", () => {
+  // updated 2026-12-01 (owner): the privacy policy names "Google Firebase" once as a processor abroad; nothing else of Google/Firebase.
+  assert.equal(legalSource.split("Google Firebase").length - 1, 1);
+  assert.doesNotMatch(legalSource.replace("Google Firebase", ""), /akd|firebase|firestore|google|googletagmanager|facebook|meta.?pixel|gtag/i);
   const { dom } = renderLegal();
   try {
     const text = dom.window.document.querySelector("article").textContent;
@@ -76,19 +80,22 @@ test("TC-E1-362 legal.json holds no AKD, Firebase, Google or tracking vendor str
   } finally { dom.window.close(); }
 });
 
-test("L5 the draft placeholders are still present and visible, so nobody fills them with invented data", () => {
+// updated 2026-12-01 (owner): the documents are final. Every placeholder was filled with the owner's answers, so none may remain.
+test("L5 the legal documents are final: no placeholders and no draft wording", () => {
   // Source of truth: src/content/legal.json (decisions CNT-5, A11Y-1/2): item 7 split in two and the images item
   // gained a marker, so 18 -> 20 public "[יושלם …]" markers; the scroll-storage one was answered (owner 2026-11-30): 19. Change them only together with the approved text.
   const missing = JSON.parse(legalSource).flatMap(collectText).flatMap((text) => text.match(/\[חסר: [^\]]+\]/g) ?? []);
   const pending = JSON.parse(legalSource).flatMap(collectText).flatMap((text) => text.match(/\[יושלם [^\]]+\]/g) ?? []);
-  assert.equal(missing.length, 24);
-  assert.equal(pending.length, 19);
-  assert.equal(new Set(pending).size, 11);
+  assert.equal(missing.length, 0);
+  assert.equal(pending.length, 0);
+  assert.doesNotMatch(legalSource, /\[חסר|\[יושלם|טיוטה/);
+  // The business contact email (owner-approved, 2026-12-01) is the only email address in the documents.
+  assert.deepEqual([...new Set(legalSource.match(/[\w.+-]+@[\w-]+\.[\w.]+/g))], ["rozimor2018@gmail.com"]);
   // CNT-5: no internal wording (agent names, internal IDs, the developer-facing "key check") reaches the page.
   for (const internal of ["a11y-rtl-auditor", "auditor", "אימות מפתח", "Q6", "ימולא"]) assert.ok(!legalSource.includes(internal), internal);
-  // CNT-5: the unverified HTTPS claim is gone; CNT-7: the client's own term.
-  assert.ok(!legalSource.includes("החיבור לאתר מוצפן (HTTPS)."));
-  assert.equal(legalSource.split("סוכנות תיירות").length - 1, 2);
+  // CNT-7: the client's own term. updated 2026-12-01 (owner): HTTPS is confirmed; the liability placeholder that held the 2nd use is filled.
+  assert.ok(legalSource.includes("האתר מוגש בחיבור מוצפן (HTTPS)."));
+  assert.equal(legalSource.split("סוכנות תיירות").length - 1, 1);
   assert.ok(!legalSource.includes("סוכנות נסיעות"));
   const { dom } = renderLegal();
   try {
@@ -111,7 +118,7 @@ test("A11Y-1 the accessibility statement no longer claims a paused slideshow, an
 
 test("A11Y-5 in high contrast the /legal borders use --color-edge, at least 3:1 on navy-950", () => {
   const css = readFileSync("src/app/legal/legal.module.css", "utf8");
-  assert.match(css, /data-contrast="high"\]\) \.nav,\s*:global\(html\[data-contrast="high"\]\) \.article :is\(th, td, \.notice\) \{ border-color: var\(--color-edge\); \}/);
+  assert.match(css, /data-contrast="high"\]\) \.nav,\s*:global\(html\[data-contrast="high"\]\) \.article :is\(th, td\) \{ border-color: var\(--color-edge\); \}/);
   assert.match(css, /data-contrast="high"\]\) \.article section \+ section \{ border-block-start-color: var\(--color-edge\); \}/);
   const globals = readFileSync("src/app/globals.css", "utf8");
   const high = globals.match(/html\[data-contrast="high"\]\s*\{([^}]+)\}/)[1];
@@ -126,9 +133,14 @@ function collectText(section) {
   return [section.title, ...section.paragraphs, ...section.blocks.flatMap((block) => [block.text ?? "", ...(block.items ?? []), ...(block.rows ?? []).flat()])];
 }
 
-test("TC-E1-643 /legal is noindex, nofollow while the placeholders are open", () => {
-  const { page } = renderLegal();
-  assert.deepEqual(page.metadata.robots, { index: false, follow: false });
+// updated 2026-12-01 (owner): the documents are final - /legal follows the site-wide indexing rule (no page override)
+// and the business email is a mailto link in an LTR island.
+test("TC-E1-643 /legal has no robots override; the contact email is a mailto link", () => {
+  const { page, dom } = renderLegal();
+  assert.equal(page.metadata.robots, undefined);
+  const mail = [...dom.window.document.querySelectorAll("a[href^=\"mailto:\"]")];
+  assert.ok(mail.length > 0, "a mailto link");
+  for (const a of mail) { assert.equal(a.getAttribute("href"), "mailto:rozimor2018@gmail.com"); assert.equal(a.getAttribute("dir"), "ltr"); }
 });
 
 test("U7b-8 TC-E1-206 the form's privacy link points at an anchor that exists, and the footer reaches every section through /legal's in-page nav", () => {
@@ -194,13 +206,19 @@ test("U8-L1: inline site links accept /path but never a protocol-relative //host
   }
 });
 
-test("cubes: the legal article is one white cube on the light-blue page, ~70ch of text", () => {
+// updated 2026-12-01 (owner p2): no aqua cube or bar - a white page, black text, a sticky grey tab bar.
+test("owner: the legal article is plain text on a white page, ~70ch, black text; the tab bar is grey", () => {
   const css = readFileSync("src/app/legal/legal.module.css", "utf8");
-  assert.match(css, /\.article \{[^}]*max-inline-size: calc\(70ch \+ 2 \* var\(--space-l\)\);[^}]*border-radius: var\(--radius-card\);[^}]*background: var\(--cube-surface\);[^}]*box-shadow: var\(--cube-shadow\);/);
-  assert.match(css, /\.page \{[^}]*background: var\(--color-ground\);/);
-  // Owner layout 2026-12-01: centred text and a sticky light tab bar.
-  assert.match(css, /\.article \{[^}]*text-align: center;/);
-  assert.match(css, /\.nav \{[^}]*position: sticky;[^}]*background: var\(--cube-surface\);/);
+  const article = css.match(/\.article \{([^}]*)\}/)[1];
+  assert.match(article, /max-inline-size: calc\(70ch \+ 2 \* var\(--space-l\)\);/);
+  assert.match(article, /color: var\(--color-black\);/);
+  assert.doesNotMatch(article, /background|box-shadow|border-radius/, "no card");
+  assert.match(css, /\.page \{[^}]*background: var\(--color-ground\);[^}]*color: var\(--color-black\);/);
+  assert.match(article, /text-align: center;/);
+  assert.match(css, /\.nav \{[^}]*position: sticky;[^}]*border-block-end: 1px solid var\(--color-gray-200\);[^}]*background: var\(--color-gray-50\);[^}]*color: var\(--color-black\);/);
+  assert.doesNotMatch(css, /\.notice/, "updated 2026-12-01 (owner): final documents, no draft notice box");
+  const outsideHighContrast = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^:global\(html\[data-contrast="high"\]\)[^\n]*\n/gm, "").replace(/^:global\(html\[data-contrast="high"\]\)[^{]*\{[^}]*\}/gm, "");
+  assert.doesNotMatch(outsideHighContrast, /--color-(mist|muted|teal|gold-light|edge)|--cube-surface|--cube-shadow/, "no aqua or navy outside high contrast");
 });
 
 test("owner: one licences-and-credits section with photos, font and icons subsections, keeping the #photo-credits anchor", () => {

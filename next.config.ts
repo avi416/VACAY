@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
 import { siteCsp } from "./src/lib/admin/csp";
-import { assertNoDevOnlyFlagsInProduction } from "./src/lib/admin/env";
+import { assertFirebaseOnlyConfig, assertNoDevOnlyFlagsInProduction } from "./src/lib/admin/env";
 import { ADMIN_HOST_PATTERN } from "./src/lib/hosts";
 
 // FC-03: no admin mock and no emulator in a production build or server (architecture-E4 §6, §8.5).
 assertNoDevOnlyFlagsInProduction();
+// E9-B: CONTENT_FIREBASE_ONLY=1 without CONTENT_PROVIDER=firebase and a complete Firebase config fails the build.
+assertFirebaseOnlyConfig();
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -46,6 +48,14 @@ const nextConfig: NextConfig = {
         { key: "Cache-Control", value: "private, no-store" },
         { key: "Referrer-Policy", value: "no-referrer" },
       ],
+    }, {
+      // P-D9: the Google sign-in popup. `same-origin-allow-popups` keeps the popup this page opens in its group (so
+      // `popup.focus()` and window.close() keep working where Google's COOP allows) and still isolates the page from
+      // openers. The result itself travels on a BroadcastChannel, which reaches every same-origin page even when the
+      // opener link is severed (Google's own COOP does that), so sign-in never depends on this; `popup.closed` is not used.
+      // Matches /admin/login, the start route and the callback page. Later rules win for the same key.
+      source: "/admin/login/:path*",
+      headers: [{ key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }],
     }];
   },
   cacheComponents: true,

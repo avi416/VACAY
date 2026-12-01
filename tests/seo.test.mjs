@@ -44,13 +44,14 @@ test("sitemap and robots expose the same canonical origin and public URLs", asyn
   assert.match(response.headers.get("content-type"), /xml/);
   const xml = await response.text();
   urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]));
-  // G12: exactly the four navigation pages (owner 2026-11-30); /legal stays out while it is noindex.
-  assert.deepEqual(urls.map((url) => url.pathname), ["/", "/vacations", "/cruises", "/contact"]);
+  // G12: the four navigation pages (owner 2026-11-30) and /legal (final since 2026-12-01, owner).
+  assert.deepEqual(urls.map((url) => url.pathname), ["/", "/vacations", "/cruises", "/contact", "/legal"]);
   assert.equal(new Set(urls.map(String)).size, urls.length);
   const robots = await (await fetch(`${origin}/robots.txt`)).text();
   canonicalOrigin = new URL(robots.match(/Sitemap: (https:\/\/\S+)/i)[1]).origin;
   assert.ok(urls.every((url) => url.origin === canonicalOrigin && url.protocol === "https:"));
-  assert.ok(!urls.some((url) => url.pathname === "/legal"));
+  // updated 2026-12-01 (owner): /legal is final and listed in the sitemap.
+  assert.ok(urls.some((url) => url.pathname === "/legal"));
   assert.match(robots, /User-Agent: \*/i);
   assert.match(robots, indexingAllowed ? /^Allow: \/\s/m : /^Disallow: \/\s/m);
   if (!indexingAllowed) assert.doesNotMatch(robots, /^Allow:/m);
@@ -99,20 +100,19 @@ test("sharing image and icons are served as PNG", async () => {
   assert.match(home, /<link rel="apple-touch-icon" href="\/apple-icon\?[^"]*"/);
 });
 
-test("CR-3b: /favicon.ico is a one-image ICO wrapping exactly the generated 32x32 /icon PNG", async () => {
+// updated 2026-12-01 (p2/favicon): the ICO now holds 16, 32 and 48 (PNG entries); its 32x32 entry is still exactly /icon.
+test("CR-3b: /favicon.ico holds 16, 32 and 48, and its 32x32 entry is exactly the generated /icon PNG", async () => {
   const response = await fetch(`${origin}/favicon.ico`);
   assert.equal(response.status, 200);
   const ico = Buffer.from(await response.arrayBuffer());
-  assert.deepEqual([ico.readUInt16LE(0), ico.readUInt16LE(2), ico.readUInt16LE(4), ico[6], ico[7]], [0, 1, 1, 32, 32]);
-  const png = ico.subarray(ico.readUInt32LE(18), ico.readUInt32LE(18) + ico.readUInt32LE(14));
+  assert.deepEqual([ico.readUInt16LE(0), ico.readUInt16LE(2), ico.readUInt16LE(4), ico[6], ico[22], ico[38]], [0, 1, 3, 16, 32, 48]);
+  const png = ico.subarray(ico.readUInt32LE(34), ico.readUInt32LE(34) + ico.readUInt32LE(30));
   const icon = Buffer.from(await (await fetch(`${origin}/icon`)).arrayBuffer());
   // updated 2026-12-01: owner favicon (heart + plane)
   assert.ok(png.equals(icon), "favicon.ico is stale: re-wrap the /icon PNG after changing favicon-mark.png or brandIcon");
 });
 
 test("unpublished and unknown pages are not indexable", async () => {
-  const legal = await (await fetch(`${origin}/legal`)).text();
-  assert.match(legal, /<meta name="robots" content="[^"]*noindex/);
   for (const route of ["/missing-page-seo-check", "/resources/articles/missing-article-seo-check"]) {
     const response = await fetch(`${origin}${route}`, { headers: { "User-Agent": "Twitterbot/1.0" } });
     const html = await response.text();

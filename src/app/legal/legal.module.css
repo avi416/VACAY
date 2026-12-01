@@ -1,35 +1,34 @@
-/* Layout follows the reference legal page; sizes are the fluid tokens (design-spec v2), colours: palette v5 F5, a light document (ground, mist text, teal accents, edge lines). */
-.page { min-block-size: 100dvh; background: var(--color-ground); color: var(--color-mist); color-scheme: light; font-family: var(--font-sans); }
-.nav { position: sticky; inset-block-start: 0; z-index: 40; min-block-size: var(--header-block); display: flex; align-items: center; justify-content: center; border-block-end: 1px solid var(--color-edge); background: var(--cube-surface); padding: var(--space-2xs) var(--space-xs); color: var(--color-mist); font-size: var(--text-nav); line-height: var(--text-nav--line-height); font-weight: 700; }
-/* Owner layout 2026-12-01: a full-width light bar of three centred tabs. No grey in the palette: --cube-surface (light aqua) stands in. */
+/* Layout follows the reference legal page; sizes are the fluid tokens (design-spec v2), colours: palette v5 F5, owner fix 2026-12-01 (p2): white page, black text, grey tab bar and lines; high contrast keeps the A11Y-5 blues. */
+.page { min-block-size: 100dvh; background: var(--color-ground); color: var(--color-black); color-scheme: light; font-family: var(--font-sans); }
+.nav { position: sticky; inset-block-start: 0; z-index: 40; min-block-size: var(--header-block); display: flex; align-items: center; justify-content: center; border-block-end: 1px solid var(--color-gray-200); background: var(--color-gray-50); padding: var(--space-2xs) var(--space-xs); color: var(--color-black); font-size: var(--text-nav); line-height: var(--text-nav--line-height); font-weight: 700; }
+/* Owner layout 2026-12-01: a full-width bar of three centred tabs. Owner fix 2026-12-01 (p2): grey bar, black links; the grey-200 line is decorative (1.35:1), the bar fill and the sticky edge set it apart. */
 .nav ul { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3xs) var(--space-xl); }
 .nav a { display: inline-flex; align-items: center; min-block-size: 44px; padding-inline: var(--space-2xs); }
-.nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; }
+.nav a:hover { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
 /* Long-form text: ~70 characters a line (item 39). Owner layout 2026-12-01: titles, update dates, sub-headings and paragraphs are centred; tables stay start-aligned.
-   site-cubes-spec §2: one white cube on the light-blue page; the 70ch measure is the text, the cube adds its padding. */
-.article { inline-size: calc(100% - 2 * var(--page-gutter)); max-inline-size: calc(70ch + 2 * var(--space-l)); margin: var(--cube-gap) auto; padding: var(--cube-pad-text); border-radius: var(--radius-card); background: var(--cube-surface); box-shadow: var(--cube-shadow); color: var(--color-mist); font-size: var(--text-lead); line-height: 1.7; text-align: center; overflow-wrap: anywhere; }
+   Owner fix 2026-12-01 (p2): no cube - white page, black text; the 70ch measure is the text plus the side padding. */
+.article { inline-size: calc(100% - 2 * var(--page-gutter)); max-inline-size: calc(70ch + 2 * var(--space-l)); margin: var(--cube-gap) auto; padding: var(--cube-pad-text); color: var(--color-black); font-size: var(--text-lead); line-height: 1.7; text-align: center; overflow-wrap: anywhere; }
 /* D9 (fluid, no vw-only size) replaces the earlier one-line rule: the title wraps, balanced. */
-.article h1 { font-size: var(--text-h1); text-wrap: balance; text-align: center; font-weight: 800; line-height: var(--text-h1--line-height); letter-spacing: var(--text-h1--letter-spacing); margin-block-end: var(--space-xl); color: var(--color-mist); }
+.article h1 { font-size: var(--text-h1); text-wrap: balance; text-align: center; font-weight: 800; line-height: var(--text-h1--line-height); letter-spacing: var(--text-h1--letter-spacing); margin-block-end: var(--space-xl); color: var(--color-black); }
 .article :is(h1, h2) { font-family: var(--font-display); }
-.article h2 { font-size: var(--text-h2); text-wrap: balance; text-align: center; font-weight: 800; margin-block-end: var(--space-2xs); color: var(--color-mist); }
+.article h2 { font-size: var(--text-h2); text-wrap: balance; text-align: center; font-weight: 800; margin-block-end: var(--space-2xs); color: var(--color-black); }
 /* The line under each document title: "תאריך עדכון אחרון: …" (the first paragraph of the content). */
-.article h2 + p { margin-block-end: var(--space-l); font-size: var(--text-body); color: var(--color-muted); }
+.article h2 + p { margin-block-end: var(--space-l); font-size: var(--text-body); color: var(--color-black); }
 .article h2:not(:has(+ p)) { margin-block-end: var(--space-l); }
 .article h3 { margin-block: var(--space-l) var(--space-s); font-family: var(--font-sans); font-size: var(--text-h3); font-weight: 700; }
 .article p { margin-block-end: var(--space-s); }
 .article ul { list-style: disc inside; margin-block-end: var(--space-s); }
-.article a { color: var(--color-teal); text-decoration: underline; }
+.article a { color: var(--color-black); text-decoration: underline; }
 .article code { font-family: ui-monospace, monospace; font-size: 0.9em; }
 .article table { inline-size: 100%; border-collapse: collapse; margin-block-end: var(--space-s); }
-.article :is(th, td) { border: 1px solid var(--color-edge); padding: var(--space-2xs) var(--space-xs); text-align: start; vertical-align: top; }
+.article :is(th, td) { border: 1px solid var(--color-gray-200); padding: var(--space-2xs) var(--space-xs); text-align: start; vertical-align: top; }
 .article thead th { font-weight: 700; }
 .article tbody th { font-weight: 400; }
-.article section + section { margin-block-start: var(--space-2xl); padding-block-start: var(--space-xl); border-block-start: 1px solid color-mix(in srgb, var(--color-edge) 40%, transparent); }
+.article section + section { margin-block-start: var(--space-2xl); padding-block-start: var(--space-xl); border-block-start: 1px solid var(--color-gray-200); }
 /* Anchor clearance on top of the site's scroll padding. */
 .article :is(section, h2) { scroll-margin-block-start: var(--space-m); }
-.article .notice { margin-block-end: var(--space-xl); border: 1px solid var(--color-edge); border-radius: var(--radius-panel); padding: var(--space-s); background: var(--color-wine-800); font-weight: 700; }
 .page :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.bottom { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: 0 5% var(--space-l); color: var(--color-gold-light); }
+.bottom { display: flex; flex-direction: column; align-items: center; gap: var(--space-xs); padding: 0 5% var(--space-l); color: var(--color-black); }
 .returnLink { display: block; inline-size: fit-content; min-block-size: 44px; border: 1px solid currentColor; border-radius: 9999px; padding: var(--space-xs) var(--space-m); font-size: var(--text-body); line-height: 1.5; }
 :global(html[data-contrast="high"]) .page,
 :global(html[data-contrast="high"]) .nav { background: var(--color-ground); color: var(--color-mist); }
@@ -37,5 +36,5 @@
 :global(html[data-contrast="high"]) .bottom { color: var(--color-mist); }
 /* A11Y-5 (1.4.11): in high contrast --color-edge is the deep blue #013250 (11.88:1 on navy-950). */
 :global(html[data-contrast="high"]) .nav,
-:global(html[data-contrast="high"]) .article :is(th, td, .notice) { border-color: var(--color-edge); }
+:global(html[data-contrast="high"]) .article :is(th, td) { border-color: var(--color-edge); }
 :global(html[data-contrast="high"]) .article section + section { border-block-start-color: var(--color-edge); }

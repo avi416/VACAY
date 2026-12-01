@@ -1,9 +1,16 @@
 // The one CSP for every host (baseline §4.1). HDR-A2 amendment 2026-11-30: the admin host uses it too, no nonce
 // (a nonce forces dynamic admin pages and empty prerendered shells). Compensating control: tests/admin-sinks.test.mjs.
 
-/** Uploaded images are served from Firebase Storage only with the Firebase content provider. */
-export const storageImgSrc = (): string =>
-  process.env.CONTENT_PROVIDER === "firebase" ? " https://firebasestorage.googleapis.com" : "";
+const BUCKET = /^[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]$/;
+
+/**
+ * Uploaded images are served from Firebase Storage only with the Firebase content provider, and only from this
+ * project's bucket (E9 review: a path source, not the whole Storage host). No valid bucket -> no Storage source.
+ */
+export const storageImgSrc = (): string => {
+  const bucket = process.env.FIREBASE_STORAGE_BUCKET ?? "";
+  return process.env.CONTENT_PROVIDER === "firebase" && BUCKET.test(bucket) ? ` https://firebasestorage.googleapis.com/v0/b/${bucket}/o/` : "";
+};
 
 export function siteCsp(production = process.env.NODE_ENV === "production"): string {
   return [

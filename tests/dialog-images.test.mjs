@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import createLoader from "./load-source.cjs";
 import imageSize from "./image-size.mjs";
+import { isRemovedImage } from "./removed-images.mjs";
 
 const DIR = "src/content/dialogs";
 const load = createLoader();
@@ -39,7 +40,7 @@ test("portraitCrop: centred 3:4 crop of landscape, portrait and panorama sources
 test("every dialog image holds a 3:4 portrait crop of at least 450x600", () => {
   const all = images();
   assert.ok(all.length >= 100, `found ${all.length}`);
-  const failing = all.filter((img) => {
+  const failing = all.filter((img) => !isRemovedImage(img.src)).filter((img) => {
     const crop = portraitCrop(imageSize(join("public", img.src)));
     return crop.width < 450 || crop.height < 600;
   }).map((img) => img.src);

@@ -11,8 +11,11 @@ export { adminAvailable, firebaseConfigured, mockSecret, type AdminMode } from "
  * registered through setFirebaseAdminAuth(). No SDK here.
  */
 export interface FirebaseAdminAuth {
-  /** Identity Toolkit signInWithPassword, verifyIdToken, claims.admin === true, auth_time < 5 min, createSessionCookie(8h). null: rejected; throws: Firebase could not answer. */
-  signIn(email: string, password: string): Promise<{ sessionCookie: string } | null>;
+  /**
+   * P-D9: Identity Toolkit signInWithIdp with a checked Google id_token, verifyIdToken, claims.admin === true,
+   * auth_time < 5 min, createSessionCookie(8h). null: not an admin; throws: Firebase could not answer.
+   */
+  signInWithGoogle(googleIdToken: string, requestUri: string): Promise<{ sessionCookie: string } | null>;
   /** verifySessionCookie(cookie, true) (revocation checked) and claims.admin === true. null: rejected; throws: Firebase could not answer. */
   verifySession(sessionCookie: string): Promise<{ uid: string } | null>;
   /** revokeRefreshTokens(uid). */

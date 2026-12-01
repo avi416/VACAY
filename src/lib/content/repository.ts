@@ -136,10 +136,13 @@ export type DraftView<K extends ContentKey> = {
   recovered: boolean;
 };
 
-export async function getDraftFrom<K extends ContentKey>(repo: ContentRepository, key: K): Promise<DraftView<K>> {
+/** `allowDefaults: false` (CONTENT_FIREBASE_ONLY=1): a key with no stored draft or published copy throws `unavailable`. */
+export async function getDraftFrom<K extends ContentKey>(repo: ContentRepository, key: K, { allowDefaults = true } = {}): Promise<DraftView<K>> {
   const { doc, recovered } = await readForAdmin(repo, key);
+  const stored = doc?.draft?.data ?? doc?.published?.data;
+  if (stored === undefined && !allowDefaults) throw new ContentError("unavailable", `content ${key} has no stored copy (firebase-only)`);
   return {
-    data: doc?.draft?.data ?? doc?.published?.data ?? defaults[key],
+    data: stored ?? defaults[key],
     version: doc?.version ?? 0,
     hasUnpublishedChanges: doc?.draft != null,
     recovered,
