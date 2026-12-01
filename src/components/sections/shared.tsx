@@ -6,8 +6,7 @@ import { Icon } from "@/components/ui/Icon";
 import type { ImageValue } from "@/lib/content/fields";
 import { getContent } from "@/lib/content/get";
 import type { IconName, SiteContent } from "@/lib/content/model";
-import { detailHref } from "@/lib/details";
-import { navLinks, routes } from "@/lib/links";
+import { navLinks } from "@/lib/links";
 
 /*
  * The sections of the pages, built like the reference design. Their look lives in app/sections.css.
@@ -63,6 +62,12 @@ export function PageInvite({ title, button, href }: { title: string; button: str
 
 type Card = { title: string; text?: string; image: ImageValue };
 
+/** A card's link: #name opens a content window on this page (a plain link, so the browser announces the change), anything else is a page. */
+function CardLink({ href, children }: { href: string; children: ReactNode }) {
+  if (href.startsWith("#")) return <a href={href} className="sx-card-action">{children}</a>;
+  return <Link href={href} className="sx-card-action">{children}</Link>;
+}
+
 /**
  * The one card style for every collection on the site: the photograph fills the card, the name and a line of text
  * on a navy band at its foot. Phones: one row moved with a thumb. Wide screens: every card side by side across the frame.
@@ -77,9 +82,7 @@ export function RailCards<T extends Card>({ items, href }: { items: T[]; href: (
             <article className={`sx-card ${item.image.src ? "" : "sx-card-blank"}`}>
               {item.image.src ? <Image src={item.image.src} alt="" fill sizes="(min-width: 960px) 17vw, 70vw" className="sx-card-photo" /> : null}
               <div className="sx-card-body">
-                <h3 className="sx-card-title">
-                  <Link href={href(item)} className="sx-card-action"><span>{item.title}</span><span className="sx-card-arrow"><ArrowIcon /></span></Link>
-                </h3>
+                <h3 className="sx-card-title"><CardLink href={href(item)}><span>{item.title}</span><span className="sx-card-arrow"><ArrowIcon /></span></CardLink></h3>
                 {item.text ? <p className="sx-card-text">{item.text}</p> : null}
               </div>
             </article>
@@ -87,16 +90,6 @@ export function RailCards<T extends Card>({ items, href }: { items: T[]; href: (
         ))}
       </ul>
     </div>
-  );
-}
-
-/** The extra services, in the same photo cards as every other collection on the site. */
-export function ServicesGrid({ services }: { services: SiteContent["services"] }) {
-  if (!services.items.length) return null;
-  return (
-    <Section title={services.title} intro={services.intro}>
-      <RailCards items={services.items} href={(item) => detailHref(routes.services, item)} />
-    </Section>
   );
 }
 

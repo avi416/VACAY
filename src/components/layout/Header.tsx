@@ -20,7 +20,7 @@ type Props = {
 };
 
 /** Pages that open on a framed photograph carry their own logo notch and menu inside it. */
-const framedPage = (pathname: string) => ["/", "/vacations", "/cruises", "/about", "/contact"].includes(pathname) || /^\/(vacations|cruises|services)\/.+/.test(pathname);
+const framedPage = (pathname: string) => ["/", "/vacations", "/cruises", "/contact"].includes(pathname);
 
 /**
  * The site's bar, as in the reference design (styles in app/hero.css).

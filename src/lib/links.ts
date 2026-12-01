@@ -1,6 +1,6 @@
 import type { SiteContent } from "@/lib/content/model";
 
-export const routes = { home: "/", vacations: "/vacations", cruises: "/cruises", about: "/about", services: "/services", contact: "/contact", landing: "/go", legal: "/legal", privacy: "/privacy", accessibility: "/accessibility" } as const;
+export const routes = { home: "/", vacations: "/vacations", cruises: "/cruises", contact: "/contact", landing: "/go", legal: "/legal", privacy: "/privacy", accessibility: "/accessibility" } as const;
 
 type Contact = SiteContent["settings"]["contact"];
 
@@ -11,7 +11,6 @@ export function navLinks(content: SiteContent): { href: string; label: string }[
     { href: routes.home, label: navigation.home },
     { href: routes.vacations, label: navigation.vacations },
     { href: routes.cruises, label: navigation.cruises },
-    { href: routes.about, label: navigation.about },
     { href: routes.contact, label: navigation.contact },
   ].filter((item) => item.label);
 }

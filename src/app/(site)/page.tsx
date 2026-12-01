@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowIcon, HeroFrame } from "@/components/layout/HeroFrame";
+import { CategoryDialogs } from "@/components/sections/CategoryDialogs";
 import { ServiceStrip } from "@/components/sections/ServiceStrip";
 import { RailCards, Section, ValuesRow, WhyAndFaq } from "@/components/sections/shared";
 import { getContent } from "@/lib/content/get";
-import { detailHref, hrefByTitle } from "@/lib/details";
+import { cardHref, windowHref } from "@/lib/details";
 import { navLinks, routes, tripContactHref } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
@@ -16,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const content = await getContent();
-  const { home, services, settings, about } = content;
+  const { home, services, settings } = content;
   const { brand } = settings;
   const worlds = [
     { ...home.worlds.vacations, href: routes.vacations, logo: brand.logo },
@@ -50,12 +51,12 @@ export default async function HomePage() {
 
       {/* The services, moving slowly along a tilted band right under the opening photograph. */}
       <div id="services" className="scroll-mt-24 pt-[var(--hx-space-m)]">
-        <ServiceStrip title={home.servicesTitle} items={services.items.map((item) => ({ icon: item.icon, title: item.title, href: detailHref(routes.services, item) }))} />
+        <ServiceStrip title={home.servicesTitle} items={services.items.map((item) => ({ icon: item.icon, title: item.title, href: cardHref(item) }))} />
       </div>
 
       {home.destinations.items.length ? (
         <Section id="destinations" title={home.destinations.title} intro={home.destinations.intro}>
-          <RailCards items={home.destinations.items} href={(item) => hrefByTitle(content, item.title)} />
+          <RailCards items={home.destinations.items} href={(item) => windowHref(content, item.title)} />
         </Section>
       ) : null}
 
@@ -72,7 +73,10 @@ export default async function HomePage() {
       <WhyAndFaq why={home.why} faq={home.faq} href={tripContactHref(content, "חופשה")} />
 
       {/* What guides us, in one quiet row. */}
-      {about.values.items.length ? <div className="sx-values-wrap"><ValuesRow items={about.values.items} /></div> : null}
+      {home.values.items.length ? <div className="sx-values-wrap"><ValuesRow items={home.values.items} /></div> : null}
+
+      {/* Each service opens its own content window. */}
+      <CategoryDialogs items={services.items} content={content} />
     </>
   );
 }

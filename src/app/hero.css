@@ -106,6 +106,8 @@
 .hx-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .3s cubic-bezier(.4, 0, 1, 1); }
 .hx-slide[data-active="true"] { opacity: 1; transition-timing-function: cubic-bezier(.2, .7, .2, 1); }
 .hx-slide img, .hx-media > img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+/* The changing photographs of the home page, a little brighter and clearer (the client's request). */
+.hx-slide img { filter: brightness(1.1) contrast(1.04) saturate(1.12); }
 
 /* The words. On phones: centred at the foot of the photograph. */
 .hx-copy { position: relative; grid-area: 2 / 1 / auto / -1; padding: var(--hx-space-l) var(--hx-space-2xs) var(--hx-space-s); text-align: center; }

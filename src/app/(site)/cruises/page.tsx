@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { CategoryDialogs } from "@/components/sections/CategoryDialogs";
 import { HeroShowcase } from "@/components/sections/HeroShowcase";
 import { PageHero, PageInvite, RailCards, Section } from "@/components/sections/shared";
 import { getContent } from "@/lib/content/get";
-import { detailHref } from "@/lib/details";
+import { cardHref, shipCards } from "@/lib/details";
 import { contactHref, cruiseContactHref, routes } from "@/lib/links";
 import { pageMetadata } from "@/lib/seo";
 
@@ -19,6 +20,7 @@ export default async function CruisesPage() {
   const { combine, future, lines, tips } = cruises;
   const combineChoice = combine.formChoice || combine.title;
   const ships = cruises.ships.items.filter((ship) => ship.image.src);
+  const shipItems = shipCards(content);
   const cruiseForm = cruiseContactHref(content);
 
   return (
@@ -28,13 +30,38 @@ export default async function CruisesPage() {
 
       {cruises.types.items.length ? (
         <Section title={cruises.types.title} intro={cruises.types.intro}>
-          <RailCards items={cruises.types.items} href={(item) => detailHref(routes.cruises, item)} />
+          <RailCards items={cruises.types.items} href={cardHref} />
+        </Section>
+      ) : null}
+
+      {/* Recommended ships: each opens its own content window. */}
+      {shipItems.length ? (
+        <Section title={cruises.ships.title} intro={cruises.ships.intro}>
+          <RailCards items={shipItems} href={cardHref} />
+        </Section>
+      ) : null}
+
+      {/* The cruise lines' logos, each leading to the line's own site. */}
+      {lines.companies.length ? (
+        <Section id="lines" title={lines.title} intro={lines.intro}>
+          <ul className="sx-lines">
+            {lines.companies.map((line, index) => {
+              const mark = line.logo.src
+                ? <span className="sx-line-logo"><Image src={line.logo.src} alt={line.url ? "" : line.name} fill sizes="160px" className="object-contain" /></span>
+                : <span dir="ltr">{line.name}</span>;
+              return (
+                <li key={index}>
+                  {line.url ? <a href={line.url} target="_blank" rel="noopener noreferrer" aria-label={`${line.name}, האתר הרשמי (נפתח בלשונית חדשה)`} className="sx-line">{mark}</a> : <div className="sx-line">{mark}</div>}
+                </li>
+              );
+            })}
+          </ul>
         </Section>
       ) : null}
 
       {cruises.regions.items.length ? (
         <Section title={cruises.regions.title} intro={cruises.regions.intro}>
-          <RailCards items={cruises.regions.items} href={(item) => detailHref(routes.cruises, item)} />
+          <RailCards items={cruises.regions.items} href={cardHref} />
         </Section>
       ) : null}
 
@@ -70,24 +97,6 @@ export default async function CruisesPage() {
         </Section>
       ) : null}
 
-      {/* The cruise lines' logos, each leading to the line's own site. */}
-      {lines.companies.length ? (
-        <Section id="lines" title={lines.title} intro={lines.intro}>
-          <ul className="sx-lines">
-            {lines.companies.map((line, index) => {
-              const mark = line.logo.src
-                ? <span className="sx-line-logo"><Image src={line.logo.src} alt={line.url ? "" : line.name} fill sizes="160px" className="object-contain" /></span>
-                : <span dir="ltr">{line.name}</span>;
-              return (
-                <li key={index}>
-                  {line.url ? <a href={line.url} target="_blank" rel="noopener noreferrer" aria-label={`${line.name}, האתר הרשמי (נפתח בלשונית חדשה)`} className="sx-line">{mark}</a> : <div className="sx-line">{mark}</div>}
-                </li>
-              );
-            })}
-          </ul>
-        </Section>
-      ) : null}
-
       {/* A few things worth knowing before the first cruise. */}
       {tips.items.length ? (
         <Section title={tips.title} intro={tips.intro}>
@@ -98,6 +107,8 @@ export default async function CruisesPage() {
       ) : null}
 
       <PageInvite title={cruises.invite.title} button={cruises.invite.button} href={cruiseForm} />
+
+      <CategoryDialogs items={[...cruises.types.items, ...shipItems, ...cruises.regions.items]} content={content} />
     </>
   );
 }

@@ -21,7 +21,10 @@ export function ServiceStrip({ title, items }: { title?: string; items: Item[] }
     <ul className="sx-strip-list" aria-hidden={copy > 0 ? true : undefined} inert={copy > 0 ? true : undefined}>
       {items.map((item, index) => (
         <li key={index} className="sx-strip-item">
-          <Link href={item.href} tabIndex={copy > 0 ? -1 : undefined} className="sx-strip-link"><Icon name={item.icon} className="size-6" /><span>{item.title}</span></Link>
+          {/* #name opens a content window on this page: a plain link, so the browser announces the change. */}
+          {item.href.startsWith("#")
+            ? <a href={item.href} tabIndex={copy > 0 ? -1 : undefined} className="sx-strip-link"><Icon name={item.icon} className="size-6" /><span>{item.title}</span></a>
+            : <Link href={item.href} tabIndex={copy > 0 ? -1 : undefined} className="sx-strip-link"><Icon name={item.icon} className="size-6" /><span>{item.title}</span></Link>}
         </li>
       ))}
     </ul>

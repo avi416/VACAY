@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { PersonStanding, X } from "lucide-react";
 import { BrandIcon } from "@/components/ui/Icon";
@@ -39,8 +40,22 @@ function readStored(): Settings {
   } catch { return empty; }
 }
 
-/** Floating WhatsApp button (when a number exists) and the accessibility menu. */
-export function FloatingActions({ whatsappHref }: { whatsappHref: string }) {
+type PageTopic = { path: string; topic: string };
+
+/** The WhatsApp link with the page's subject added to the message ("נושא: עולם הקרוזים"), so the inquiry arrives sorted. */
+function withTopic(href: string, label: string, topic: string): string {
+  if (!href || !topic) return href;
+  const url = new URL(href);
+  const text = url.searchParams.get("text");
+  url.searchParams.set("text", `${text ? `${text}\n` : ""}${label ? `${label}: ` : ""}${topic}`);
+  return url.toString();
+}
+
+/** Floating WhatsApp button (when a number exists) and the accessibility menu. On the vacations and cruises pages the message names the page. */
+export function FloatingActions({ whatsappHref, topicLabel = "", pageTopics = [] }: { whatsappHref: string; topicLabel?: string; pageTopics?: PageTopic[] }) {
+  const pathname = usePathname();
+  const pageTopic = pageTopics.find((page) => pathname === page.path || pathname.startsWith(`${page.path}/`))?.topic ?? "";
+  const whatsapp = withTopic(whatsappHref, topicLabel, pageTopic);
   const [open, setOpen] = useState(false);
   const [settings, setSettings] = useState<Settings>(empty);
   const panelId = useId();
@@ -101,8 +116,8 @@ export function FloatingActions({ whatsappHref }: { whatsappHref: string }) {
         </section>
       </div>
 
-      {whatsappHref ? (
-        <a href={whatsappHref} target="_blank" rel="noopener noreferrer" aria-label="יצירת קשר בוואטסאפ (נפתח בלשונית חדשה)" className={`${control} bg-[#1a9e4f] text-white`}>
+      {whatsapp ? (
+        <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="יצירת קשר בוואטסאפ (נפתח בלשונית חדשה)" className={`${control} bg-[#1a9e4f] text-white`}>
           <BrandIcon name="whatsapp" className="relative size-5" />
         </a>
       ) : null}

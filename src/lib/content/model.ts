@@ -47,12 +47,12 @@ const seo = () => group("קידום בגוגל (SEO)", {
 const iconCard = () => group("כרטיס", { icon: icon(), title: text("כותרת", { max: 80 }), text: longText("טקסט", { max: 300 }) });
 /** Fields of the detail page that opens when a card is clicked. Its address is made from the card's name. */
 const details = () => ({
-  heroImage: image("עמוד הפירוט: תמונה ראשית", "התמונה הגדולה בראש עמוד הפירוט. אם לא מעלים כאן תמונה, תוצג תמונת הכרטיס."),
-  lead: longText("עמוד הפירוט: משפט פתיחה", { max: 400, help: "לחיצה על הכרטיס באתר פותחת עמוד פירוט. כאן כותבים את מה שיופיע בו." }),
-  body: longText("עמוד הפירוט: הטקסט המלא", { max: 4000, help: "כדי להתחיל פסקה חדשה משאירים שורה ריקה." }),
-  highlights: list("עמוד הפירוט: דגשים", "דגש", text("דגש", { max: 140 }), { max: 8 }),
-  bestTime: text("עמוד הפירוט: מתי כדאי לנסוע", { max: 160 }),
-  gallery: list("עמוד הפירוט: תמונות נוספות", "תמונה", image("תמונה"), { max: 6 }),
+  heroImage: image("חלון התוכן: תמונה ראשית", "התמונה הגדולה בחלון שנפתח מהכרטיס. אם לא מעלים כאן תמונה, תוצג תמונת הכרטיס."),
+  lead: longText("חלון התוכן: כותרת", { max: 400, help: "לחיצה על הכרטיס באתר פותחת חלון תוכן. כאן כותבים את מה שיופיע בו." }),
+  body: longText("חלון התוכן: הטקסט", { max: 4000, help: "כדי להתחיל פסקה חדשה משאירים שורה ריקה." }),
+  highlights: list("חלון התוכן: דגשים", "דגש", text("דגש", { max: 140 }), { max: 8 }),
+  bestTime: text("חלון התוכן: מתי כדאי לנסוע", { max: 160 }),
+  gallery: list("חלון התוכן: תמונות נוספות", "תמונה", image("תמונה"), { max: 6 }),
 });
 const detailCard = (nameLabel = "שם") => group("כרטיס", { title: text(nameLabel, { max: 80 }), text: longText("תיאור קצר", { max: 240 }), image: image("תמונה"), ...details() });
 
@@ -87,9 +87,7 @@ export const siteModel = group("תוכן האתר", {
       home: text("דף הבית", { max: 30 }),
       vacations: text("חופשות בארץ ובעולם", { max: 30 }),
       cruises: text("עולם הקרוזים", { max: 30 }),
-      about: text("מי אנחנו", { max: 30 }),
       contact: text("צור קשר", { max: 30 }),
-      services: text("השירותים שלנו (בתחתית האתר ובעמודי השירותים)", { max: 40 }),
     }),
     footer: group("תחתית האתר", {
       legalLabel: text("קישור למידע המשפטי", { max: 40, help: "עמוד אחד עם מדיניות הפרטיות, הצהרת הנגישות והעדפות העוגיות." }),
@@ -120,9 +118,7 @@ export const siteModel = group("תוכן האתר", {
     title: text("כותרת", { max: 120 }),
     intro: longText("פתיח", { max: 300 }),
     items: list("שירותים", "שירות", group("שירות", { icon: icon(), title: text("שם השירות", { max: 80 }), text: longText("תיאור קצר", { max: 300 }), image: image("תמונה"), ...details() }), { max: 12 }),
-    pageEyebrow: text("כותרת קטנה בעמוד השירותים", { max: 60 }),
-    seo: seo(),
-  }, "הרשימה מוצגת בדף הבית, בחופשות בארץ ובעולם ובמי אנחנו. לכל שירות יש עמוד משלו."),
+  }, "השירותים מוצגים ברצועה הנעה בדף הבית. לחיצה על שירות פותחת חלון תוכן משלו."),
 
   home: group("דף הבית", {
     hero: group("ראש העמוד", {
@@ -156,6 +152,9 @@ export const siteModel = group("תוכן האתר", {
       title: text("כותרת", { max: 120 }),
       items: list("שאלות", "שאלה", group("שאלה", { question: text("שאלה", { max: 200 }), answer: longText("תשובה", { max: 1200 }) }), { max: 20 }),
     }),
+    values: group("הערכים שלנו", {
+      items: list("ערכים", "ערך", iconCard(), { max: 6 }),
+    }, "שורת הערכים בתחתית דף הבית."),
     seo: seo(),
   }),
 
@@ -169,8 +168,8 @@ export const siteModel = group("תוכן האתר", {
     israel: group("חופשות בארץ", {
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
-      items: list("יעדים", "יעד", group("יעד", { title: text("שם היעד", { max: 80 }), text: longText("תיאור קצר", { max: 240 }), image: image("תמונה") }), { max: 9 }),
-    }, "כל יעד פותח את השאלון כשהיעד כבר כתוב בו. יעד בלי תמונה מוצג על רקע כחול. רשימה ריקה מסתירה את האזור."),
+      items: list("יעדים", "יעד", detailCard("שם היעד"), { max: 9 }),
+    }, "כל יעד פותח חלון תוכן. יעד בלי תמונה מוצג על רקע כחול. רשימה ריקה מסתירה את האזור."),
     regions: group("יעדים לפי אזור", {
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
@@ -183,8 +182,12 @@ export const siteModel = group("תוכן האתר", {
     inspiration: group("השראה", {
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
-      items: list("סגנונות", "סגנון", group("סגנון", { title: text("שם", { max: 60 }), image: image("תמונה") }), { max: 9 }),
-    }, "כל סגנון פותח את השאלון כשהשם שלו כבר כתוב בו."),
+      items: list("סגנונות", "סגנון", detailCard("שם הסגנון"), { max: 9 }),
+    }, "כל סגנון פותח חלון תוכן."),
+    testimonials: group("המלצות", {
+      title: text("כותרת", { max: 120 }),
+      items: list("המלצות", "המלצה", group("המלצה", { name: text("שם", { max: 60 }), trip: text("איזו חופשה", { max: 80 }), text: longText("ההמלצה", { max: 500 }) }), { max: 12, help: "האזור מוצג באתר רק כשיש בו לפחות המלצה אחת. יש להוסיף המלצות אמיתיות בלבד." }),
+    }),
     invite: group("הזמנה לשאלון בסוף העמוד", {
       title: text("כותרת", { max: 80 }),
       button: text("כפתור", { max: 30 }),
@@ -194,10 +197,12 @@ export const siteModel = group("תוכן האתר", {
 
   cruises: group("עולם הקרוזים", {
     hero: hero(),
-    ships: group("כרטיס האוניות בפינת התמונה הראשית", {
-      button: text("טקסט הכפתור", { max: 30 }),
-      items: list("אוניות", "אונייה", group("אונייה", { name: text("שם האונייה", { max: 40 }), image: image("תמונה") }), { max: 8 }),
-    }, "התמונות והשמות מתחלפים אחד אחרי השני. לחיצה על הכרטיס פותחת את השאלון כשקרוז כבר מסומן. רשימה ריקה מסתירה את הכרטיס."),
+    ships: group("אוניות מומלצות", {
+      title: text("כותרת", { max: 120 }),
+      intro: longText("פתיח", { max: 300 }),
+      button: text("טקסט הכפתור בכרטיס שבפינת התמונה הראשית", { max: 30 }),
+      items: list("אוניות", "אונייה", group("אונייה", { name: text("שם האונייה", { max: 40 }), text: longText("תיאור קצר", { max: 240 }), image: image("תמונה"), ...details() }), { max: 8 }),
+    }, "האוניות מתחלפות בכרטיס שבפינת התמונה הראשית, ומוצגות גם כשורת כרטיסים שכל אחד מהם פותח חלון תוכן. רשימה ריקה מסתירה את שניהם."),
     types: group("איזה קרוז מתאים לכם", {
       title: text("כותרת", { max: 120 }),
       intro: longText("פתיח", { max: 300 }),
@@ -248,23 +253,6 @@ export const siteModel = group("תוכן האתר", {
     seo: seo(),
   }),
 
-  about: group("מי אנחנו", {
-    hero: hero(),
-    story: group("הסיפור שלנו", {
-      title: text("כותרת", { max: 120 }),
-      paragraphs: list("פסקאות", "פסקה", longText("פסקה", { max: 900 }), { max: 6 }),
-      image: image("תמונה רחבה מתחת לטקסט"),
-    }),
-    values: group("הערכים שלנו", {
-      title: text("כותרת", { max: 120 }),
-      items: list("ערכים", "ערך", iconCard(), { max: 6, help: "אותם ערכים מוצגים גם בתחתית דף הבית, בלי הטקסט." }),
-    }),
-    plan: group("מה אפשר לתכנן איתנו", {
-      title: text("כותרת", { max: 120 }),
-    }, "מעל רצועה נעה עם השירותים. השירותים עצמם נערכים ב״שירותים נלווים״."),
-    seo: seo(),
-  }),
-
   contact: group("צור קשר", {
     hero: hero(),
     form: group("טופס התאמת חופשה", {
@@ -307,13 +295,13 @@ export const siteModel = group("תוכן האתר", {
   }, "עמוד קצר לכל קמפיין בפייסבוק או באינסטגרם: בלי תפריט, עם שאלון שכבר יודע מה הגולש מחפש. העמודים לא מופיעים בגוגל."),
 
   ui: group("טקסטים קבועים באתר", {
-    detail: group("עמודי הפירוט", {
+    detail: group("חלונות התוכן", {
       included: text("כותרת רשימת הדגשים", { max: 60 }),
       bestTime: text("כותרת ״מתי כדאי״", { max: 40 }),
-      offerTitle: text("שאלה לפני הכפתור", { max: 80 }),
-      offerButton: text("כפתור ההצעה", { max: 40, help: "אחרי הטקסט הזה יופיע שם העמוד, למשל: קבלו הצעה לאירופה." }),
-      more: text("כותרת ״עמודים נוספים״", { max: 60 }),
-      cruisePrefix: text("מילה לפני שם של עמוד קרוז", { max: 30, help: "מופיעה בכותרת הלשונית ובשאלון, למשל: קרוז: הים התיכון. כדאי שתהיה זהה לאחת האפשרויות של ״מה מתכננים״ בשאלון." }),
+      talk: text("כפתור הוואטסאפ בתחתית החלון", { max: 40, help: "אחרי הטקסט הזה יופיע שם הקטגוריה, למשל: דברו איתנו על אירופה." }),
+      topicLabel: text("המילה שלפני הנושא בהודעת הוואטסאפ", { max: 20 }),
+      back: text("כפתור החזרה", { max: 40 }),
+      close: text("כפתור הסגירה (לקוראי מסך)", { max: 40 }),
     }),
     contact: group("כפתורי יצירת קשר", {
       whatsappButton: text("כפתור וואטסאפ ברצועת ״דברו איתנו״", { max: 40 }),
