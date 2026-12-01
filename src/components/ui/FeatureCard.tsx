@@ -30,7 +30,7 @@ export function FeatureCard({ title, logo, image, action, level = 3 }: FeatureCa
             alt=""
             width={image.width}
             height={image.height}
-            sizes={`${image.width}px`}
+            sizes={`(max-width: ${image.width}px) 100vw, ${image.width}px`}
             className={styles.image}
             style={{ maxInlineSize: Math.min(image.width, Math.round(image.height * RATIO)) }}
           />

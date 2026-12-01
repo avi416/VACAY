@@ -27,7 +27,7 @@ export function ShipCard({ ship, headingLevel = 4 }: Props) {
           alt={ship.name}
           width={ship.image.width}
           height={ship.image.height}
-          sizes={`${max}px`}
+          sizes={`(max-width: ${max}px) 100vw, ${max}px`}
           className={styles.photo}
           style={{ maxInlineSize: max, aspectRatio: "16 / 9" }}
         />

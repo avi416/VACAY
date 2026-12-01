@@ -114,7 +114,7 @@ function Photo({ image, max }: { image: ImageRef; max: number }) {
       alt={image.alt}
       width={image.width}
       height={image.height}
-      sizes={`${max}px`}
+      sizes={`(max-width: ${max}px) 100vw, ${max}px`}
       className="mx-auto block h-auto w-full rounded-media border border-brass object-cover"
       style={{ maxInlineSize: max }}
     />

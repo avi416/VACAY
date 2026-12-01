@@ -106,9 +106,10 @@ test("TC-E1-601: card photos are capped at their natural width and frame ratio",
   const ship21 = ships.find((ship) => ship.image.src.endsWith("photo-21-portrait.webp"));
   const img = doc(createElement(ShipCard, { ship: ship21 })).querySelector("img");
   assert.match(img.getAttribute("style"), /max-inline-size:\s*495px/);
-  assert.equal(img.getAttribute("sizes"), "495px");
+  // updated 2026-12-01 (owner, speed): sizes is the shown width - the screen on a phone, the cap above it.
+  assert.equal(img.getAttribute("sizes"), "(max-width: 495px) 100vw, 495px");
   for (const card of trips) {
     const max = Math.min(720, card.image.width, Math.round(card.image.height * 1.5));
-    assert.equal(doc(createElement(TripCard, { card })).querySelector("img").getAttribute("sizes"), `${max}px`);
+    assert.equal(doc(createElement(TripCard, { card })).querySelector("img").getAttribute("sizes"), `(max-width: ${max}px) 100vw, ${max}px`);
   }
 });

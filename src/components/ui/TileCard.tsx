@@ -64,7 +64,7 @@ export function TileCard({ title, text, image, level = 3, variant = "tile", ...a
   if (variant === "photo") {
     return (
       <article className={`${styles.card} ${styles.photoCard}${isOverlay ? ` ${styles.overlay}` : ""}`}>
-        <Image src={image.src} alt="" width={image.width} height={image.height} sizes={`${image.width}px`} className={styles.photo} style={{ maxInlineSize: image.width, objectPosition: objectPosition(image) }} />
+        <Image src={image.src} alt="" width={image.width} height={image.height} sizes="(max-width: 40rem) 66vw, 20rem" className={styles.photo} style={{ maxInlineSize: image.width, objectPosition: objectPosition(image) }} />
         {body}
       </article>
     );
