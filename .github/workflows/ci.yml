@@ -110,7 +110,9 @@ jobs:
         run: npm run test:rules
 
   # E4-R2: the Playwright suite against a production build (`next start`). Chromium from Playwright, not Google Chrome
-  # (playwright.config.ts drops the chrome channel when CI is set). No secrets: the admin stays not_configured.
+  # (playwright.config.ts drops the chrome channel when CI is set). No secrets: the config also starts `next dev -p 3015`
+  # with the mock admin and the local content provider (a session secret it generates per run), and the `admin-*`
+  # projects run tests/e2e/admin-port.spec.ts against it; the public projects run the rest against `next start`.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 30

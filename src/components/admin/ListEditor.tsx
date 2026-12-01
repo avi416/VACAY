@@ -47,6 +47,9 @@ export function ListEditor({ path, heading, addLabel, noun, note, title, fields,
   const nested = useContext(Nested);
   const Heading = nested ? "h6" : "h4";
   const ItemHeading = nested ? "p" : "h5";
+  // A list inside an item repeats its heading for every open item ("הקבוצות בחלון"), so it is no landmark: a labelled
+  // <section> is a region, and axe `landmark-unique` rejects several regions with one name.
+  const Box = nested ? "div" : "section";
 
   useEffect(() => {
     if (focusNext.current) document.getElementById(focusNext.current)?.focus();
@@ -116,7 +119,7 @@ export function ListEditor({ path, heading, addLabel, noun, note, title, fields,
   }
 
   return (
-    <section aria-labelledby={`${uid}-heading`} className="flex flex-col gap-s">
+    <Box aria-labelledby={nested ? undefined : `${uid}-heading`} className="flex flex-col gap-s">
       <Heading id={`${uid}-heading`} tabIndex={-1} className={cn("font-bold text-mist", nested ? "text-body" : "text-h4")}>{heading}</Heading>
       {note}
       <p aria-live="polite" className="sr-only">{announce}</p>
@@ -181,6 +184,6 @@ export function ListEditor({ path, heading, addLabel, noun, note, title, fields,
           {indices.length >= max && <p className="text-small text-muted">הגעתם למספר המרבי ({max}).</p>}
         </div>
       )}
-    </section>
+    </Box>
   );
 }
