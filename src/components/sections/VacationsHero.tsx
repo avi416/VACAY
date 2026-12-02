@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
+import { preconnect } from "react-dom";
 import { DestinationRotator, type Destination } from "@/components/sections/DestinationRotator";
 import { HeroSlider } from "@/components/ui/HeroSlider";
 import { HeroVideo, type HeroVideoProps } from "./HeroVideo";
@@ -42,6 +43,9 @@ export function VacationsHero({
   id = "vacations-title", title = vacationsHero.title, intro = vacationsHero.intro, photo = image,
   cards, href = vacationsCta.action.href, actionLabel = vacationsCta.action.label, slides, card, video,
 }: Props) {
+  // The video comes straight from the storage host (the photos come through the site's own image address), so the
+  // connection to it is opened while the page is still loading, not when the video element appears.
+  if (video?.file.startsWith("https://")) preconnect(new URL(video.file).origin);
   const cut = card ?? <DestinationRotator destinations={cards} href={href} actionLabel={actionLabel} />;
   return (
     <section aria-labelledby={id} className={`${home.hero} ${home.bright} ${styles.root}`} style={caps} data-framed-hero="">

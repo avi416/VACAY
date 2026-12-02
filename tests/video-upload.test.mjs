@@ -250,3 +250,44 @@ test("the site markup: a silent looping video without browser controls, and a pa
   assert.doesNotMatch(source, /maxInlineSize|frameWidth/);
   assert.match(source, /prefers-reduced-motion: reduce/);
 });
+
+// 2026-12-02: an MP4 whose index (`moov`) is at its end starts a round trip later in the browser, so the upload moves
+// it to the front. long.mp4 and wide.mp4 were written by ffmpeg without faststart (index last); ok.mp4 with it.
+test("fast start: the index of an uploaded MP4 moves to the front, and the video itself is unchanged", () => {
+  const { fastStartMp4 } = load("src/lib/video/faststart.ts");
+  const top = (bytes) => {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const found = [];
+    for (let offset = 0; offset + 8 <= bytes.length; ) {
+      const size = view.getUint32(offset);
+      found.push({ type: String.fromCharCode(...bytes.subarray(offset + 4, offset + 8)), start: offset, size });
+      offset += size;
+    }
+    return found;
+  };
+  const find = (bytes, name) => { const at = Buffer.from(bytes).indexOf(name); return { at, first: new DataView(bytes.buffer, bytes.byteOffset).getUint32(at + 4 + 8) }; };
+  for (const name of ["long.mp4", "wide.mp4"]) {
+    const before = fixture(name);
+    const order = top(before).map((box) => box.type);
+    assert.ok(order.indexOf("moov") > order.indexOf("mdat"), `${name}: the fixture has its index last`);
+    const after = fastStartMp4(before);
+    assert.equal(after.length, before.length, name);
+    const boxes = top(after);
+    assert.deepEqual(boxes.slice(0, 2).map((box) => box.type), ["ftyp", "moov"], name);
+    const moov = boxes[1];
+    // The sample data is byte-for-byte the same, moved down by the size of the index...
+    const [mdatBefore, mdatAfter] = [top(before).find((box) => box.type === "mdat"), boxes.find((box) => box.type === "mdat")];
+    assert.equal(mdatAfter.start, mdatBefore.start + moov.size, name);
+    assert.deepEqual(Buffer.from(after.subarray(mdatAfter.start, mdatAfter.start + mdatAfter.size)), Buffer.from(before.subarray(mdatBefore.start, mdatBefore.start + mdatBefore.size)), name);
+    // ...and the first chunk offset in the index points at the same bytes as before.
+    assert.equal(find(after, "stco").first, find(before, "stco").first + moov.size, name);
+    // The limits are read from the moved index exactly as before.
+    assert.deepEqual(video.inspectVideo(after), video.inspectVideo(before), name);
+    assert.equal(fastStartMp4(after), after, "a second pass changes nothing");
+  }
+  const ready = fixture("ok.mp4");
+  assert.equal(fastStartMp4(ready), ready, "an index already in front is left alone");
+  // Not an MP4, or a broken one: returned as it is, never thrown.
+  for (const bytes of [fixture("ok.webm"), PNG, new Uint8Array(), ready.subarray(0, 100)]) assert.equal(fastStartMp4(bytes), bytes);
+  assert.match(readFileSync("src/app/admin/actions.ts", "utf8"), /saveVideo\(store, inspected\.type === "mp4" \? fastStartMp4\(bytes\) : bytes, inspected\.type\)/);
+});
