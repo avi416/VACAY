@@ -2,7 +2,7 @@
 // Pure: no React, no DOM.
 import type { ContentKey, ContentMap } from "@/lib/content/types";
 
-/** The admin tabs that hold text, with their content keys (same ids and keys as CATEGORIES in AdminScreen.tsx). */
+/** The admin tabs that hold text, with their content keys (same ids and keys as AREAS in areas.ts). */
 export const SEARCH_TABS = {
   home: { label: "עמוד הבית", keys: ["home", "homePage"] },
   vacations: { label: "חופשות בארץ ובעולם", keys: ["vacationCategories", "israelVacations", "places", "testimonials", "vacationsPage"] },

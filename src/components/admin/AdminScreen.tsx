@@ -1,20 +1,25 @@
 "use client";
-// The admin screen (architecture-E4 §5; P-D7: the parallel admin's look and flow on our content layer). A start screen
-// (search card + area tiles), a section view per area (rows that open on click, "גרסאות קודמות"), and a fixed bottom bar
-// with the status line, "שמירה בלי לפרסם" and "פרסום באתר". State: `data` (being edited), `saved` (last draft saved),
-// `published` (live on the site); per-key save/publish with versions, as before. Edits survive moving between areas.
-import { type ComponentType, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+// The admin screen (architecture-E4 §5; 2026-12-02: the layout of a WordPress admin on our content layer). Three kinds
+// of view inside the shell (AdminHeader.tsx): the dashboard (boxes), an area (rows that open on click, with the
+// "פרסום" box and "גרסאות קודמות" in a side column on desktop) and the earlier versions of every area. Under 80rem the
+// "פרסום" box is the fixed bottom bar: the status line, "שמירה בלי לפרסם" and "פרסום באתר". State: `data` (being edited),
+// `saved` (last draft saved), `published` (live on the site); per-key save/publish with versions, as before. Edits
+// survive moving between views. The view itself lives in the URL hash (useViewState).
+import { type ComponentType, type ReactNode, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { Anchor, ArrowRight, ExternalLink, Home, Images, type LucideIcon, MessageCircle, Plane, Save, Send, Settings } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { buttonClass } from "@/components/ui/Button";
 import { site } from "@/content/site";
 import type { ContentIssue, ValidateOptions } from "@/lib/content/schema";
 import { CONTENT_KEYS, type ContentKey, type ContentMap } from "@/lib/content/types";
 import { cn } from "@/lib/styles";
 import { adminActions } from "./actions";
-import { headerLink, useReportStatus } from "./AdminHeader";
+import { headerLink, useReportStatus, useShell, useViewState } from "./AdminHeader";
 import { AdminSearch } from "./AdminSearch";
+import { type AreaId, AREAS, type View } from "./areas";
 import { type ActionError, type AdminActions, ERROR_TEXT, type HistoryItem } from "./contract";
+import { Dashboard } from "./Dashboard";
 import { type Editor, EditorContext } from "./Fields";
 import { HistoryRow } from "./HistoryRow";
 import { prepareImage } from "./image";
@@ -23,38 +28,27 @@ import { checkKey, type Path, same, savedUploads, setAt, sortManaged } from "./m
 import { BusinessPanel, CruisesPanel, HomePanel, VacationsPanel } from "./Panels";
 import { ContactPagePanel, CruisesPagePanel, HomePagePanel, VacationsPagePanel } from "./PagePanels";
 import { KEY_LABEL, plainPath, when } from "./plain";
+import { type Notice, PublishBox } from "./PublishBox";
 import { useConfirm } from "./useConfirm";
 import { clearStash, readStash, stashEdits, useKeepAlive } from "./useKeepAlive";
 import styles from "./admin.module.css";
 
-// `keys`: what "ביטול השינויים" resets and what "גרסאות קודמות" lists. The photos area has none: its photos belong to the
-// other areas. No leads (P-D6), campaigns, UI strings or legal areas (E8, E6-D1).
-const AREAS = [
-  { id: "home", label: "עמוד הבית", icon: Home, page: "/", Panel: HomePanel, Pages: HomePagePanel, keys: ["home", "homePage"],
-    about: "הכותרת והתמונות בפתיחה, מי אנחנו, למה לבחור בנו, השאלות הנפוצות, פס השירותים ואריחי ההשראה." },
-  { id: "vacations", label: "חופשות בארץ ובעולם", icon: Plane, page: "/vacations", Panel: VacationsPanel, Pages: VacationsPagePanel,
-    keys: ["vacationCategories", "israelVacations", "places", "testimonials", "vacationsPage"],
-    about: "סוגי החופשות וחלון התוכן שנפתח מכל כרטיס, חופשות בארץ, אזורים והשראה, והמלצות של לקוחות." },
-  { id: "cruises", label: "קרוזים", icon: Anchor, page: "/cruises", Panel: CruisesPanel, Pages: CruisesPagePanel, keys: ["cruiseCategories", "cruiseExtras", "cruisesPage"],
-    about: "סגנונות הקרוז וחלונות התוכן, מסלולים, טיפים, חברות שייט, אוניות והפלגות עתידיות." },
-  { id: "contact", label: "צור קשר", icon: MessageCircle, page: "/contact", Panel: ContactPagePanel, Pages: null, keys: ["contactPage"],
-    about: "הטקסטים שמסביב לטופס הפנייה, והפנייה המהירה לפי נושא." },
-  { id: "images", label: "תמונות", icon: Images, page: null, Panel: ImagesPanel, Pages: null, keys: [],
-    about: "כל התמונות שמופיעות באתר במקום אחד: להחליף תמונה או לעדכן את התיאור שלה." },
-  { id: "business", label: "פרטי העסק", icon: Settings, page: null, Panel: BusinessPanel, Pages: null, keys: ["settings"],
-    about: "טלפון, וואטסאפ, רשתות חברתיות, תחתית העמוד ואיך האתר מופיע בגוגל." },
-] as const satisfies readonly {
-  id: string; label: string; icon: LucideIcon; about: string; page: string | null; keys: readonly ContentKey[]; Panel: ComponentType; Pages: ComponentType | null;
-}[];
-export type AreaId = (typeof AREAS)[number]["id"];
-type View = "start" | AreaId;
+export type { AreaId } from "./areas";
 
-type Notice = { tone: "ok" | "error"; text: string; issues?: { where: string; message: string }[] } | null;
+// The fields of each area (areas.ts holds the rest: label, icon, public page, content keys).
+const PANELS: Record<AreaId, { Panel: ComponentType; Pages: ComponentType | null }> = {
+  home: { Panel: HomePanel, Pages: HomePagePanel },
+  vacations: { Panel: VacationsPanel, Pages: VacationsPagePanel },
+  cruises: { Panel: CruisesPanel, Pages: CruisesPagePanel },
+  contact: { Panel: ContactPagePanel, Pages: null },
+  images: { Panel: ImagesPanel, Pages: null },
+  business: { Panel: BusinessPanel, Pages: null },
+};
+
 const noSubscribe = () => () => {};
 const EXPIRED_TEXT = `${ERROR_TEXT.unauthorized} השינויים שלא נשמרו שמורים בדפדפן הזה ויחזרו אחרי הכניסה.`;
 type SummaryRow = { path: string; label: string; message: string; field: boolean };
-const TILE =
-  "flex h-full w-full items-start gap-s rounded-media border border-edge/40 bg-white p-m text-start shadow-(--cube-shadow) hover:border-teal hover:bg-gold-pale/40";
+const RECENT_MAX = 5;
 
 const fullPath = (key: ContentKey, issue: ContentIssue) =>
   !issue.path || issue.path === "(שורש)" ? key : issue.path.startsWith("[") ? `${key}${issue.path}` : `${key}.${issue.path}`;
@@ -81,15 +75,17 @@ function summarize(issues: Map<string, string[]>, data: ContentMap): SummaryRow[
 /** `validate`: the server's validate options (provider name, FIREBASE_STORAGE_BUCKET; public values), so both checks agree. */
 /** `recovered`: keys whose stored copy was corrupt and was replaced on load by the published copy or the defaults. */
 /** `publishedAt`: ISO time of the latest publish of any key, or null when the site still shows the starting content. */
-/** `initialView`: the view on load ("start" on the site; the UI tests open an area directly). */
+/** `publishTimes`: ISO time of the latest publish of each key that has one (the dashboard's "פעילות אחרונה"). */
+/** `initialView`: the view on load without the shell (the UI tests open an area directly; on the site the shell's hash decides). */
 type Props = {
   initial: ContentMap; unpublished?: readonly ContentKey[]; versions?: Partial<Record<ContentKey, number>>; actions?: AdminActions;
   validate?: ValidateOptions; recovered?: readonly ContentKey[]; publishedAt?: string | null; initialView?: View;
+  publishTimes?: Partial<Record<ContentKey, string>>;
 };
 
 export function AdminScreen({
   initial, unpublished = [], versions: initialVersions = {}, actions = adminActions, validate, recovered = [], publishedAt: initialPublishedAt = null,
-  initialView = "start",
+  initialView = "dashboard", publishTimes: initialPublishTimes,
 }: Props) {
   const router = useRouter();
   const start = useMemo(() => sortManaged(initial), [initial]);
@@ -99,11 +95,23 @@ export function AdminScreen({
   const [published, setPublished] = useState(() => ({ ...start, ...Object.fromEntries(unpublished.map((key) => [key, null])) }) as ContentMap);
   const [versions, setVersions] = useState(initialVersions);
   const [publishedAt, setPublishedAt] = useState(initialPublishedAt);
-  const [view, setView] = useState<View>(initialView);
-  const [found, setFound] = useState(false);
+  const [publishTimes, setPublishTimes] = useState(initialPublishTimes ?? {});
+  // Inside the shell the view is the shell's (the side menu changes it); alone (the UI tests) it is local.
+  const localView = useViewState(initialView);
+  const shell = useShell();
+  const { view, open: go } = shell ?? localView;
+  /** The view a search result was opened in: its hint says the field is marked. */
+  const [found, setFound] = useState<View | null>(null);
+  const [shown, setShown] = useState(view);
   const [issues, setIssues] = useState<Map<string, string[]>>(new Map());
   const [summary, setSummary] = useState<SummaryRow[]>([]);
   const [notice, setNotice] = useState<Notice>(null);
+  // A new view (from the menu, a link or the browser's back button) starts clean: no old message, no search hint.
+  if (shown !== view) {
+    setShown(view);
+    setNotice(null);
+    if (found !== view) setFound(null);
+  }
   const [busy, setBusy] = useState<"" | "save" | "publish" | "other">("");
   const [confirmDialog, confirm] = useConfirm();
   const [previews] = useState(() => new Map<string, string>()); // stable mutable stores, never rendered from directly
@@ -256,16 +264,17 @@ export function AdminScreen({
     }
     setPublished(next);
     setVersions(nextVersions);
-    setPublishedAt(new Date().toISOString());
+    const now = new Date().toISOString();
+    setPublishedAt(now);
+    setPublishTimes({ ...publishTimes, ...Object.fromEntries(keys.map((key) => [key, now])) });
     setBusy("");
     setNotice({ tone: "ok", text: "פורסם! השינויים כבר מופיעים באתר." });
   }
 
   function open(next: View, fromSearch = false) {
-    setView(next);
-    setFound(fromSearch);
+    go(next, fromSearch);
+    setFound(fromSearch ? next : null);
     setNotice(null);
-    if (!fromSearch && typeof window.scrollTo === "function") window.scrollTo({ top: 0 });
   }
 
   /** "ביטול השינויים": back to what the site shows now, for the keys of one area. */
@@ -326,16 +335,46 @@ export function AdminScreen({
 
   const editor: Editor = { data, set, issues, confirm, upload, discardUpload, previews };
   const area = AREAS.find((item) => item.id === view);
+  const { Panel, Pages } = PANELS[area?.id ?? "home"];
+  const recent = (Object.entries(publishTimes) as [ContentKey, string][])
+    .map(([key, date]) => ({ key, date })).sort((a, b) => b.date.localeCompare(a.date)).slice(0, RECENT_MAX);
   const status = dirtyKeys.length
     ? "יש שינויים שעוד לא נשמרו"
     : draftKeys.length
       ? "יש שינויים שמורים שעוד לא פורסמו באתר"
       : publishedAt ? `האתר מעודכן. פורסם לאחרונה ב־${when(publishedAt)}` : "האתר מציג את התוכן ההתחלתי";
 
+  type AreaItem = (typeof AREAS)[number];
+  const pageLink = (item: AreaItem) => (
+    <a href={`${site.url}${item.page === "/" ? "" : item.page}`} target="_blank" rel="noopener noreferrer" className={cn(headerLink, "border border-edge/40 bg-white")}>
+      <ExternalLink aria-hidden="true" className="size-5" />לראות את העמוד באתר<span className="sr-only"> (נפתח בלשונית חדשה)</span>
+    </a>
+  );
+  /** "ביטול השינויים" of one area, with its one-line explanation. */
+  const discardControls = (item: AreaItem) => (
+    <>
+      <button
+        type="button" className={buttonClass("outline", undefined, "compact")} onClick={() => void discard(item.label, item.keys)}
+        disabled={Boolean(busy) || item.keys.every((key) => same(data[key], saved[key]) && same(saved[key], published[key]))}
+      >
+        ביטול השינויים<span className="sr-only">: {item.label}</span>
+      </button>
+      <p className="text-small text-muted">מחזיר את {item.label} למה שמופיע עכשיו באתר.</p>
+    </>
+  );
+  const publishBox = (mode: "site" | "area", more?: ReactNode) => (
+    <PublishBox
+      mode={mode} state={state} status={status} publishedAt={publishedAt} notice={notice} busy={busy} canSave={dirtyKeys.length > 0}
+      onSave={() => void save()} onPublish={() => void publish()}
+    >
+      {more}
+    </PublishBox>
+  );
+
   return (
     <EditorContext value={editor}>
-      <div ref={editRef} className="flex flex-col gap-m">
-        <div ref={summaryRef} tabIndex={-1} role="alert" className={cn(summary.length > 0 && "rounded-media border-2 border-danger bg-white p-m")}>
+      <div ref={editRef} className="flex flex-col">
+        <div ref={summaryRef} tabIndex={-1} role="alert" className={cn(summary.length > 0 && "mb-s rounded-media border-2 border-danger bg-white p-m")}>
           {summary.length > 0 && (
             <>
               <p className="text-body font-bold text-danger">אי אפשר לשמור עדיין: {summary.length === 1 ? "שדה אחד צריך תיקון" : `${summary.length} שדות צריכים תיקון`}.</p>
@@ -357,103 +396,69 @@ export function AdminScreen({
 
         <div role="status">
           {idle.isWarning && (
-            <div className="flex flex-wrap items-center gap-s rounded-media border-2 border-mist bg-white p-s">
+            <div className="mb-s flex flex-wrap items-center gap-s rounded-media border-2 border-mist bg-white p-s">
               <p className="text-body font-bold text-mist">הכניסה תסתיים בעוד כמה דקות בגלל חוסר פעילות. שמרו את השינויים או המשיכו לערוך.</p>
               <button type="button" className={buttonClass("outline", undefined, "compact")} onClick={idle.stay}>המשך עבודה</button>
             </div>
           )}
         </div>
 
-        {view === "start" && (
-        <section aria-labelledby="admin-start-title" className="flex flex-col gap-m">
-          <div>
-            <h1 id="admin-start-title" className="text-h2 font-extrabold text-mist">שלום! מה תרצו לעשות?</h1>
-            <p className="mt-3xs text-lead text-muted">בוחרים אזור, משנים מה שרוצים, ולוחצים למטה על ״פרסום באתר״. עד אז שום דבר לא משתנה באתר.</p>
-          </div>
-          <AdminSearch data={data} onJump={(tab) => open(tab, true)} />
-          <h2 className="mt-s text-h3 font-extrabold text-mist">עריכת האתר</h2>
-          <ul className="grid gap-s [grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr))]">
-            {AREAS.map(({ id, label, icon: Icon, about }) => (
-              <li key={id}>
-                <button type="button" className={TILE} onClick={() => open(id)}>
-                  <span className="grid size-12 shrink-0 place-items-center rounded-media bg-mist text-white"><Icon aria-hidden="true" className="size-6" /></span>
-                  <span className="flex flex-col gap-3xs">
-                    <span className="text-h4 font-extrabold text-mist">{label}</span>
-                    <span className="text-body text-muted">{about}</span>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {view === "dashboard" && (
+          <Dashboard status={publishBox("site")} data={data} recent={recent} open={open} onJump={(tab) => open(tab, true)} />
         )}
 
         {area && (
-          <section key={area.id} aria-labelledby="admin-area-title" className="flex flex-col gap-m">
-            <button type="button" className={cn(headerLink, "self-start bg-white shadow-(--cube-shadow)")} onClick={() => open("start")}>
-              <ArrowRight aria-hidden="true" className="size-5" />חזרה למסך הראשי
-            </button>
+          <section key={area.id} aria-labelledby="admin-view-title" className="flex flex-col gap-s">
             <div className="flex flex-wrap items-center justify-between gap-s">
-              <h1 id="admin-area-title" className="text-h2 font-extrabold text-mist">{area.label}</h1>
-              {area.page && (
-                <a href={`${site.url}${area.page === "/" ? "" : area.page}`} target="_blank" rel="noopener noreferrer" className={cn(headerLink, "border border-edge/40 bg-white")}>
-                  <ExternalLink aria-hidden="true" className="size-5" />לראות את העמוד באתר<span className="sr-only"> (נפתח בלשונית חדשה)</span>
-                </a>
-              )}
+              <h1 id="admin-view-title" className="text-h3 font-extrabold text-mist">{area.label}</h1>
+              {area.page && <div className="xl:hidden">{pageLink(area)}</div>}
             </div>
-            <p className="text-lead text-muted">{found ? "השדה שחיפשתם מסומן." : "לוחצים על שורה כדי לפתוח אותה ולערוך."}</p>
-            {area.keys.length > 0 && (
-              <div className="flex flex-wrap items-center gap-s">
-                <button
-                  type="button" className={buttonClass("outline", undefined, "compact")} onClick={() => void discard(area.label, area.keys)}
-                  disabled={Boolean(busy) || area.keys.every((key) => same(data[key], saved[key]) && same(saved[key], published[key]))}
-                >
-                  ביטול השינויים<span className="sr-only">: {area.label}</span>
-                </button>
-                <p className="text-small text-muted">מחזיר את {area.label} למה שמופיע עכשיו באתר.</p>
-              </div>
-            )}
+            <p className="text-body text-muted">{found === area.id ? "השדה שחיפשתם מסומן." : "לוחצים על שורה כדי לפתוח אותה ולערוך."}</p>
+            {area.keys.length > 0 && <div className="flex flex-wrap items-center gap-s xl:hidden">{discardControls(area)}</div>}
             {area.keys.some((key) => (recovered as readonly string[]).includes(key)) && (
               <p className="rounded-media border-2 border-danger bg-white p-s text-body font-bold text-danger">
                 התוכן השמור באזור הזה היה פגום, ולכן נטען מה שמופיע עכשיו באתר. שמירה תחליף אותו.
               </p>
             )}
-            <h2 className="sr-only">החלקים לעריכה</h2>
-            <div className="flex flex-col gap-s">
-              <area.Panel />
-              {area.Pages && <area.Pages />}
-              {area.keys.length > 0 && <HistoryRow keys={area.keys} listVersions={actions.listVersions} onRestore={restore} />}
+            <div className={styles.work}>
+              <div className="flex min-w-0 flex-col gap-s">
+                <h2 className="sr-only">החלקים לעריכה</h2>
+                <Panel />
+                {Pages && <Pages />}
+              </div>
+              <div className={styles.workAside}>
+                {publishBox("area", (area.keys.length > 0 || area.page) && (
+                  <>
+                    {area.keys.length > 0 && discardControls(area)}
+                    {area.page && pageLink(area)}
+                  </>
+                ))}
+                {area.keys.length > 0 && <HistoryRow keys={area.keys} listVersions={actions.listVersions} onRestore={restore} />}
+              </div>
             </div>
           </section>
         )}
 
-        {/* Always in view, so the next step is never a search (the parallel admin's bar). */}
-        <div className={cn("fixed inset-x-0 bottom-0 z-40 border-t border-edge/40 bg-white px-(--page-gutter) shadow-(--cube-shadow)", styles.saveBar)}>
-          <div className={cn("mx-auto flex w-full max-w-[64rem] flex-col gap-xs", styles.barInner)}>
-            <div role={notice?.tone === "error" ? "alert" : "status"} className={cn(styles.barNotice, notice && "max-h-[40vh] overflow-y-auto rounded-media p-s", notice?.tone === "error" ? "bg-white text-danger ring-2 ring-danger" : notice && "bg-gold-pale text-mist")}>
-              {notice && (
-                <>
-                  <p className="text-body font-bold">{notice.text}</p>
-                  {notice.issues && notice.issues.length > 0 && (
-                    <ul className="mt-3xs flex flex-col gap-3xs ps-l text-body [list-style:disc]">
-                      {notice.issues.map((issue, index) => <li key={index}><b>{issue.where}</b>: {issue.message}</li>)}
-                    </ul>
-                  )}
-                </>
-              )}
+        {view === "history" && (
+          <section aria-labelledby="admin-view-title" className="flex flex-col gap-s">
+            <h1 id="admin-view-title" className="text-h3 font-extrabold text-mist">גרסאות קודמות</h1>
+            <p className="text-body text-muted">כל פרסום שומר את מה שהיה באתר לפניו. לוחצים על אזור כדי לראות את הגרסאות שלו ולשחזר אחת מהן כטיוטה.</p>
+            <div className={styles.work}>
+              <div className="flex min-w-0 flex-col gap-s">
+                <h2 className="sr-only">הגרסאות לפי אזור</h2>
+                {AREAS.filter((item) => item.keys.length > 0).map((item) => (
+                  <HistoryRow key={item.id} title={item.label} keys={item.keys} listVersions={actions.listVersions} onRestore={restore} />
+                ))}
+              </div>
+              <div className={styles.workAside}>{publishBox("area")}</div>
             </div>
-            <div className={styles.barRow}>
-              <p aria-live="polite" className={cn(styles.barStatus, "text-body font-bold", state === "dirty" ? "text-danger" : state === "draft" ? "text-mist" : "text-teal")}>{status}</p>
-              <button type="button" disabled={Boolean(busy) || !dirtyKeys.length} className={buttonClass("outline", "gap-xs", "compact")} onClick={() => void save()}>
-                <Save aria-hidden="true" className="size-5" />{busy === "save" ? "שומרים…" : "שמירה בלי לפרסם"}
-              </button>
-              <button type="button" disabled={Boolean(busy) || state === "saved"} className={buttonClass("primary", "gap-xs", "compact")} onClick={() => void publish()}>
-                <Send aria-hidden="true" className="size-5 -scale-x-100" />{busy === "publish" ? "מפרסמים…" : "פרסום באתר"}
-              </button>
-            </div>
-          </div>
-        </div>
+          </section>
+        )}
+
+        {/* Under 80rem the "פרסום" bar is fixed at the bottom: this keeps the end of the page clear of it. */}
+        <div aria-hidden="true" className={styles.barSpace} />
       </div>
+      {shell?.searchSlot && createPortal(<AdminSearch compact data={data} onJump={(tab) => open(tab, true)} />, shell.searchSlot)}
       {confirmDialog}
     </EditorContext>
   );

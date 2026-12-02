@@ -17,9 +17,11 @@ type Props = {
   listVersions: AdminActions["listVersions"];
   /** Asks, restores; resolves the text to show (or null when the owner cancelled). */
   onRestore: (key: ContentKey, item: HistoryItem) => Promise<Message>;
+  /** The row's title; the "גרסאות קודמות" view names each row by its area (2026-12-02). */
+  title?: string;
 };
 
-export function HistoryRow({ keys, listVersions, onRestore }: Props) {
+export function HistoryRow({ keys, listVersions, onRestore, title = "גרסאות קודמות" }: Props) {
   const [lists, setLists] = useState<Lists>({});
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<Message>(null);
@@ -43,7 +45,7 @@ export function HistoryRow({ keys, listVersions, onRestore }: Props) {
   }
 
   return (
-    <Row title="גרסאות קודמות" onOpen={() => void load()}>
+    <Row title={title} onOpen={() => void load()}>
       <p className="text-body text-muted">כל פרסום שומר את מה שהיה באתר לפניו. שחזור מחזיר גרסה כטיוטה, והאתר עצמו לא משתנה עד הפרסום.</p>
       <p role={message?.tone === "error" ? "alert" : "status"} className={message?.tone === "error" ? "text-body font-bold text-danger" : "text-body font-bold text-teal"}>{message?.text}</p>
       {loading && <p role="status" className="text-body text-muted">טוענים את הגרסאות…</p>}

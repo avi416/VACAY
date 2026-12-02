@@ -1,19 +1,76 @@
-/* The sticky save bar clears the phone home indicator (E4-R1b, same pattern as SiteFooter). */
-.saveBar { padding-block: var(--space-s) max(var(--space-s), env(safe-area-inset-bottom)); }
-
-/* Phones (2026-12-01): container queries, not breakpoints. The header stays one row: the title shrinks between the
-   type tokens and never wraps; under ~30rem the two actions are icon-only, their text kept as visually hidden text. */
-.header { container: admin-header / inline-size; }
-.headerTitle {
-  font-size: clamp(var(--text-small), 4.2cqi, var(--text-h4));
-  line-height: var(--text-h4--line-height);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* The admin shell (2026-12-02): the layout of a WordPress admin. A thin top bar over everything, a dark side menu at
+   the inline start and the work area next to it. Width breakpoints are 48rem and 80rem and switch structure only
+   (tests/fluid-rules TC-E1-807); every other difference between the widths comes from the structure itself
+   (a `display: contents` wrapper has no box, so its look is off) or from a container query. */
+.shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  min-block-size: 100dvh;
+  background: var(--cube-surface);
 }
-@container admin-header (max-width: 30rem) {
-  .headerRow { column-gap: var(--space-2xs); }
-  .headerLogo { block-size: 1.75rem; }
+.content { min-inline-size: 0; padding: var(--space-m) var(--space-s) var(--space-l); }
+.side { display: none; }
+@media (min-width: 48rem) {
+  .shell { grid-template-columns: auto minmax(0, 1fr); }
+  .side { display: flex; }
+}
+
+/* ---- The top bar ---- */
+.topbar {
+  grid-column: 1 / -1;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  block-size: var(--admin-topbar-block);
+  padding-inline: var(--space-xs);
+  background: var(--color-white);
+  border-block-end: 1px solid var(--admin-line);
+  container: admin-header / inline-size;
+}
+.topLogo { block-size: 2.25rem; inline-size: auto; flex-shrink: 0; }
+.topTitle {
+  flex-shrink: 0;
+  font-size: var(--text-h4);
+  line-height: var(--text-h4--line-height);
+  font-weight: 800;
+  color: var(--color-mist);
+  white-space: nowrap;
+}
+.topActions { display: flex; align-items: center; gap: var(--space-3xs); margin-inline-start: auto; flex-shrink: 0; }
+.topUser {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  padding-inline: var(--space-2xs);
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  font-weight: 700;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.iconAction { min-inline-size: 44px; min-block-size: 44px; padding: 0; flex-shrink: 0; color: var(--color-mist); }
+/* The search in the bar: the field of AdminSearch (compact) is mounted into this slot. Phones: closed until its button
+   opens it as a strip under the bar. */
+.topSearch { display: none; flex: 0 1 22rem; min-inline-size: 0; }
+.topSearch[data-open="true"] {
+  display: block;
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 100%;
+  padding: var(--space-2xs) var(--space-xs);
+  background: var(--color-white);
+  border-block-end: 1px solid var(--admin-line);
+  box-shadow: var(--shadow-card);
+}
+@media (min-width: 48rem) {
+  .topSearch { display: block; }
+}
+@container admin-header (max-width: 64rem) {
+  .topUser { display: none; }
   .headerAction { min-inline-size: 44px; padding-inline: 0; justify-content: center; }
   .headerLabel {
     position: absolute;
@@ -24,16 +81,198 @@
     white-space: nowrap;
   }
 }
+@container admin-header (max-width: 30rem) {
+  .topTitle { display: none; }
+  .topLogo { block-size: 1.75rem; }
+}
 
-/* The bottom bar on phones: one short status line (ellipsis; the live region still holds the full text), then the two
-   buttons side by side, half each. The empty notice slot takes no gap there. Wide: the original one row. */
-.saveBar { container: admin-bar / inline-size; }
-.barRow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s); }
-.barStatus { flex: 1 1 12rem; min-inline-size: 0; }
+/* The compact search (AdminSearch in the bar): the results open as a panel under the field. */
+.searchCompact { position: relative; }
+.searchIcon { position: absolute; inset-block: 0; inset-inline-start: var(--space-xs); margin-block: auto; color: var(--color-teal); pointer-events: none; }
+.searchInput { padding-inline-start: calc(var(--space-xs) + 1.25rem + var(--space-2xs)); padding-block: var(--space-3xs); }
+.searchPanel {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-3xs));
+  inset-inline-start: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  inline-size: max(100%, min(26rem, 100cqi - 2 * var(--space-xs)));
+  max-block-size: 70dvh;
+  overflow-y: auto;
+  padding: var(--space-xs);
+  background: var(--color-white);
+  border: 1px solid var(--admin-line);
+  border-radius: var(--radius-media);
+  box-shadow: var(--shadow-panel);
+}
+.searchPanel[hidden] { display: none; }
+
+/* ---- The side menu ---- */
+.side {
+  flex-direction: column;
+  position: sticky;
+  inset-block-start: var(--admin-topbar-block);
+  z-index: 20;
+  block-size: calc(100dvh - var(--admin-topbar-block));
+  overflow-y: auto;
+  background: var(--admin-side-surface);
+  color: var(--admin-side-text);
+}
+.navList { display: flex; flex-direction: column; gap: var(--space-3xs); padding: var(--space-2xs); }
+.navItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  inline-size: 100%;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: var(--space-3xs) var(--space-xs);
+  border-radius: var(--radius-media);
+  color: inherit;
+  font-size: var(--text-nav);
+  line-height: var(--text-nav--line-height);
+  font-weight: 600;
+  text-align: start;
+  text-decoration: none;
+}
+.navItem:hover { background: var(--admin-side-hover); color: inherit; }
+.navItem[aria-current="page"] { background: var(--admin-side-active); font-weight: 800; }
+.navItem[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--space-3xs);
+  inset-inline-start: 0;
+  inline-size: var(--space-3xs);
+  border-radius: var(--radius-button);
+  background: var(--admin-side-accent);
+}
+.navIcon { flex-shrink: 0; inline-size: 1.25rem; block-size: 1.25rem; }
+.navLabel { min-inline-size: 11rem; white-space: nowrap; }
+/* The focus ring is the site's deep blue: on the dark menu it is white. */
+.side :focus-visible, .drawerPanel :focus-visible { outline-color: var(--admin-side-text); outline-offset: -2px; }
+.sideFoot { display: none; margin-block-start: auto; padding: var(--space-2xs); border-block-start: 1px solid var(--admin-side-hover); }
+.collapseIcon { transition: transform var(--duration-micro) var(--ease-out); }
+.side[data-collapsed="true"] .collapseIcon { transform: scaleX(-1); }
+
+/* Tablet: icons only (each link keeps its name as aria-label and as a tooltip). Desktop: the full menu, until
+   "כיווץ תפריט" folds it to the same icons. */
+.side .navLabel { display: none; }
+.side .navItem { justify-content: center; }
+@media (min-width: 80rem) {
+  .side:not([data-collapsed="true"]) .navLabel { display: inline; }
+  .side:not([data-collapsed="true"]) .navItem { justify-content: flex-start; }
+  .sideFoot { display: block; }
+}
+
+/* ---- The drawer (phones): the same menu in a modal <dialog>, sliding in from the inline start ---- */
+.drawer {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--admin-side-text);
+  overflow: hidden;
+}
+.drawer::backdrop { background: transparent; }
+.drawerBackdrop { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; background: var(--alpha-backdrop); border-radius: 0; cursor: default; }
+.drawerPanel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(100% - var(--space-xl), 20rem);
+  overflow-y: auto;
+  background: var(--admin-side-surface);
+  box-shadow: var(--shadow-panel);
+}
+.drawerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding-block: var(--space-2xs);
+  padding-inline: var(--space-s) var(--space-2xs);
+  border-block-end: 1px solid var(--admin-side-hover);
+}
+.drawerTitle { font-size: var(--text-h4); line-height: var(--text-h4--line-height); font-weight: 800; }
+.drawerClose { min-inline-size: 44px; min-block-size: 44px; padding: 0; color: inherit; }
+.drawerClose:hover { color: inherit; background: var(--admin-side-hover); }
+.drawer[open] .drawerPanel { animation: drawer-in var(--duration-drawer) var(--ease-out); }
+.drawer[open]:dir(ltr) .drawerPanel { animation-name: drawer-in-ltr; }
+.drawer[open] .drawerBackdrop { animation: drawer-fade var(--duration-drawer) var(--ease-out); }
+@keyframes drawer-in { from { opacity: 0; transform: translateX(100%); } }
+@keyframes drawer-in-ltr { from { opacity: 0; transform: translateX(-100%); } }
+@keyframes drawer-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .drawer[open] .drawerPanel, .drawer[open] .drawerBackdrop { animation: none; }
+  .collapseIcon { transition: none; }
+}
+
+/* ---- The work area: the fields, and next to them (desktop) the "פרסום" box and the earlier versions ---- */
+.work { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-s); align-items: start; }
+/* Narrow: no box, so its two parts simply follow the fields. Desktop: a sticky column that scrolls on its own. */
+.workAside {
+  display: contents;
+  position: sticky;
+  inset-block-start: calc(var(--admin-topbar-block) + var(--space-s));
+  max-block-size: calc(100dvh - var(--admin-topbar-block) - 2 * var(--space-s));
+  overflow-y: auto;
+  gap: var(--space-s);
+}
+@media (min-width: 80rem) {
+  .work { grid-template-columns: minmax(0, 1fr) var(--admin-aside-inline); }
+  .workAside { display: flex; flex-direction: column; }
+}
+
+/* "פרסום" in an area: no box under 80rem (only its bar shows, fixed at the bottom); a box in the side column above. */
+.publishArea, .skinWide, .skinWideCol { display: contents; }
+@media (min-width: 80rem) {
+  .publishArea, .skinWide { display: block; }
+  .skinWideCol { display: flex; }
+}
+
+/* The save bar. Under 80rem it is fixed at the bottom and always in view; on a tablet it starts after the icon menu.
+   Desktop: a plain part of the "פרסום" box (the skin has no box, so the bar's look is off). */
+.bar { position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 25; }
+.barSkin {
+  padding: var(--space-s) var(--space-s) max(var(--space-s), env(safe-area-inset-bottom)); /* clears the phone home indicator (E4-R1b) */
+  background: var(--color-white);
+  border-block-start: 1px solid var(--admin-line);
+  box-shadow: var(--shadow-card);
+  container: admin-bar / inline-size;
+}
+.barInner { display: flex; flex-direction: column; gap: var(--space-xs); }
+.barRow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-s); }
+.barRow > button { inline-size: auto; }
+.barStatus { min-inline-size: 0; }
+.barSpace { display: block; block-size: 9rem; }
+@media (min-width: 48rem) {
+  .bar { inset-inline-start: var(--admin-rail-inline); }
+}
+@media (min-width: 80rem) {
+  .bar { position: static; }
+  .barSkin { display: contents; }
+  .barRow { grid-template-columns: minmax(0, 1fr); }
+  .barSpace { display: none; }
+}
+
+/* The bar on phones: one short status line (ellipsis; the live region still holds the full text), then the two buttons
+   side by side, half each. The empty notice slot takes no gap there. */
 @container admin-bar (max-width: 40rem) {
   .barInner { row-gap: 0; }
   .barNotice:not(:empty) { margin-block-end: var(--space-xs); }
-  .barRow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2xs) var(--space-xs); }
+  .barRow { grid-template-columns: 1fr 1fr; gap: var(--space-2xs) var(--space-xs); }
   .barStatus {
     grid-column: 1 / -1;
     font-size: var(--text-small);
@@ -44,7 +283,6 @@
   }
   /* One line per label: a fluid font down to --text-small and tight inline padding. */
   .barRow > button {
-    inline-size: auto; /* the shared button is fit-content; here each takes its half */
     min-block-size: 44px;
     padding-inline: var(--space-3xs);
     column-gap: var(--space-3xs);

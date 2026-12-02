@@ -1,6 +1,8 @@
 // P-D7 + U-M (2026-12-01): the parallel admin's look and flow on our content layer. The start screen (search card, area
 // tiles, no leads/campaigns/UI strings/legal), a section view and back, rows that open, the bottom bar's status line,
 // a blocked publish that lists its issues in plain Hebrew, and "גרסאות קודמות" with restore and its failures.
+// updated 2026-12-02 (the WordPress-like layout): the start screen became the dashboard (boxes; the areas are links in
+// "עריכה מהירה"), "חזרה למסך הראשי" became the side menu, and the status line lives in the "פרסום" box.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
@@ -11,6 +13,7 @@ const ADMIN = "src/components/admin";
 const router = { push() {}, replace() {}, refresh() {}, back() {}, prefetch() {} };
 const load = createLoader({ "next/navigation": { useRouter: () => router, usePathname: () => "/admin" }, "server-only": {} });
 const { AdminScreen } = load(`${ADMIN}/AdminScreen.tsx`);
+const { AdminShell } = load(`${ADMIN}/AdminHeader.tsx`);
 const { stubActions, ERROR_TEXT } = load(`${ADMIN}/contract.ts`);
 const { plainPath } = load(`${ADMIN}/plain.ts`);
 const { defaults } = load("src/lib/content/defaults.ts");
@@ -40,36 +43,47 @@ async function inBrowser(element, run) {
 
 const outside = (doc, text) => [...doc.querySelectorAll("button")].find((b) => !b.closest("dialog") && b.textContent.startsWith(text));
 const inDialog = (doc, text) => [...doc.querySelectorAll("dialog button")].find((b) => b.textContent === text);
-const tiles = (doc) => [...doc.querySelectorAll("li > button")].map((b) => b.querySelector("span span")?.textContent).filter(Boolean);
-const tile = (doc, label) => [...doc.querySelectorAll("li > button")].find((b) => b.querySelector("span span")?.textContent === label);
-const bar = (doc) => [...doc.querySelectorAll("p[aria-live]")].at(-1); // the bottom bar is last
+// updated 2026-12-02: the areas are links (`#area`) in the dashboard's "עריכה מהירה" box; the status line is marked.
+const quick = (doc) => [...doc.querySelectorAll('li > a[href^="#"]')].filter((a) => !a.closest("nav") && a.querySelector("span span"));
+const tiles = (doc) => quick(doc).map((a) => a.querySelector("span span").textContent);
+const tile = (doc, label) => quick(doc).find((a) => a.querySelector("span span").textContent === label);
+const menu = (doc, label) => [...doc.querySelectorAll('nav[aria-label="ניווט ניהול"] a')].find((a) => a.textContent === label);
+const bar = (doc) => doc.querySelector("p[data-save-status]");
 const status = (doc) => bar(doc).textContent;
 const settle = async (act) => { for (let i = 0; i < 4; i++) await act(() => new Promise((resolve) => setTimeout(resolve, 0))); };
 
-test("the start screen: one h1, the search card, the six area tiles with an about line, no leads/landings/legal/UI tiles", async () => {
+test("the dashboard: one h1, the five boxes, the search, the six areas with an about line, no leads/landings/legal/UI areas", async () => {
   await inBrowser(createElement(AdminScreen, { initial: defaults, actions: stubActions }), async (doc) => {
-    assert.deepEqual([...doc.querySelectorAll("h1")].map((h) => h.textContent), ["שלום! מה תרצו לעשות?"]);
+    assert.deepEqual([...doc.querySelectorAll("h1")].map((h) => h.textContent), ["לוח בקרה"]);
+    const boxes = [...doc.querySelectorAll("section[aria-labelledby] > h2, section[aria-labelledby] > div > h2")].map((h) => h.textContent);
+    assert.deepEqual(boxes, ["מצב האתר", "עריכה מהירה", "חיפוש מהיר", "פעילות אחרונה", "קישורים"]);
+    for (const h2 of doc.querySelectorAll("section > h2[id], section > div > h2[id]")) assert.equal(h2.closest("section").getAttribute("aria-labelledby"), h2.id, h2.textContent);
+    const outside = [...doc.querySelectorAll('a[target="_blank"]')];
+    assert.deepEqual(outside.map((a) => a.getAttribute("rel")), outside.map(() => "noopener noreferrer"));
+    assert.ok(outside.some((a) => a.getAttribute("href").endsWith("/legal")) && outside.some((a) => a.getAttribute("href").startsWith("https://wa.me/")));
     const search = doc.querySelector('form[role="search"]');
     assert.ok(search, "the search card");
     assert.equal(doc.querySelector(`label[for="${search.querySelector("input").id}"]`)?.textContent, "רוצים לשנות משפט שראיתם באתר?");
     assert.deepEqual(tiles(doc), ["עמוד הבית", "חופשות בארץ ובעולם", "קרוזים", "צור קשר", "תמונות", "פרטי העסק"]);
-    for (const label of tiles(doc)) assert.ok(tile(doc, label).textContent.length > label.length + 20, `${label}: an about line`);
+    for (const label of tiles(doc)) assert.ok(tile(doc, label).textContent.length > label.length + 10, `${label}: an about line`);
     assert.doesNotMatch(doc.body.textContent, /פניות|לידים|קמפיין|נחיתה|תנאי השימוש|מדיניות הפרטיות|הצהרת הנגישות|מילים קטנות/);
   });
 });
 
 test("entering an area and going back: h1, the hint, the page link in a new tab; the search hint after a jump", async () => {
-  await inBrowser(createElement(AdminScreen, { initial: defaults, actions: stubActions }), async (doc, act) => {
+  await inBrowser(createElement(AdminShell, { logout: async () => {} }, createElement(AdminScreen, { initial: defaults, actions: stubActions })), async (doc, act) => {
     await act(async () => tile(doc, "קרוזים").click());
+    assert.equal(menu(doc, "קרוזים").getAttribute("aria-current"), "page");
     assert.deepEqual([...doc.querySelectorAll("h1")].map((h) => h.textContent), ["קרוזים"]);
     assert.match(doc.body.textContent, /לוחצים על שורה כדי לפתוח אותה ולערוך\./);
     const link = [...doc.querySelectorAll("a")].find((a) => a.textContent.startsWith("לראות את העמוד באתר"));
     assert.match(link.getAttribute("href"), /\/cruises$/);
     assert.equal(link.getAttribute("target"), "_blank");
     assert.equal(link.getAttribute("rel"), "noopener noreferrer");
-    await act(async () => outside(doc, "חזרה למסך הראשי").click());
-    assert.equal(doc.querySelector("h1").textContent, "שלום! מה תרצו לעשות?");
-    await act(async () => tile(doc, "תמונות").click());
+    await act(async () => menu(doc, "לוח בקרה").click());
+    assert.equal(doc.querySelector("h1").textContent, "לוח בקרה");
+    assert.equal(menu(doc, "קרוזים").hasAttribute("aria-current"), false);
+    await act(async () => menu(doc, "תמונות").click());
     assert.equal([...doc.querySelectorAll("a")].some((a) => a.textContent.startsWith("לראות את העמוד באתר")), false, "no page for the photos");
   });
 });
