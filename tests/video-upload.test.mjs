@@ -241,5 +241,7 @@ test("the site markup: a silent looping video without browser controls, and a pa
   assert.match(source, /<button type="button"[^>]*aria-label="השהיית הווידאו" aria-pressed=\{isPaused\}/);
   assert.match(source, /onError=\{\(\) => setIsFailed\(true\)\}/);
   assert.match(source, /saveData === true/);
+  // Owner 2026-12-02: the video and its poster fill the stage at any width (no cap from the poster file's own width).
+  assert.doesNotMatch(source, /maxInlineSize|frameWidth/);
   assert.match(source, /prefers-reduced-motion: reduce/);
 });
