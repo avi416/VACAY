@@ -6,12 +6,14 @@ import type { ContentKey, ContentMap } from "@/lib/content/types";
 
 export type ActionError =
   | "unauthorized" | "invalid" | "conflict" | "read_only" | "unavailable" | "rate_limited" | "forbidden_origin" | "no_draft"
-  | "type" | "size" | "dimensions" | "not_available" | "network" | "not_found"
+  | "type" | "size" | "dimensions" | "duration" | "not_available" | "network" | "not_found"
   | "heic"; // client-only: a HEIC photo this browser cannot open (UPL-01 amendment 2026-11-30)
 
 export type Failure = { ok: false; error: ActionError; issues?: ContentIssue[] };
 export type Result<T extends object = object> = ({ ok: true } & T) | Failure;
 export type UploadedImage = { src: string; width: number; height: number };
+/** A stored hero video (cruises hero, 2026-12): its public address and what the server read from the file. */
+export type UploadedVideo = { file: string; type: "mp4" | "webm"; width: number; height: number };
 /** U-M: one earlier published copy of a key (repository listHistoryFrom); `date` is ISO. */
 export type HistoryItem = { version: number; date: string };
 
@@ -23,6 +25,10 @@ export type AdminActions = {
   discardDraft: (key: ContentKey, baseVersion: number) => Promise<Result<{ version: number }>>;
   uploadImage: (file: File) => Promise<Result<{ image: UploadedImage }>>;
   deleteImage: (path: string) => Promise<Result>;
+  /** A hero video goes up in pieces (VIDEO_CHUNK_BYTES each), then `finishVideoUpload` checks and stores the whole. */
+  uploadVideoPiece: (uploadId: string, index: number, piece: Blob) => Promise<Result>;
+  finishVideoUpload: (uploadId: string, count: number) => Promise<Result<{ video: UploadedVideo }>>;
+  deleteVideo: (path: string) => Promise<Result>;
   logout: () => Promise<void>;
   /** Refreshes the 30-minute idle stamp and nothing else (E4-R4); called only while the owner edits. */
   keepAlive: () => Promise<Result>;
@@ -50,6 +56,9 @@ export const stubActions: AdminActions = {
   // The dev-local path shape (DEV_UPLOAD_SRC) so the validator accepts it with provider "local".
   uploadImage: async (file) => ({ ok: true, image: { src: `/uploads-dev/${hex12()}.${file.type === "image/png" ? "png" : "webp"}`, ...(await imageSize(file)) } }),
   deleteImage: async () => ({ ok: true }),
+  uploadVideoPiece: async () => ({ ok: true }),
+  finishVideoUpload: async () => ({ ok: true, video: { file: `/uploads-dev/${hex12()}.mp4`, type: "mp4", width: 1280, height: 720 } }),
+  deleteVideo: async () => ({ ok: true }),
   logout: async () => {},
   keepAlive: async () => ({ ok: true }),
   listVersions: async () => ({ ok: true, versions: [] }),
@@ -71,6 +80,7 @@ export const ERROR_TEXT: Record<ActionError, string> = {
   heic: "לא הצלחנו לפתוח את התמונה הזאת במחשב הזה. אפשר להעלות אותה ישירות מהטלפון, מתוך ״תמונות״, או לבחור תמונה אחרת.",
   size: "התמונה גדולה מדי גם אחרי הקטנה. נסו תמונה קטנה יותר.",
   dimensions: "מידות התמונה גדולות מדי. נסו תמונה קטנה יותר.",
+  duration: "הסרטון ארוך מדי. אפשר להעלות סרטון של עד 30 שניות.",
   not_available: "העלאת תמונות עדיין לא זמינה.",
   not_found: "הגרסה הזאת כבר לא שמורה. רעננו את העמוד כדי לראות את הגרסאות שנשארו.",
   network: "אין חיבור. בדקו את החיבור לאינטרנט ונסו שוב.",

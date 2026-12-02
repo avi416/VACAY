@@ -162,12 +162,12 @@ function CruiseBody({ dialog, title, titleId, copy }: { dialog: CruiseDialog; ti
     <>
       <h3 id={titleId} className={titleClass}>{title}</h3>
       <DialogItems
-        groups={[{ items }]}
+        groups={items.length ? [{ items }] : []}
         before={<p className={introClass}>{dialog.intro}</p>}
         after={
           <>
-            <h4 className={groupClass}>{copy.seasonsTitle}</h4>
-            <p>{dialog.seasons}</p>
+            {/* A text-only window (organized and kosher cruises) has no ships and no seasons text. */}
+            {dialog.seasons.trim() ? <><h4 className={groupClass}>{copy.seasonsTitle}</h4><p>{dialog.seasons}</p></> : null}
             <p className={lead}>{copy.cruiseHelp}</p>
           </>
         }

@@ -7,9 +7,10 @@ import { cn } from "@/lib/styles";
 import { FieldError, fieldClass, smallButton, useEditor, useFieldIssues } from "./Fields";
 import { getAt, issuePath, type Path } from "./model";
 
-type Props = { path: Path; label: string; optional?: boolean };
+/** `decorativeOnly`: the photo never needs its own description (a video poster: the video has one), so it is stored as decorative. */
+type Props = { path: Path; label: string; optional?: boolean; hint?: string; decorativeOnly?: boolean };
 
-export function ImageField({ path, label, optional }: Props) {
+export function ImageField({ path, label, optional, hint, decorativeOnly }: Props) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
   const { data, set, confirm, upload, discardUpload, previews } = useEditor();
@@ -36,7 +37,7 @@ export function ImageField({ path, label, optional }: Props) {
     // they go. `decorative: false` + alt "" = not described yet: publish is blocked until there is text or the box is ticked.
     const rest: Partial<ManagedImageRef> = { ...image };
     delete rest.credit;
-    set(path, { ...rest, alt: "", decorative: false, src: result.image.src, width: result.image.width, height: result.image.height });
+    set(path, { ...rest, alt: "", decorative: decorativeOnly === true, src: result.image.src, width: result.image.width, height: result.image.height });
   }
 
   async function remove() {
@@ -55,6 +56,7 @@ export function ImageField({ path, label, optional }: Props) {
   return (
     <fieldset className="flex flex-col gap-s rounded-media border border-edge/40 p-s">
       <legend className="px-3xs text-body font-bold text-mist">{label}{optional ? " (לא חובה)" : ""}</legend>
+      {hint && <p className="text-small text-muted">{hint}</p>}
       <div className="flex flex-wrap items-center gap-s">
         {image?.src ? (
           // An uploaded photo previews from a data: URL that next/image cannot take; the admin is not a public page.
@@ -80,7 +82,8 @@ export function ImageField({ path, label, optional }: Props) {
       </div>
       <p role="status" className="text-small text-muted">{busy ? "מעלים את התמונה…" : ""}</p>
       <FieldError id={`${id}-error`} messages={messages} />
-      {image && (
+      {image && decorativeOnly && optional && <button type="button" className={cn(smallButton, "self-start")} onClick={() => void remove()}>הסרת תמונה<span className="sr-only">: {label}</span></button>}
+      {image && !decorativeOnly && (
         <>
           <label htmlFor={`${id}-decorative`} className="flex min-h-11 items-center gap-xs text-body font-bold text-mist">
             <input id={`${id}-decorative`} type="checkbox" className="size-5 accent-teal" checked={decorative} aria-describedby={`${id}-decorative-hint`} onChange={(event) => setDecorative(event.target.checked)} />

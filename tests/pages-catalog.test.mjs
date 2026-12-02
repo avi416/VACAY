@@ -123,7 +123,7 @@ test("TC-E1-331/334/335/336/337: /cruises sections, logo, 6 style buttons, chips
   assert.ok(hero.querySelectorAll("[class*=_world] img").length >= 5, "the ship card");
   assert.equal(hero.querySelector("[class*=_world] a").getAttribute("href"), cruisesCta.action.href);
   sectionOrder(doc, [cruiseTiles.title, alreadyAbroad.title, futureCruises.title, cruiseCompanies.title, cruisesCta.title]);
-  assert.equal(tileButtons(doc, "styles-title").length, 6);
+  assert.equal(tileButtons(doc, "styles-title").length, 8); // updated 2026-12 (client request): + organized, kosher
   const abroad = [...doc.getElementById("abroad-title").closest("section").querySelectorAll("ul a")];
   // updated 2026-12-02 (client update): eight cities; each opens WhatsApp directly in a new tab, with the message about
   // that city ready (the city without its port in brackets). The number is the one the site uses (whatsappNumber).
@@ -168,7 +168,7 @@ test("no AKD strings on the three pages, outside the footer's build credit (owne
 test("every dialog tile and chip maps to a loadable dialog; unknown ids reject", async () => {
   const ids = [...vacationTiles.tiles, ...israelVacations.tiles, ...cruiseTiles.tiles, ...regionTiles.tiles, ...inspirationTiles.tiles].map((t) => t.dialog)
     .concat(topDestinations.chips.map((c) => c.dialog));
-  assert.equal(ids.length, 36);
+  assert.equal(ids.length, 38); // updated 2026-12 (client request): + cruise-organized, cruise-kosher
   for (const id of ids) {
     const content = await loadDialog(id);
     assert.ok(content.data, id);
@@ -220,6 +220,13 @@ test("TC-E1-332/333: cruise dialogs: tile title as h3, 23 ships in total, season
     // updated 2026-12-01 (E5b): ships are photo-card buttons named by the ship; the seasons heading is an h4 under the
     // dialog h3; the ship's alt, CTA and official link live in its details (ShipCard: dialog-content-a11y).
     const ships = doc.querySelectorAll("ul > li > button[data-item]");
+    // updated 2026-12 (client request): the organized and kosher windows are text only: the intro and the contact
+    // line, no ship list (not even an empty <ul>) and no seasons heading.
+    if (tile.id === "organized" || tile.id === "kosher") {
+      assert.equal(doc.querySelectorAll("ul, h4").length, 0, tile.id);
+      assert.ok(doc.body.textContent.includes(content.data.intro) && doc.body.textContent.includes("לא בטוחים מה מתאים לכם?"), tile.id);
+      continue;
+    }
     assert.ok(ships.length >= 3 && ships.length <= 4, tile.id);
     total += ships.length;
     assert.ok([...doc.querySelectorAll("h4")].some((h) => h.textContent === "יעדים, עונות ונמלי יציאה"));

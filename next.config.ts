@@ -71,6 +71,9 @@ const nextConfig: NextConfig = {
       headers: [{ key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" }],
     }];
   },
+  // A hero video is uploaded from the admin in pieces of 3MB (lib/video/inspect.ts VIDEO_CHUNK_BYTES); the default
+  // limit of a Server Action body is 1MB. The room above 3MB is for the multipart overhead.
+  experimental: { serverActions: { bodySizeLimit: "3500kb" } },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

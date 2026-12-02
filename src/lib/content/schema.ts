@@ -29,10 +29,12 @@ export const SERVICES_MAX = 12;
 export const BENEFITS_MAX = 6;
 /** Mirror `ContentIcon` and `contactTypes` (@/content/shared): no runtime imports here; content-groups.test.mjs compares. */
 export const ICONS = ["plane", "bed", "car", "bus", "ticket", "snow", "globe", "ship", "gem", "award"] as const;
-export const CONTACT_TYPES = ["חופשה בחו״ל", "קרוז", "קרוז בשילוב טיול קיים"] as const;
+export const CONTACT_TYPES = ["חופשה בחו״ל", "קרוז", "קרוז מאורגן", "קרוז כשר", "קרוז בשילוב טיול קיים"] as const;
 export const ID = /^[a-z0-9-]{1,60}$/;
 export const IMAGE_SRC = /^\/images\/[a-z0-9/_-]+\.(webp|png)$/;
 export const DEV_UPLOAD_SRC = /^\/uploads-dev\/[a-f0-9]{12}\.(webp|png)$/;
+/** A hero video uploaded with the local provider (development only). */
+export const DEV_VIDEO_SRC = /^\/uploads-dev\/[a-f0-9]{12}\.(mp4|webm)$/;
 export const WHATSAPP = /^972\d{8,9}$/;
 export const PHONE_DISPLAY = /^\+?[0-9][0-9 ()-]{6,18}$/;
 export const SEO_TITLE_MAX = 70;
@@ -117,6 +119,18 @@ const imageSrc = (options: ValidateOptions): Check => (value, path, issues) => {
   const bucket = options.storageBucket;
   if (bucket && BUCKET.test(bucket) && s.startsWith(storagePrefix(bucket)) && STORAGE_OBJECT.test(s.slice(storagePrefix(bucket).length))) return s;
   return fail(issues, path, "נתיב תמונה לא מורשה: /images/…, ‏webp או png");
+};
+
+/** The hero video file: an upload of the local provider, or an object of this bucket's `content-video/` (lib/video/store.ts). */
+const VIDEO_OBJECT = /^content-video%2F[a-f0-9]{12}\.(mp4|webm)\?alt=media$/;
+const videoSrc = (options: ValidateOptions): Check => (value, path, issues) => {
+  const src = str(1, 600)(value, path, issues);
+  if (src === INVALID) return INVALID;
+  const s = src as string;
+  if (options.provider === "local" && DEV_VIDEO_SRC.test(s)) return s;
+  const bucket = options.storageBucket;
+  if (bucket && BUCKET.test(bucket) && s.startsWith(storagePrefix(bucket)) && VIDEO_OBJECT.test(s.slice(storagePrefix(bucket).length))) return s;
+  return fail(issues, path, "קובץ וידאו לא מורשה");
 };
 
 /** architecture-E2 v1.2 §8 (4): drop spaces, `-`, `(`, `)` and `+`; a leading 0 becomes 972. */
@@ -246,7 +260,9 @@ function collections(options: ValidateOptions): Record<ContentKey, Check> {
     { noteTitle: title, note: text, extra: text },
   ));
   const vacationDialog = vacationDialogOf(entry);
-  const cruiseDialog = obj({ id: dialogId, intro: text, seasons: text, ships: visibleGrid(arr(shipCard, 1, "צריך לפחות אונייה אחת בחלון")) });
+  // 2026-12: a window may be text only (organized and kosher cruises name no ship): no ships and an empty `seasons`
+  // are valid, and the site then shows the opening text and the contact line alone.
+  const cruiseDialog = obj({ id: dialogId, intro: text, seasons: str(0, TEXT_MAX), ships: arr(shipCard, 0) });
   const placeDialog = obj({ id: dialogId, title, text, image });
   const category = (dialog: Check) => listItem({ title, dialog }, { text, image });
   const place = listItem({ kind: oneOf(["chip", "region", "inspiration"], "סוג לא מוכר"), label: title, dialog: placeDialog }, { text, image });
@@ -287,18 +303,28 @@ function collections(options: ValidateOptions): Record<ContentKey, Check> {
     }),
     places: arr(ownDialog(place, (entry) => (entry.kind === "chip" ? "country" : "region")), 0),
     testimonials: arr(listItem({ name: title, destination: title, text }), 0),
-    ...pages(image),
+    ...pages(image, options),
   };
 }
 
 /** E6 U-B §2.2: the four page keys of U-A (pages-model.ts). Links stay in code; text, topics and images are managed. */
-function pages(image: Check): Record<"homePage" | "vacationsPage" | "cruisesPage" | "contactPage", Check> {
+function pages(image: Check, options: ValidateOptions): Record<"homePage" | "vacationsPage" | "cruisesPage" | "contactPage", Check> {
   const icon = oneOf(ICONS, "אייקון לא מוכר");
   const type = oneOf(CONTACT_TYPES, "סוג פנייה לא מוכר");
   const heading = obj({ title }, { intro: text });
   const cta = obj({ title, action: title });
   const visibleList = (item: Check, max = ARRAY_MAX) => visibleGrid(arr(item, 1, "צריך לפחות פריט אחד", max));
   const hero = obj({ title, intro: text, image, cards: visibleList(listItem({ name: title, image }), HERO_CARDS_MAX), action: title });
+  // Cruises hero video (2026-12). Optional, so a stored document stays valid; `media` absent = the image.
+  // A draft may be incomplete: the poster and the description are required on publish only (missingHeroVideo).
+  const video = obj(
+    { file: videoSrc(options), type: oneOf(["mp4", "webm"], "סוג וידאו לא מוכר"), width: int(1, 4000), height: int(1, 4000) },
+    { poster: image, description: str(0, SUMMARY_MAX) },
+  );
+  const videoHero = obj(
+    { title, intro: text, image, cards: visibleList(listItem({ name: title, image }), HERO_CARDS_MAX), action: title },
+    { media: oneOf(["image", "video"], "סוג הפתיחה: תמונה או וידאו"), video },
+  );
   const feature = obj({ title, action: title, image });
   const headings = (keys: string[]) => obj(Object.fromEntries(keys.map((key) => [key, heading])));
   return {
@@ -316,7 +342,7 @@ function pages(image: Check): Record<"homePage" | "vacationsPage" | "cruisesPage
     }),
     vacationsPage: obj({ hero, headings: headings(["categories", "israel", "regions", "inspiration", "testimonials"]), dialogNotice: text, cta }),
     cruisesPage: obj({
-      hero,
+      hero: videoHero,
       headings: headings(["styles", "routes", "alreadyAbroad", "future", "companies", "tips"]),
       seasonsTitle: title,
       cruiseHelp: text,
@@ -345,6 +371,21 @@ export function missingAlt(data: unknown, path = ""): ContentIssue[] {
   const hasAlt = (typeof node.alt === "string" && node.alt.trim() !== "") || (node.alt === "" && node.decorative !== false);
   const own = typeof node.src === "string" && !hasAlt ? [{ path: join(path, "alt"), message: `חסר טקסט חלופי לתמונה: ${path || "(שורש)"}` }] : [];
   return [...own, ...Object.entries(node).flatMap(([key, value]) => missingAlt(value, join(path, key)))];
+}
+
+/**
+ * Cruises hero video, checked on publish only (as missingAlt): when the opening is set to video, it needs the file,
+ * a poster photo (shown until the video loads, and instead of it with reduced motion) and a short description.
+ */
+export function missingHeroVideo(data: unknown): ContentIssue[] {
+  const hero = data && typeof data === "object" ? (data as { hero?: unknown }).hero : null;
+  if (!hero || typeof hero !== "object" || (hero as { media?: unknown }).media !== "video") return [];
+  const video = (hero as { video?: { poster?: unknown; description?: unknown } }).video;
+  if (!video) return [{ path: "hero.video.file", message: "נבחרה פתיחה עם וידאו, אבל עוד לא הועלה קובץ וידאו" }];
+  return [
+    ...(video.poster ? [] : [{ path: "hero.video.poster", message: "חסרה תמונת פוסטר לווידאו" }]),
+    ...(typeof video.description === "string" && video.description.trim() ? [] : [{ path: "hero.video.description", message: "חסר תיאור קצר של הווידאו" }]),
+  ];
 }
 
 /** The single entry point: every read from an external provider and every write goes through it. */

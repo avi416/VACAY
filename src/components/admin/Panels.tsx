@@ -322,9 +322,9 @@ export function CruisesPanel() {
               <ImageField path={[...p, "image"]} label="תמונת הכרטיס" optional />
               <WindowFields>
                 <TextField path={[...p, "dialog", "intro"]} label="פתיחה" multiline />
-                <TextField path={[...p, "dialog", "seasons"]} label="יעדים, עונות ונמלי יציאה" multiline />
+                <TextField path={[...p, "dialog", "seasons"]} label="יעדים, עונות ונמלי יציאה (לא חובה)" multiline />
                 <ListEditor
-                  path={[...p, "dialog", "ships"]} level={4} heading="אוניות בחלון" noun="אונייה" addLabel="הוספת אונייה" min={1} minVisible={1}
+                  path={[...p, "dialog", "ships"]} level={4} heading="אוניות בחלון (לא חובה)" noun="אונייה" addLabel="הוספת אונייה"
                   title={(item) => str(item.name)}
                   make={newShip}
                   fields={(s) => (

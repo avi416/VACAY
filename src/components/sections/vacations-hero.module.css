@@ -12,6 +12,20 @@
   background: var(--color-navy-900);
 }
 .photo { display: block; margin-inline: auto; inline-size: 100%; block-size: 100%; object-fit: cover; }
+/* The looping video (cruises page): over the poster photo, in the same box and crop; invisible until it really plays,
+   so a slow or failed load shows the poster and never a black box. HeroVideo mounts it only without reduced motion. */
+.video {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0;
+  margin-inline: auto;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--duration-max) var(--ease-out);
+}
+.video[data-ready="true"] { opacity: 1; }
 
 /* The rotating card's link covers the whole card; its title and pill sit low on the deep-blue fade. */
 .link {

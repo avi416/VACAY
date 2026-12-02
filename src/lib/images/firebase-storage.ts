@@ -10,12 +10,13 @@ const FOLDER = "content-images";
 const BUCKET = /^[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]$/;
 const NAME = /^[a-f0-9]{12}\.(png|webp)$/;
 
-const bucketName = (): string | null => {
+/** The configured bucket name, or null. Also used by the video store (lib/video/store.ts). */
+export const storageBucketName = (): string | null => {
   const bucket = process.env.FIREBASE_STORAGE_BUCKET;
   return bucket && BUCKET.test(bucket) ? bucket : null;
 };
 
-export const storageImagesAvailable = (): boolean => firebaseAdminReady() && bucketName() !== null;
+export const storageImagesAvailable = (): boolean => firebaseAdminReady() && storageBucketName() !== null;
 
 // The public download URL the content schema accepts (src/lib/content/schema.ts storagePrefix); the rules make
 // content-images/ public to read, so no token is needed.
@@ -23,14 +24,14 @@ const urlPrefix = (bucket: string) => `https://firebasestorage.googleapis.com/v0
 
 /** The object name for a src of this bucket's content-images/, or null for anything else (other folders, `..`, hosts). */
 export function storageImageName(src: string): string | null {
-  const bucket = bucketName();
+  const bucket = storageBucketName();
   if (!bucket || typeof src !== "string" || !src.startsWith(urlPrefix(bucket))) return null;
   const name = src.slice(urlPrefix(bucket).length).replace(/\?alt=media(&token=[a-f0-9-]{36})?$/, "");
   return NAME.test(name) ? name : null;
 }
 
-async function bucket() {
-  const name = bucketName();
+export async function storageBucket() {
+  const name = storageBucketName();
   const app = await getFirebaseAdminApp();
   if (!app || !name) throw new Error("the Firebase image store is not configured");
   const { getStorage } = await import("firebase-admin/storage");
@@ -40,7 +41,7 @@ async function bucket() {
 /** Stores already inspected bytes; returns the public src. */
 export async function saveStorageImage(bytes: Uint8Array, type: ImageType): Promise<string> {
   const name = `${createHash("sha256").update(bytes).digest("hex").slice(0, 12)}.${type}`;
-  const store = await bucket();
+  const store = await storageBucket();
   await store.file(`${FOLDER}/${name}`).save(Buffer.from(bytes), {
     resumable: false,
     contentType: `image/${type}`,
@@ -53,6 +54,6 @@ export async function saveStorageImage(bytes: Uint8Array, type: ImageType): Prom
 export async function deleteStorageImage(src: string): Promise<boolean> {
   const name = storageImageName(src);
   if (!name) return false;
-  await (await bucket()).file(`${FOLDER}/${name}`).delete({ ignoreNotFound: true });
+  await (await storageBucket()).file(`${FOLDER}/${name}`).delete({ ignoreNotFound: true });
   return true;
 }

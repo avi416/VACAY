@@ -2,7 +2,7 @@
 // No Next imports: `index.ts` wires the cache and revalidation; tests drive these functions with any provider.
 import { defaults, toGroups, toShips, type CardsDialog } from "./defaults";
 import { HISTORY_KEEP, historyItem, type HistoryEntry, type HistoryItem } from "./history";
-import { DOC_MAX_BYTES, missingAlt, SCHEMA_VERSION, SUMMARY_MAX, validateDoc, type ContentIssue } from "./schema";
+import { DOC_MAX_BYTES, missingAlt, missingHeroVideo, SCHEMA_VERSION, SUMMARY_MAX, validateDoc, type ContentIssue } from "./schema";
 import type { ContentDoc, ContentKey, ContentMap } from "./types";
 
 export type ProviderName = "default" | "local" | "firebase";
@@ -202,7 +202,7 @@ export const publishTo = <K extends ContentKey>(repo: ContentRepository, key: K,
   write(repo, key, baseVersion, (doc, now) => {
     if (!doc.draft) throw new ContentError("no_draft");
     // PR-2 U-N: alt text is checked on publish only; issue paths are relative to the collection, as the admin's checkKey.
-    const issues = missingAlt(doc.draft.data);
+    const issues = [...missingAlt(doc.draft.data), ...missingHeroVideo(doc.draft.data)];
     if (issues.length) throw new ContentError("invalid", `content ${key}: missing alt text`, issues);
     return { published: { data: doc.draft.data, updatedAt: now }, draft: null };
   }, !NO_HISTORY.has(key));

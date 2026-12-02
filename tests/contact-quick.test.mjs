@@ -11,9 +11,10 @@ const { whatsappGreeting } = load("src/content/contact-fields.ts");
 const { whatsappUrl } = load("src/content/site.ts");
 const HTML = ".next/server/app/contact.html";
 
-test("quick contact: eight service topics", () => {
+// updated 2026-12 (client request): + "קרוז מאורגן" and "קרוז כשר".
+test("quick contact: ten service topics", () => {
   assert.equal(quickContact.title, "פנייה מהירה לפי נושא");
-  assert.deepEqual([...quickContact.topics], ["טיסות", "מלונות", "השכרת רכב", "העברות", "חופשה בארץ", "חופשה בחו״ל", "קרוז", "הופעות וכדורגל"]);
+  assert.deepEqual([...quickContact.topics], ["טיסות", "מלונות", "השכרת רכב", "העברות", "חופשה בארץ", "חופשה בחו״ל", "קרוז", "קרוז מאורגן", "קרוז כשר", "הופעות וכדורגל"]);
 });
 
 // updated 2026-12-01: owner - "שורה אחת, בהתאם לגודל המסך": one fluid row, scrolling inline when it cannot fit.

@@ -40,6 +40,8 @@ test("the mapping is the spec's (v2.3 IMG-HIRES rules 1–4)", () => {
   assert.deepEqual(srcs(pages["/cruises"]), {
     friends: "cards/owner/cruise-friends.webp", nature: "cards/owner/cruise-nature.webp", kids: "cards/owner/cruise-kids.webp",
     luxury: "cards/owner/cruise-luxury.webp", couple: "cards/owner/cruise-couple.webp", quiet: "cards/owner/cruise-quiet.webp",
+    // updated 2026-12 (client request): two existing cruise photos, until the owner sends hers.
+    organized: "ships/world-cruise.webp", kosher: "cards/owner/inspiration-cruise-city.webp",
   });
   // updated 2026-12-01: owner photo set (six tiles; the Middle East and America share the /vacations region photo).
   assert.deepEqual(srcs(pages["/"]), {

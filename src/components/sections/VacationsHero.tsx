@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { DestinationRotator, type Destination } from "@/components/sections/DestinationRotator";
 import { HeroSlider } from "@/components/ui/HeroSlider";
+import { HeroVideo, type HeroVideoProps } from "./HeroVideo";
 import { frameHeight, frameWidth } from "@/components/ui/hero-crop";
 import { heroPhotos } from "@/content/home";
 import type { ImageRef } from "@/content/shared";
@@ -24,6 +25,8 @@ type Props = {
   title?: string;
   intro?: string;
   photo?: ImageRef;
+  /** A looping video over its poster instead of the fixed photo (cruises page, 2026-12). */
+  video?: HeroVideoProps;
   /** E6 U-E1: the rotating destinations / ships, from the managed page content (`vacationsPage` / `cruisesPage` hero.cards). */
   cards: Destination[];
   href?: string;
@@ -37,14 +40,14 @@ type Props = {
 /** Defaults: /vacations. /cruises passes its own heading, photo and ship cards (owner 2026-11-30: the same framed hero). */
 export function VacationsHero({
   id = "vacations-title", title = vacationsHero.title, intro = vacationsHero.intro, photo = image,
-  cards, href = vacationsCta.action.href, actionLabel = vacationsCta.action.label, slides, card,
+  cards, href = vacationsCta.action.href, actionLabel = vacationsCta.action.label, slides, card, video,
 }: Props) {
   const cut = card ?? <DestinationRotator destinations={cards} href={href} actionLabel={actionLabel} />;
   return (
     <section aria-labelledby={id} className={`${home.hero} ${home.bright} ${styles.root}`} style={caps} data-framed-hero="">
       <div className={home.cube}>
         <div className={home.stage}>
-          {slides ? null : (
+          {slides ? null : video ? <HeroVideo {...video} /> : (
             <div className={styles.media}>
               <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="100vw" loading="eager" fetchPriority="high" className={styles.photo} style={{ maxInlineSize: frameWidth([photo]) }} />
             </div>

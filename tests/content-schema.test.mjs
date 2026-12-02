@@ -21,7 +21,7 @@ const rejects = (result, pathPrefix, message) => {
 test("the mapping covers every current item", () => {
   assert.equal(mapped.settings.whatsapp, "972506684262");
   assert.equal(mapped.vacationCategories.length, 6);
-  assert.equal(mapped.cruiseCategories.length, 6);
+  assert.equal(mapped.cruiseCategories.length, 8); // updated 2026-12 (client request): + organized, kosher
   assert.equal(mapped.places.length, 18);
   assert.equal(mapped.israelVacations.length, 6);
   assert.equal(mapped.home.hero.images.length, 6);

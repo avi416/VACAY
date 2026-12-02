@@ -1,10 +1,16 @@
 rules_version = '2';
 
+// The hero video (content-video/) follows the same rule. The pieces of an upload in progress (content-video-tmp/) match
+// no rule, so they are never public.
 // Content images are public to fetch by name (get only: nobody can list the bucket, E4-R2); every upload goes through the Admin SDK on the server (architecture-E4 §9).
 // Everything else is denied.
 service firebase.storage {
   match /b/{bucket}/o {
     match /content-images/{file} {
+      allow get: if true;
+      allow write: if false;
+    }
+    match /content-video/{file} {
       allow get: if true;
       allow write: if false;
     }

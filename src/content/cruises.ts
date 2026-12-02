@@ -3,7 +3,8 @@ import { contactHref, quizLabel, type CtaContent, type Link, type PageHeroConten
 
 export const cruisesHero: PageHeroContent = {
   title: "עולם הקרוזים",
-  intro: "חוויית שייט בהתאמה אישית, בכל רחבי העולם",
+  // PROPOSED 2026-12 (pending the owner's approval): the mention of organized and kosher cruises.
+  intro: "חוויית שייט בהתאמה אישית, בכל רחבי העולם, כולל קרוזים מאורגנים וקרוזים כשרים",
   // Owner photo 2026-12-01: the framed hero's one fixed photo (decorative under the h1).
   image: { src: "/images/hero/cruises-owner.webp", alt: "", width: 1831, height: 859 },
 };
@@ -19,6 +20,11 @@ export const cruiseTiles: { title: string; intro: string; tiles: Tile[] } = {
     { id: "luxury", title: "לאוהבי יוקרה", text: "סוויטות מרווחות ושירות אישי", dialog: "cruise-luxury", image: { src: "/images/cards/luxury.webp", alt: "", width: 280, height: 92 } },
     { id: "couple", title: "הפלגה זוגית", text: "תרבות, קולינריה וזמן איכות לשניים", dialog: "cruise-couple", image: { src: "/images/cards/mature.webp", alt: "", width: 278, height: 91 } },
     { id: "quiet", title: "לאוהבי שקט ורוגע", text: "ספא, בריכה ושעת שקיעה על הסיפון", dialog: "cruise-quiet", image: { src: "/images/cards/spa.webp", alt: "", width: 285, height: 92 } },
+    // Client request 2026-12: visitors should know she also offers organized and kosher cruises. PROPOSED copy, pending
+    // the owner's approval; no ship, company, price or kosher certificate is named. Photos: hires-media `cruiseStylePhotos`
+    // (existing cruise photos until the owner sends hers).
+    { id: "organized", title: "קרוזים מאורגנים", text: "הפלגה בקבוצה, עם ליווי וסידורים מראש", dialog: "cruise-organized", image: { src: "/images/ships/world-cruise.webp", alt: "", width: 1600, height: 1067 } },
+    { id: "kosher", title: "קרוזים כשרים", text: "אוכל כשר ומסגרת לשומרי כשרות ושבת", dialog: "cruise-kosher", image: { src: "/images/cards/owner/inspiration-cruise-city.webp", alt: "", width: 1086, height: 1448 } },
   ],
 };
 

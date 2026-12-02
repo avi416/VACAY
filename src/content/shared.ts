@@ -46,7 +46,7 @@ export type Link = { label: string; href: string };
 export type PageHeroContent = { title: string; intro: string; image: ImageRef };
 export type CtaContent = { title: string; text?: string; action: Link };
 
-export const contactTypes = ["חופשה בחו״ל", "קרוז", "קרוז בשילוב טיול קיים"] as const;
+export const contactTypes = ["חופשה בחו״ל", "קרוז", "קרוז מאורגן", "קרוז כשר", "קרוז בשילוב טיול קיים"] as const;
 export type ContactType = (typeof contactTypes)[number];
 
 /** `/contact` prefilled from `?type=&topic=` (read client-side in U7). */
