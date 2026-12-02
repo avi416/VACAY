@@ -166,12 +166,13 @@
   inset: 0;
   pointer-events: none;
 }
+/* Client update 2026-12-02: the almost invisible --tile-scrim over the bottom half (where the title sits) instead of
+   the deep-blue fade; the title's own soft shadow keeps it readable on a light photo. */
 .world::before {
-  background: linear-gradient(to top,
-    color-mix(in srgb, var(--color-cream) 68%, transparent) 0%,
-    color-mix(in srgb, var(--color-cream) 42%, transparent) 26%,
-    transparent 50%);
+  inset-block-start: 50%;
+  background: var(--tile-scrim);
 }
+.world .title { text-shadow: var(--tile-text-shadow); }
 .world::after {
   background: linear-gradient(to bottom,
     color-mix(in srgb, var(--color-ground) 92%, transparent) 0%,

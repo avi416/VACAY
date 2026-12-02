@@ -84,12 +84,17 @@ test("/: two worlds - h2, text, the about link and two decorative photos", () =>
 });
 
 // updated 2026-12-01: owner - two new home sections
-test("/: everything for the trip - six tiles in order, each to the band's prefilled /contact link", () => {
+test("/: everything for the trip - six tiles in order: four open a window, two lead to the band's prefilled /contact link", () => {
   const section = sectionOf(home(), homeServices.title);
   assert.ok(section, "the trip services section");
   assert.equal(text(section.querySelector("p")), homeServices.intro);
   assert.deepEqual([...section.querySelectorAll("h3")].map(text), services.map((s) => s.label));
-  assert.deepEqual([...section.querySelectorAll("h3 > a")].map((a) => a.getAttribute("href")), services.map((s) => s.href));
+  // updated 2026-12-02 (client update): flights, hotels, car rental and transfers open a window (a <button>); its button
+  // leads where the tile led. The shows and ski tiles are still links to the prefilled form.
+  const windows = homeServices.tiles.filter((tile) => tile.dialogTitle && tile.dialogText).map((tile) => tile.title);
+  assert.deepEqual(windows, ["טיסות", "מלונות", "השכרת רכב", "העברות"]);
+  assert.deepEqual([...section.querySelectorAll('h3 > button[aria-haspopup="dialog"]')].map(text), windows);
+  assert.deepEqual([...section.querySelectorAll("h3 > a")].map((a) => a.getAttribute("href")), services.filter((s) => !windows.includes(s.label)).map((s) => s.href));
   assert.equal(section.querySelectorAll("img").length, 6);
 });
 

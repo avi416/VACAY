@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { homeServices, homeWhy, homeWorlds } from "@/content/home";
-import { contactHref } from "@/content/shared";
+import { homeWhy, homeWorlds } from "@/content/home";
+import { contactHref, type DialogId, type ImageRef } from "@/content/shared";
 import { ButtonArrow } from "@/components/ui/Button";
 import { BenefitsStrip } from "@/components/sections/BenefitsStrip";
 import { CtaBand, SplitHeading } from "@/components/sections/Blocks";
+import { DialogTiles, type DialogContent } from "@/components/sections/DialogTiles";
 import { Faq } from "@/components/sections/Faq";
 import { HomeHero } from "@/components/sections/HomeHero";
 import { ServiceStrip } from "@/components/sections/ServiceStrip";
@@ -35,6 +36,18 @@ export default async function HomePage() {
   const services = page.services.map(({ id, icon, label, type, topic }) => ({ id, icon, label, href: contactHref(type, topic) }));
   const exploreTiles = page.explore.tiles.map(({ id, title, text, image, type, topic }) => ({ id, title, text, image, href: contactHref(type, topic) }));
   const benefits = page.benefits.map(({ icon, text }) => ({ icon, text }));
+  // Client update 2026-12-02: a service tile with a window title and text opens the window (a <button>); its button there
+  // leads where the tile led. Without them the tile is the link to the form, as before.
+  const trip = page.tripServices;
+  const serviceWindows: Record<string, DialogContent> = {};
+  const tripTiles = (trip?.tiles ?? []).map(({ id, title, text, image, type, topic, dialogTitle, dialogText }) => {
+    const tile: { id: string; title: string; text?: string; image?: ImageRef } = { id, title, text, image };
+    const href = contactHref(type, topic);
+    if (!dialogTitle || !dialogText) return { ...tile, href };
+    const dialog: DialogId = `service-${id}`;
+    serviceWindows[dialog] = { kind: "service", data: { title: dialogTitle, text: dialogText, href } };
+    return { ...tile, dialog };
+  });
   return (
     <>
       <HomeHero hero={hero} features={page.features} />
@@ -79,14 +92,15 @@ export default async function HomePage() {
         </div>
         <TileGrid tiles={withPhotos(exploreTiles, homeTilePhotos)} variant="photo" layout="row" />
       </section>}
-      {/* Owner 2026-12-01: everything for the trip, the explore row look; each tile opens /contact prefilled. */}
-      <section aria-labelledby="trip-services-title" className={rowSection}>
+      {/* Owner 2026-12-01: everything for the trip, the explore row look. Client update 2026-12-02: managed (`homePage`),
+          and a tile with its own window opens it; the others open /contact prefilled. */}
+      {trip && tripTiles.length > 0 && <section aria-labelledby="trip-services-title" className={rowSection}>
         <div className={rowHeading}>
-          <SplitHeading id="trip-services-title">{homeServices.title}</SplitHeading>
-          <p className="text-small text-subtle">{homeServices.intro}</p>
+          <SplitHeading id="trip-services-title">{trip.title}</SplitHeading>
+          {trip.intro && <p className="text-small text-subtle">{trip.intro}</p>}
         </div>
-        <TileGrid tiles={withPhotos(homeServices.tiles, homeServicePhotos)} variant="photo" layout="row" />
-      </section>
+        <DialogTiles tiles={withPhotos(tripTiles, homeServicePhotos)} variant="photo" contents={serviceWindows} />
+      </section>}
       {/* Owner 2026-11-30: the former /about page as a home section (/about redirects here), on the white page. */}
       <section id="about" aria-labelledby="about-title" className={rowSection}>
         {/* Owner 2026-12-01: the photo beside the text, first in DOM so it sits at the inline start (right in RTL) and

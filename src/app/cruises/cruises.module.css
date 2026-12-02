@@ -16,6 +16,8 @@
 
 /* Cruise lines (owner 2026-11-30): white logo cards with a thin teal edge, 2 then 4 columns from 48rem;
    each logo is contained in one box so the marks read at a similar size. */
+/* Client update 2026-12-02: the card is the <li> (the logo link on top, the line's description under it), as tall as its
+   text; the cards of one row share the row's height (grid items stretch). */
 .lines {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -26,20 +28,32 @@
 @media (min-width: 48rem) {
   .lines { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+.lines > li {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-teal);
+  border-radius: var(--radius-media);
+  background-color: var(--color-white);
+  transition: transform var(--duration-micro) var(--ease-out);
+}
+.lineText {
+  padding: 0 var(--space-s) var(--space-s);
+  color: var(--color-ink);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
 .line {
   display: flex;
+  flex: none;
   block-size: 6rem;
   align-items: center;
   justify-content: center;
   padding-inline: var(--space-s);
-  border: 1px solid var(--color-teal);
   border-radius: var(--radius-media);
-  background-color: var(--color-white);
   color: var(--color-ink);
   font-size: var(--text-nav);
   font-weight: 700;
   text-align: center;
-  transition: transform var(--duration-micro) var(--ease-out);
 }
 .line img {
   inline-size: min(100%, 10rem);
@@ -47,9 +61,9 @@
   object-fit: contain;
 }
 @media (any-hover: hover) {
-  .line:hover { transform: translateY(-2px); }
+  .lines > li:has(.line:hover) { transform: translateY(-2px); }
 }
-:global(html[data-motion="reduce"]) .line { transform: none; transition: none; }
+:global(html[data-motion="reduce"]) .lines > li { transform: none; transition: none; }
 @media (prefers-reduced-motion: reduce) {
-  .line { transform: none !important; transition: none; }
+  .lines > li { transform: none !important; transition: none; }
 }

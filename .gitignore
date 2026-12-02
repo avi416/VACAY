@@ -72,6 +72,8 @@ firestore-debug.log
 # E9 migration backups (they hold the live content)
 /firebase-backup/
 /firebase-sync-progress.md
+/update-progress.md
 
 # Internal project notes are not published.
 /.claude/
+/update-screens/

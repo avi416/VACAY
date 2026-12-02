@@ -80,9 +80,30 @@ export function upgrade(key: ContentKey, raw: unknown): unknown {
   return { ...raw, schemaVersion: 2, published: snapshot(raw.published), draft: snapshot(raw.draft) };
 }
 
+/** Sections added to a key after documents of it were stored (client update 2026-12-02); all optional in the schema. */
+const ADDED_SECTIONS: Partial<Record<ContentKey, readonly string[]>> = { homePage: ["tripServices"] };
+
+/**
+ * A stored document from before a section existed has no such key. The read fills it from the defaults, in the published
+ * copy and in the draft, so the site keeps showing the section and the admin shows it filled, not empty. Only a missing
+ * key is filled: a section the owner saved (also an emptied list) is never touched. Pure: returns a new object.
+ */
+export function withAddedSections(key: ContentKey, raw: unknown): unknown {
+  const added = ADDED_SECTIONS[key];
+  if (!added || !isObject(raw)) return raw;
+  const base = defaults[key] as Record<string, unknown>;
+  const snapshot = (value: unknown) => {
+    if (!isObject(value) || !isObject(value.data)) return value;
+    const data = value.data;
+    const missing = added.filter((name) => !Object.hasOwn(data, name) && base[name] !== undefined);
+    return missing.length ? { ...value, data: { ...data, ...Object.fromEntries(missing.map((name) => [name, base[name]])) } } : value;
+  };
+  return { ...raw, published: snapshot(raw.published), draft: snapshot(raw.draft) };
+}
+
 /** Reads and validates one collection. null = never managed. */
 export async function readDoc<K extends ContentKey>(repo: ContentRepository, key: K): Promise<ContentDoc<K> | null> {
-  const raw = upgrade(key, await repo.get(key));
+  const raw = withAddedSections(key, upgrade(key, await repo.get(key)));
   if (raw === null) return null;
   const result = validateDoc(key, raw, validateOptions(repo));
   if (!result.ok) throw new ContentError("invalid", `content ${key} is invalid`, result.issues);
@@ -95,7 +116,7 @@ export async function readDoc<K extends ContentKey>(repo: ContentRepository, key
  * nothing, i.e. the defaults) with the stored version, so the next save overwrites it; that save is validated as usual.
  */
 async function readForAdmin<K extends ContentKey>(repo: ContentRepository, key: K): Promise<{ doc: ContentDoc<K> | null; recovered: boolean }> {
-  const raw: unknown = upgrade(key, await repo.get(key));
+  const raw: unknown = withAddedSections(key, upgrade(key, await repo.get(key)));
   if (raw === null) return { doc: null, recovered: false };
   const result = validateDoc(key, raw, validateOptions(repo));
   if (result.ok) return { doc: result.doc, recovered: false };

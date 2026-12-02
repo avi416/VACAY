@@ -1,6 +1,6 @@
 import type { VacationDialog } from "../shared";
 
-// Generated from the client demo data (vacation-catalog.json, details.json). Copy is verbatim; edit by hand only to fix a typo.
+// The client's own texts and order (update of 2026-12-02), verbatim; edit by hand only to fix a typo.
 export const dialog: VacationDialog = {
   "id": "vacation-city",
   "title": "לגלות ערים, תרבויות וטעמים חדשים",
@@ -8,93 +8,12 @@ export const dialog: VacationDialog = {
   "request": "חופשה עירונית",
   "cards": [
     {
-      "id": "italy",
-      "titleHe": "איטליה · רומא, מילאנו ופירנצה",
-      "titleEn": "Italy · Rome, Milan & Florence",
-      "summary": "רומא מתאימה לחובבי עתיקות, מילאנו לאדריכלות ועיצוב, ופירנצה למי שרוצה לפגוש את יצירות הרנסנס מקרוב.",
-      "more": {
-        "text": "ברומא הקדישו בוקר לקולוסיאום ולפורום הרומי. במילאנו התחילו מול חזית הדואומו והמשיכו ברגל לגלריה ויטוריו אמנואלה השני. בפירנצה בחרו יצירות מראש בגלריית אופיצי, ואז חצו את הארנו על פונטה וקיו.",
-        "sources": [
-          {
-            "label": "italia.it",
-            "href": "https://www.italia.it/en/tuscany/florence/things-to-do/florence-historic-center"
-          }
-        ]
-      },
-      "image": {
-        "src": "/images/vacation/city/italy.webp",
-        "alt": "איטליה · רומא, מילאנו ופירנצה",
-        "width": 960,
-        "height": 673,
-        "credit": {
-          "author": "FeaturedPics",
-          "license": "CC BY-SA 4.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg"
-        }
-      }
-    },
-    {
-      "id": "france",
-      "titleHe": "צרפת · פריז",
-      "titleEn": "France · Paris",
-      "summary": "יום בפריז יכול להתחיל בציור אחד בלובר ולהסתיים בהליכה לאורך הסן, כשהגשרים נדלקים בזה אחר זה.",
-      "more": {
-        "text": "בחרו אגף אחד בלובר כדי להותיר זמן לטיול עד פונט נף. ביום נוסף עלו למונמארטר, עצרו מול סקרה קר והתרחקו מעט מהכיכר המרכזית אל הרחובות הצדדיים. לשעות הערב אפשר לשמור שיט על הסן.",
-        "sources": [
-          {
-            "label": "parisjetaime.com",
-            "href": "https://parisjetaime.com/eng/article/the-essentials-a264"
-          }
-        ]
-      },
-      "image": {
-        "src": "/images/vacation/city/france-portrait.webp",
-        "alt": "צרפת · פריז",
-        "width": 900,
-        "height": 1200,
-        "credit": {
-          "author": "Benh LIEU SONG",
-          "license": "CC BY-SA 3.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg"
-        }
-      }
-    },
-    {
-      "id": "spain",
-      "titleHe": "ספרד · ברצלונה ומדריד",
-      "titleEn": "Spain · Barcelona & Madrid",
-      "summary": "בברצלונה אפשר ללכת בעקבות גאודי בין בזיליקה לפארק. במדריד, המוזיאונים, השדרות וגני רטירו מתאימים ליום בקצב אחר.",
-      "more": {
-        "text": "התחילו בברצלונה בסגרדה פמיליה והקדישו ביקור נפרד למרפסות הפסיפס בפארק גואל. במדריד בחרו אוסף במוזיאון הפראדו, צאו לטייל בפארק רטירו וסיימו בארוחת טאפאס.",
-        "sources": [
-          {
-            "label": "spain.info",
-            "href": "https://www.spain.info/en/places-of-interest/sagrada-familia/"
-          }
-        ]
-      },
-      "image": {
-        "src": "/images/vacation/city/spain.webp",
-        "alt": "ספרד · ברצלונה ומדריד",
-        "width": 960,
-        "height": 720,
-        "credit": {
-          "author": "essetefano",
-          "license": "CC BY 3.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Parc_guell_-_panoramio.jpg"
-        }
-      }
-    },
-    {
       "id": "greece",
       "titleHe": "יוון · אתונה וסלוניקי",
       "titleEn": "Greece · Athens & Thessaloniki",
-      "summary": "באתונה יורדים מהאקרופוליס היישר לסמטאות פלאקה. בסלוניקי קו המים מחבר בין הליכה נעימה, המגדל הלבן וארוחה מול הים.",
+      "summary": "יוון מציעה חופשה עירונית שמחברת בין עבר עשיר לקצב חיים פתוח ושמח.",
       "more": {
-        "text": "באזור פלאקה חפשו את מגדל הרוחות באגורה הרומית. בסלוניקי התחילו במגדל הלבן, המשיכו על הטיילת וחתמו את היום סביב שולחן של מנות קטנות לחלוקה.",
+        "text": "אתונה משלבת ארכיאולוגיה ושכונות מלאות ברים ואמנות רחוב. סלוניקי מוסיפה טיילת מול הים, שווקים צבעוניים ותרבות קולינרית שוקקת.",
         "sources": [
           {
             "label": "visitgreece.gr",
@@ -116,12 +35,93 @@ export const dialog: VacationDialog = {
       }
     },
     {
+      "id": "france",
+      "titleHe": "צרפת · פריז",
+      "titleEn": "France · Paris",
+      "summary": "צרפת מציעה חופשה עירונית אלגנטית ומלאת סטייל. פריז מרכזת את כל הקסם הזה: מוזיאונים גדולים לצד גלריות קטנות, שווקים ומאפיות, שדרות נעימות להליכה ואווירה שמשלבת רומנטיקה עם קצב עירוני חי.",
+      "more": {
+        "text": "בחרו אגף אחד בלובר כדי להותיר זמן לטיול עד פונט נף. ביום נוסף עלו למונמארטר, עצרו מול סקרה קר והתרחקו מעט מהכיכר המרכזית אל הרחובות הצדדיים. לשעות הערב אפשר לשמור שיט על הסן.",
+        "sources": [
+          {
+            "label": "parisjetaime.com",
+            "href": "https://parisjetaime.com/eng/article/the-essentials-a264"
+          }
+        ]
+      },
+      "image": {
+        "src": "/images/vacation/city/paris-sunset.webp",
+        "alt": "צרפת · פריז",
+        "width": 900,
+        "height": 1200,
+        "credit": {
+          "author": "Matthias Süßen",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paris_-_tour_Eiffel_-_2026-09-15_18-21-47_011.jpg"
+        }
+      }
+    },
+    {
+      "id": "spain",
+      "titleHe": "ספרד · ברצלונה ומדריד",
+      "titleEn": "Spain · Barcelona & Madrid",
+      "summary": "ספרד מציעה חופשה עירונית מלאת חום, תנועה וקולינריה שממשיכה עד מאוחר.",
+      "more": {
+        "text": "ברצלונה משלבת אדריכלות ייחודית, שכונות חיות וקרבה לים. מדריד מביאה שדרות רחבות, מוזיאונים מעולים, כיכרות שוקקות ואווירה מקומית חמה.",
+        "sources": [
+          {
+            "label": "spain.info",
+            "href": "https://www.spain.info/en/places-of-interest/sagrada-familia/"
+          }
+        ]
+      },
+      "image": {
+        "src": "/images/vacation/city/spain.webp",
+        "alt": "ספרד · ברצלונה ומדריד",
+        "width": 960,
+        "height": 720,
+        "credit": {
+          "author": "essetefano",
+          "license": "CC BY 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Parc_guell_-_panoramio.jpg"
+        }
+      }
+    },
+    {
+      "id": "italy",
+      "titleHe": "איטליה · רומא, מילאנו ופירנצה",
+      "titleEn": "Italy · Rome, Milan & Florence",
+      "summary": "איטליה מציעה חופשה עירונית עשירה בחושים ובאופי.",
+      "more": {
+        "text": "רומא מפגישה רחובות היסטוריים וכיכרות שוקקות עם קצב חיים תוסס, מילאנו מביאה אופנה, עיצוב ואנרגיה עירונית עדכנית, ופירנצה מוסיפה אמנות רנסנס, סמטאות אינטימיות וקסם מקומי חם.",
+        "sources": [
+          {
+            "label": "italia.it",
+            "href": "https://www.italia.it/en/tuscany/florence/things-to-do/florence-historic-center"
+          }
+        ]
+      },
+      "image": {
+        "src": "/images/vacation/city/italy.webp",
+        "alt": "איטליה · רומא, מילאנו ופירנצה",
+        "width": 960,
+        "height": 673,
+        "credit": {
+          "author": "FeaturedPics",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg"
+        }
+      }
+    },
+    {
       "id": "hungary",
       "titleHe": "הונגריה · בודפשט",
       "titleEn": "Hungary · Budapest",
-      "summary": "בבודה מטפסים לתצפיות, ובפשט מטיילים מול בתי העיר שלאורך הדנובה. מרחץ תרמי מוסיף הפוגה בין השכונות.",
+      "summary": "הונגריה מציעה חופשה עירונית עשירה ומגוונת, ובודפשט מחברת בין בודה הרגועה והקלאסית לפשט התוססת והמלאה תנועה.",
       "more": {
-        "text": "עלו לבסטיון הדייגים לתצפית אל הפרלמנט שמעבר לנהר. חצו את גשר השלשלאות וסיימו את היום בטיול על הטיילת. לבוקר נינוח אפשר לבחור במרחצאות סצ׳ני שבפארק העירוני.",
+        "text": "ארכיטקטורה מרשימה, מרחצאות חמים, בתי קפה וברים, וסצנת ברים יצירתית שנותנת לעיר קצב משלה.",
         "sources": [
           {
             "label": "visithungary.com",
@@ -146,9 +146,9 @@ export const dialog: VacationDialog = {
       "id": "czechia",
       "titleHe": "צ׳כיה · פראג",
       "titleEn": "Czechia · Prague",
-      "summary": "מסלול רגלי משני עברי הוולטאבה מחבר את כיכר העיר העתיקה, גשר קארל והסמטאות שמתחת למצודה.",
+      "summary": "צ'כיה מציעה חופשה עירונית מלאת אווירה ורומנטיקה. פראג מרכזת את היופי הזה בכל פינה.",
       "more": {
-        "text": "הגיעו לגשר קארל מוקדם כדי להתעכב מול הפסלים והנוף. מן הגדה המערבית המשיכו דרך רובע מאלה סטרנה לכיוון מצודת פראג וקתדרלת ויטוס הקדוש. השאירו זמן לירידה ברגל בחזרה לנהר.",
+        "text": "שוטטות רגלית בין גשר קארל לעיר העתיקה, בתי קפה ומסעדות מקומיות, תרבות עשירה וקצב נעים שמזמין לעצור וליהנות מכל רגע.",
         "sources": [
           {
             "label": "visitczechia.com",
@@ -173,7 +173,7 @@ export const dialog: VacationDialog = {
       "id": "austria",
       "titleHe": "אוסטריה · וינה",
       "titleEn": "Austria · Vienna",
-      "summary": "ארמון שנברון, אמנות ברובע המוזיאונים ובתי הקפה הוותיקים מציעים שלושה קצבים שונים לאותה חופשה.",
+      "summary": "אוסטריה מביאה חופשה עירונית מעודנת ועשירה בתרבות. וינה מחברת בין הוד היסטורי לחיי עיר מודרניים: מוזיאונים וארמונות מרהיבים, פארקים מטופחים, בתי קפה קלאסיים וקצב נעים שמאפשר ליהנות מכל רגע בעיר.",
       "more": {
         "text": "הקדישו חצי יום לארמון ולשבילי הגנים של שנברון. ביום נוסף שלבו מוזיאון אחד ברובע המוזיאונים עם הפסקה בבית קפה וינאי, לצד פרוסת שטרודל ועיתון.",
         "sources": [
@@ -200,9 +200,9 @@ export const dialog: VacationDialog = {
       "id": "poland",
       "titleHe": "פולין · ורשה וקרקוב",
       "titleEn": "Poland · Warsaw & Kraków",
-      "summary": "בוורשה מטיילים מהטירה המלכותית אל כיכר השוק. בקרקוב מתרכזים סביב אולם הבדים וגבעת ואוול.",
+      "summary": "פולין מציעה חופשה עירונית מפתיעה ומשתלמת במיוחד. בין גורדי שחקים, קולינריה עכשווית ורובע עתיק משוחזר.",
       "more": {
-        "text": "בוורשה התחילו בעמוד זיגמונט שבכיכר הטירה והמשיכו ברגל לעיר העתיקה. בקרקוב התעכבו ליד כנסיית מריה הקדושה, המשיכו לכיוון ואוול וסיימו את היום ליד הוויסלה.",
+        "text": "קרקוב מוסיפה כיכר מרכזית יפהפייה, סמטאות היסטוריות, תרבות עשירה ואווירה אירופית חמה.",
         "sources": [
           {
             "label": "poland.travel",
@@ -224,39 +224,12 @@ export const dialog: VacationDialog = {
       }
     },
     {
-      "id": "uk",
-      "titleHe": "בריטניה · לונדון",
-      "titleEn": "United Kingdom · London",
-      "summary": "לונדון מתאימה לטיול ברגל בין שוקי אוכל, גשרים, גלריות ותיאטרון. התמזה היא נקודת התמצאות מצוינת ליום הראשון.",
-      "more": {
-        "text": "צאו מאזור טאוור ברידג׳ לאורך הגדה הדרומית, עברו בין דוכני האוכל בשוק בורו והמשיכו לכיוון טייט מודרן. שמרו ערב אחד להצגה בווסט אנד ובחרו מושבים בהתאם לסגנון המופע.",
-        "sources": [
-          {
-            "label": "visitlondon.com",
-            "href": "https://www.visitlondon.com/things-to-do/place/285604-borough-market"
-          }
-        ]
-      },
-      "image": {
-        "src": "/images/vacation/city/uk.webp",
-        "alt": "בריטניה · לונדון",
-        "width": 960,
-        "height": 640,
-        "credit": {
-          "author": "Fuzzypiggy",
-          "license": "CC BY-SA 3.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_Dawn.jpg"
-        }
-      }
-    },
-    {
       "id": "germany",
       "titleHe": "גרמניה · ברלין ומינכן",
       "titleEn": "Germany · Berlin & Munich",
-      "summary": "בברלין שער ברנדנבורג פותח מסלול של היסטוריה ואמנות. במינכן מרכז העיר מחבר בין כיכר מריאנפלאץ לדוכנים הבוואריים שבשוק.",
+      "summary": "גרמניה מציעה חופשה עירונית מגוונת עם שתי ערים שכל אחת מביאה אופי אחר.",
       "more": {
-        "text": "בברלין לכו משער ברנדנבורג לאורך שדרת אונטר דן לינדן לכיוון אי המוזיאונים. במינכן עצרו במריאנפלאץ והמשיכו לשוק ויקטואליינמרקט לטעימות ולארוחה משותפת.",
+        "text": "שילוב היסטוריה מרתקת, אמנות רחוב, שווקים וחיי לילה תוססים, לכיכרות מרשימות, פארקים ירוקים, תרבות בווארית מסורתית ואיכות חיים אירופית גבוהה במיוחד.",
         "sources": [
           {
             "label": "germany.travel",
@@ -279,11 +252,11 @@ export const dialog: VacationDialog = {
     },
     {
       "id": "uae",
-      "titleHe": "איחוד האמירויות · דובאי ואבו דאבי",
-      "titleEn": "United Arab Emirates · Dubai & Abu Dhabi",
-      "summary": "בדובאי מגלים את החיים ליד ערוץ המים בשכונת אל פאהידי. באבו דאבי אפשר להקדיש יום לאמנות ולאדריכלות עכשווית.",
+      "titleHe": "איחוד האמירויות · אבו דאבי ודובאי",
+      "titleEn": "United Arab Emirates · Abu Dhabi & Dubai",
+      "summary": "חופשה בקנה מידה גדול ומלאת הפתעות: גורדי שחקים מסחררים, קניונים ענקיים, חופים וקצב חיים מסעיר.",
       "more": {
-        "text": "שוטטו בין בתי הרוח והחצרות של אל פאהידי וצאו אל הדובאי קריק. באבו דאבי שריינו זמן למוזיאון לובר אבו דאבי ולמסגד הגדול שייח׳ זאיד, ובדקו מראש את הנחיות המבקרים במסגד.",
+        "text": "לצד פאר אדריכלי, מוזיאונים מרהיבים, טיילות רחבות ואווירה יוקרתית ורגועה.",
         "sources": [
           {
             "label": "visitabudhabi.ae",
@@ -293,7 +266,7 @@ export const dialog: VacationDialog = {
       },
       "image": {
         "src": "/images/vacation/city/uae.webp",
-        "alt": "איחוד האמירויות · דובאי ואבו דאבי",
+        "alt": "איחוד האמירויות · אבו דאבי ודובאי",
         "width": 960,
         "height": 640,
         "credit": {
@@ -308,7 +281,7 @@ export const dialog: VacationDialog = {
       "id": "usa",
       "titleHe": "ארצות הברית · ניו יורק",
       "titleEn": "United States · New York City",
-      "summary": "מגדלי מנהטן מרשימים במיוחד דווקא מהגדה של ברוקלין. שכונות שונות משני צדי הנהר יוצרות יום מגוון בלי להתרחק זה מזה.",
+      "summary": "קצב מסחרר ועוצמה בלתי נגמרת. ניו יורק מציעה חוויה תוססת: שכונות שלכל אחת יש עולם בפני עצמו, תיאטראות ומוזיאונים, פארקים עירוניים וקולינריה מכל העולם. אווירה שמרגשת כל פעם מחדש, מבוקר ועד לילה.",
       "more": {
         "text": "לכו בשביל הולכי הרגל של גשר ברוקלין והמשיכו לפארק גשר ברוקלין ולרחובות דמבו. בחרו יום אחר לסנטרל פארק ולמוזיאון במנהטן, כך שלא תבלו את רוב היום בנסיעות.",
         "sources": [
@@ -328,33 +301,6 @@ export const dialog: VacationDialog = {
           "license": "CC BY-SA 4.0",
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
           "sourceUrl": "https://commons.wikimedia.org/wiki/File:Brooklyn_Bridge_and_the_Lower_Manhattan_skyline_from_Pebble_Beach%2C_New_York.jpg"
-        }
-      }
-    },
-    {
-      "id": "japan",
-      "titleHe": "יפן · טוקיו",
-      "titleEn": "Japan · Tokyo",
-      "summary": "בטוקיו אפשר להתחיל בוקר ברובע אסאקוסה, בין המקדש לדוכנים המסורתיים, ולהקדיש ערב אחר לאורות ולחנויות של שיבויה.",
-      "more": {
-        "text": "עברו בשער קמינרימון והתקדמו לאורך רחוב נקמיסה אל מקדש סנסו־ג׳י. צאו אל גדת נהר סומידה להפסקה מההמולה. בשיבויה שלבו את מעבר החצייה המפורסם עם הליכה ברחובות הקטנים שסביב התחנה.",
-        "sources": [
-          {
-            "label": "gotokyo.org",
-            "href": "https://www.gotokyo.org/en/destinations/eastern-tokyo/asakusa/index.html"
-          }
-        ]
-      },
-      "image": {
-        "src": "/images/vacation/city/japan.webp",
-        "alt": "יפן · טוקיו",
-        "width": 960,
-        "height": 686,
-        "credit": {
-          "author": "Akonnchiroll",
-          "license": "CC0 1.0",
-          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sensoji_2023.jpg"
         }
       }
     }

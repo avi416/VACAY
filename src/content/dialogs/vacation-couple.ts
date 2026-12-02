@@ -197,33 +197,6 @@ export const dialog: VacationDialog = {
       }
     },
     {
-      "id": "romance-08",
-      "titleHe": "האיים המלדיביים",
-      "titleEn": "Maldives",
-      "summary": "ירח דבש באי קטן יכול לכלול שנורקלינג, טיפול ספא זוגי ופיקניק על שרטון חול.",
-      "more": {
-        "text": "בחירת האי חשובה כאן יותר ממספר האטרקציות. אם אתם רוצים לשנרקל בכל בוקר, בדקו את הגישה לשונית. אם השקט הוא העיקר, שאלו על פרטיות החדר. פיקניק על שרטון ופעילות ימית תלויים באי, בים ובמזג האוויר.",
-        "sources": [
-          {
-            "label": "visitmaldives.com",
-            "href": "https://visitmaldives.com/index.php/en/experience/the-maldives-for-two-romance-adventure-and-island-escapes"
-          }
-        ]
-      },
-      "image": {
-        "src": "/images/vacation/couple/romance-08-portrait.webp",
-        "alt": "האיים המלדיביים",
-        "width": 900,
-        "height": 1200,
-        "credit": {
-          "author": "Jpatokal (Wikivoyage)",
-          "license": "CC BY-SA 4.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thulhagiri_Bungalows_Row.JPG"
-        }
-      }
-    },
-    {
       "id": "romance-09",
       "titleHe": "איי סיישל",
       "titleEn": "Seychelles",
@@ -247,33 +220,6 @@ export const dialog: VacationDialog = {
           "license": "CC BY-SA 4.0",
           "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
           "sourceUrl": "https://commons.wikimedia.org/wiki/File:Anse_Source_d%27Argent_2-La_Digue.jpg"
-        }
-      }
-    },
-    {
-      "id": "romance-10",
-      "titleHe": "באלי, אינדונזיה",
-      "titleEn": "Bali, Indonesia",
-      "summary": "אובוד מציעה בסיס לזוגות שאוהבים הליכות ירוקות, אמנות מקומית וספא.",
-      "more": {
-        "text": "צאו בשעה נעימה להליכה על רכס קמפוהאן, ואז הקדישו זמן לגלריות ולסדנאות האמנות של אובוד. למי שמתכננים ירח דבש אפשר לשלב כמה לילות במלון בוטיק באזור אובוד עם שהות נפרדת ליד החוף.",
-        "sources": [
-          {
-            "label": "indonesia.travel",
-            "href": "https://www.indonesia.travel/gb/en/destination/bali-nusa-tenggara/bali/ubud"
-          }
-        ]
-      },
-      "image": {
-        "src": "/images/vacation/couple/romance-10.webp",
-        "alt": "באלי, אינדונזיה",
-        "width": 920,
-        "height": 690,
-        "credit": {
-          "author": "Sgroey",
-          "license": "CC BY-SA 4.0",
-          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-          "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sweet_orange_walk_3.jpg"
         }
       }
     },

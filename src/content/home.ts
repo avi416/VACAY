@@ -41,7 +41,7 @@ export const homeExplore: { title: string; intro: string; tiles: Omit<Tile, "ima
   title: "גלו את העולם עם VACAY",
   intro: "כמה כיוונים להתחיל מהם. ואם יש לכם יעד אחר בראש, נשמח לשמוע.",
   tiles: [
-    { id: "islands", title: "חופים ואיים", text: "המלדיביים, תאילנד והאיים הקריביים", href: contactHref("חופשה בחו״ל", "חופים ואיים") },
+    { id: "islands", title: "חופים ואיים", text: "תאילנד, סיישל והאיים הקריביים", href: contactHref("חופשה בחו״ל", "חופים ואיים") },
     { id: "europe", title: "אירופה", text: "רומא, ברצלונה, פריז ואיי יוון", href: contactHref("חופשה בחו״ל", "אירופה") },
     { id: "mediterranean", title: "הים התיכון", text: "קרוז בין איטליה, יוון וספרד", href: contactHref("קרוז", "הים התיכון") },
     { id: "ski", title: "סקי וחורף", text: "האלפים, עיירות הרים ובקתות עץ", href: contactHref("חופשה בחו״ל", "סקי וחורף") },
@@ -59,14 +59,26 @@ export const homeWorlds: { title: string; text: string; action: Link } = {
 
 // Owner 2026-12-01: everything for the trip, six photo tiles; each opens /contact prefilled like the services band
 // (same hrefs as shared `services`). Photos: lib/hires-media (homeServicePhotos), keyed by tile id.
-export const homeServices: { title: string; intro: string; tiles: Omit<Tile, "image">[] } = {
+// Client update 2026-12-02 (her texts, verbatim): a tile with `dialogTitle` and `dialogText` opens a window with them and
+// the button "בקשו הצעה מותאמת" (dialogCopy.serviceCta), which leads where the tile led; a tile without them still leads
+// straight to the form.
+export type ServiceTile = Omit<Tile, "image"> & { dialogTitle?: string; dialogText?: string };
+export const homeServices: { title: string; intro: string; tiles: ServiceTile[] } = {
   title: "כל מה שצריך לחופשה, במקום אחד",
-  intro: "אפשר לסגור איתנו חבילה מלאה, ואפשר רק את החלק שחסר לכם.",
+  intro: "אפשר להזמין כל שירות בנפרד — או לחבר טיסות, מלונות, רכב והעברות לחבילה אחת מסודרת ותפורה אישית.",
   tiles: [
-    { id: "flights", title: "טיסות", text: "טיסות ישירות או עם קונקשן, בשעות ובמחיר שמתאימים לכם.", href: contactHref("חופשה בחו״ל", "טיסות") },
-    { id: "hotels", title: "מלונות", text: "ממלון בוטיק במרכז העיר ועד אתר נופש על קו המים.", href: contactHref("חופשה בחו״ל", "מלונות") },
-    { id: "car-rental", title: "השכרת רכב", text: "רכב שמחכה לכם בשדה התעופה, עם הביטוחים הנכונים.", href: contactHref("חופשה בחו״ל", "השכרת רכב") },
-    { id: "transfers", title: "העברות", text: "הסעה מסודרת מהשדה למלון ולנמל, בלי לחפש מונית.", href: contactHref("חופשה בחו״ל", "העברות") },
+    { id: "flights", title: "טיסות", text: "טיסות ישירות או עם קונקשן, בשעות ובמחיר שמתאימים לכם.", href: contactHref("חופשה בחו״ל", "טיסות"),
+      dialogTitle: "טיסות שמותאמות בדיוק לקצב שלכם",
+      dialogText: "אנחנו מאתרים עבורכם את מסלולי הטיסה הנוחים והמשתלמים ביותר — מטיסות ישירות ועד קונקשנים חכמים ומהירים. נדאג מראש לכל הפרטים הקטנים, כולל בחירת מושבים, כבודה והתאמה מלאה להרכב הנוסעים, עם ליווי וזמינות מלאה גם אם יש שינויים בדרך." },
+    { id: "hotels", title: "מלונות", text: "ממלון בוטיק במרכז העיר ועד אתר נופש על קו המים.", href: contactHref("חופשה בחו״ל", "מלונות"),
+      dialogTitle: "לינה שנבחרה בקפידה — בדיוק במיקום הנכון",
+      dialogText: "מריזורטים מפנקים על קו החוף ועד מלונות בוטיק במרכז העיר או כפרי נופש למשפחות. אנחנו מסננים עבורכם את האפשרויות הטובות ביותר ומתאימים את המלון, המיקום והרכב החדרים לסגנון החופשה ולתקציב שלכם — בלי הפתעות לא נעימות בהגעה." },
+    { id: "car-rental", title: "השכרת רכב", text: "רכב שמחכה לכם בשדה התעופה, עם הביטוחים הנכונים.", href: contactHref("חופשה בחו״ל", "השכרת רכב"),
+      dialogTitle: "חופש תנועה מלא בראש שקט",
+      dialogText: "התאמת רכב מדויקת למסלול הטיול, לכמות הנוסעים ולנפח המזוודות, בשיתוף חברות ההשכרה המובילות בעולם. תקבלו מאיתנו תנאים ברורים ושקופים מראש, כולל אפשרויות לכיסוי ביטוחי מלא, נהג נוסף ואיסוף נוח משדה התעופה או ממרכז העיר." },
+    { id: "transfers", title: "העברות", text: "הסעה מסודרת מהשדה למלון ולנמל, בלי לחפש מונית.", href: contactHref("חופשה בחו״ל", "העברות"),
+      dialogTitle: "מהנחיתה ועד פתח המלון — בלי דאגות",
+      dialogText: "שירותי הסעות פרטיים או משותפים משדה התעופה, הנמל או תחנת הרכבת ישירות למלון ובחזרה. נהג מקצועי ימתין לכם בזמן עם רכב מרווח וממוזג (כולל התאמה למשפחות ולכיסאות בטיחות), כדי שהחופשה תתחיל ברגל ימין מהרגע הראשון." },
     { id: "events", title: "הופעות וכדורגל", text: "כרטיסים להופעות, לפסטיבלים ולמשחקים הגדולים באירופה.", href: contactHref("חופשה בחו״ל", "הופעות וכדורגל") },
     { id: "ski", title: "חופשות סקי", text: "חבילות סקי עם מלון, סקי־פס וציוד, למתחילים ולמנוסים.", href: contactHref("חופשה בחו״ל", "חופשות סקי") },
   ],

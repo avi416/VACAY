@@ -40,8 +40,8 @@ async function audit(dom) {
   return result.violations.map(({ id, nodes }) => ({ id, elements: nodes.slice(0, 3).map((node) => node.html) }));
 }
 
-test("TC-E1-514: axe finds no violations in the 76 trip cards", async () => {
-  assert.equal(trips.length, 76);
+test("TC-E1-514: axe finds no violations in the 70 trip cards", async () => {
+  assert.equal(trips.length, 70); // updated 2026-12-02 (client update): 76 without London, Tokyo, and Maldives and Bali (twice)
   const dom = page(trips.map((card) => createElement(TripCard, { key: card.id + card.titleHe, card })));
   try { const v = await audit(dom); assert.equal(v.length, 0, JSON.stringify(v)); } finally { dom.window.close(); }
 });

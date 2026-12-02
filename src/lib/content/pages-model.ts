@@ -10,10 +10,10 @@ import { dialog as city } from "@/content/dialogs/vacation-city";
 import { dialog as ski } from "@/content/dialogs/vacation-ski";
 import { ships } from "@/content/dialogs/ships";
 import { faqTitle } from "@/content/faq";
-import { homeExplore, homeFeatures, homeWhy } from "@/content/home";
+import { homeExplore, homeFeatures, homeServices, homeWhy } from "@/content/home";
 import { benefits, contactTypes, dialogCopy, services, type ContactType, type ContentIcon, type ImageRef, type VacationDialog } from "@/content/shared";
 import { testimonialsSection } from "@/content/testimonials";
-import { israelVacations, vacationRegions, vacationsCta, vacationsHero, vacationTiles } from "@/content/vacations";
+import { heroJapanPhoto, israelVacations, vacationRegions, vacationsCta, vacationsHero, vacationTiles } from "@/content/vacations";
 import { aboutPhoto, featurePhotos, heroPhoto } from "@/lib/hires-media";
 import type { Item } from "./types";
 
@@ -32,6 +32,9 @@ export type HomePage = {
   services: Item<{ icon: ContentIcon; label: string; type: ContactType; topic: string }>[];
   /** H5-H6: no tile `image` = the site keeps `homeTilePhotos` (withPhotos). */
   explore: Heading & { tiles: Item<{ title: string; text?: string; image?: ImageRef; type: ContactType; topic: string }>[] };
+  /** "כל מה שצריך לחופשה" (client update 2026-12-02). Optional: a document stored before it has none, and the read fills it
+   *  from the defaults (repository `withAddedSections`). A tile with both dialog fields opens a window; else it leads to the form. */
+  tripServices?: Heading & { tiles: Item<{ title: string; text?: string; image?: ImageRef; type: ContactType; topic: string; dialogTitle?: string; dialogText?: string }>[] };
   aboutImage: ImageRef;
   /** H10: the button label; the link is contactHref("חופשה בחו״ל"). */
   whyAction: string;
@@ -82,7 +85,7 @@ function feature(logo: "vacay" | "cruises"): FeatureCard {
   return { title: found.title, action: found.action.label, image: featurePhotos[logo] };
 }
 
-/** The same six picks as VacationsHero.tsx (`destinations`); the name is the part before " · ". */
+/** The opening rotation of /vacations (client update 2026-12-02: Bali left the site); the name is the part before " · ". */
 function pick(dialog: VacationDialog, id: string): HeroCard {
   const found = dialog.cards.find((card) => card.id === id);
   if (!found) throw new Error(`pages-model: no card "${id}" in ${dialog.id}.`);
@@ -111,6 +114,13 @@ export const pageDefaults: PagesMap = {
       intro: homeExplore.intro,
       tiles: homeExplore.tiles.map(({ id, title, text, href }, order) => ({ id, title, ...(text === undefined ? {} : { text }), ...queryOf(href ?? ""), order, visible: true })),
     },
+    tripServices: {
+      title: homeServices.title,
+      intro: homeServices.intro,
+      tiles: homeServices.tiles.map(({ id, title, text, href, dialogTitle, dialogText }, order) => ({
+        id, title, ...(text === undefined ? {} : { text }), ...queryOf(href ?? ""), ...(dialogTitle && dialogText ? { dialogTitle, dialogText } : {}), order, visible: true,
+      })),
+    },
     aboutImage: aboutPhoto, // owner 2026-12-01: the planning photo beside the about text
     whyAction: homeWhy.action.label,
     faqTitle,
@@ -121,7 +131,7 @@ export const pageDefaults: PagesMap = {
       title: vacationsHero.title,
       intro: vacationsHero.intro,
       image: vacationsHero.image,
-      cards: ordered([pick(city, "japan"), pick(beach, "beach-mexico"), pick(ski, "madonna"), pick(beach, "beach-bahamas"), pick(city, "austria"), pick(beach, "beach-indonesia")]),
+      cards: ordered([{ id: "japan", name: "יפן", image: heroJapanPhoto, order: 0, visible: true }, pick(beach, "beach-mexico"), pick(ski, "madonna"), pick(beach, "beach-bahamas"), pick(city, "austria")]),
       action: vacationsCta.action.label,
     },
     headings: {

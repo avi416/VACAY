@@ -380,6 +380,7 @@ export function CruisesPanel() {
               <TextField path={[...p, "name"]} label="שם החברה" />
               <TextField path={[...p, "url"]} label="קישור לאתר החברה" type="url" ltr hint="מתחיל ב-https://" />
               <ImageField path={[...p, "logo"]} label="לוגו" optional />
+              <TextField path={[...p, "description"]} label="תיאור" multiline optional hint="טקסט קצר שמופיע מתחת ללוגו, בתוך הכרטיס של החברה." />
             </>
           )}
         />

@@ -20,6 +20,7 @@ const { loadDialog, groupCards, DialogBody, vacationModules } = load(FILE);
 const { vacationTiles, vacationRegions, topDestinations, vacationsCta, israelVacations } = load("src/content/vacations.ts");
 const { cruiseTiles, alreadyAbroad, futureCruises, cruiseCompanies, cruisesCta } = load("src/content/cruises.ts");
 const { inspirationTiles } = load("src/content/destinations.ts");
+const { whatsappNumber } = load("src/content/site.ts");
 const regionTiles = vacationRegions; // one regions row, shared by /vacations and /destinations
 
 const built = (name) => {
@@ -124,11 +125,16 @@ test("TC-E1-331/334/335/336/337: /cruises sections, logo, 6 style buttons, chips
   sectionOrder(doc, [cruiseTiles.title, alreadyAbroad.title, futureCruises.title, cruiseCompanies.title, cruisesCta.title]);
   assert.equal(tileButtons(doc, "styles-title").length, 6);
   const abroad = [...doc.getElementById("abroad-title").closest("section").querySelectorAll("ul a")];
-  assert.deepEqual(abroad.map((a) => a.textContent), ["ברצלונה", "רומא", "מיאמי", "סינגפור", "ונקובר"]);
-  for (const a of abroad) {
-    const url = new URL(a.getAttribute("href"), "https://x.test");
-    assert.equal(url.searchParams.get("type"), "קרוז בשילוב טיול קיים");
-    assert.equal(url.searchParams.get("topic"), a.textContent);
+  // updated 2026-12-02 (client update): eight cities; each opens WhatsApp directly in a new tab, with the message about
+  // that city ready (the city without its port in brackets). The number is the one the site uses (whatsappNumber).
+  const cities = ["ברצלונה", "רומא", "מיאמי", "סינגפור", "ונקובר", "אתונה (פיראוס)", "אורלנדו (פורט קנברל)", "סיאטל"];
+  assert.deepEqual(abroad.map((a) => a.firstChild.textContent), cities);
+  for (const [index, a] of abroad.entries()) {
+    const city = cities[index].replace(/ \(.*\)$/, "");
+    assert.equal(a.getAttribute("href"), `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`היי, נהיה ב${city} ונשמח לבדוק שילוב של קרוז בטיול`)}`);
+    assert.equal(a.getAttribute("target"), "_blank");
+    assert.equal(a.getAttribute("rel"), "noopener noreferrer");
+    assert.match(a.textContent, /\(נפתח בלשונית חדשה\)$/);
   }
   const future = [...doc.getElementById("future-title").closest("section").querySelectorAll("a")];
   assert.deepEqual(future.map((a) => a.getAttribute("href")), futureCruises.items.map((i) => i.link.href));
@@ -137,6 +143,10 @@ test("TC-E1-331/334/335/336/337: /cruises sections, logo, 6 style buttons, chips
   assert.equal(lines.length, 8);
   assert.deepEqual(lines.map((a) => a.getAttribute("href")), cruiseCompanies.links.map((l) => l.href));
   for (const a of lines) assert.match(a.getAttribute("aria-label"), /, האתר הרשמי \(נפתח בלשונית חדשה\)$/);
+  // Client update 2026-12-02: the line's description under its logo, in the same card (the <li>), outside the link.
+  const cards = [...doc.getElementById("companies-title").closest("section").querySelectorAll("ul > li")];
+  assert.deepEqual(cards.map((li) => li.querySelector(":scope > p")?.textContent), cruiseCompanies.links.map((l) => l.description));
+  for (const li of cards) assert.equal(li.querySelector("a p"), null, "the description is not part of the link");
   // M9: every section h2 at the h2 scale (no 23px step after 60px headings); the short sections keep the cube gap (site-cubes-spec: --cube-gap replaces the section padding).
   for (const id of ["styles-title", "abroad-title", "future-title", "companies-title"]) {
     const h2 = doc.getElementById(id);
@@ -177,7 +187,7 @@ const waText = (a) => {
 };
 
 test("TC-E1-323/325/326/513: vacation dialogs: h3 title, every card (h4; ski h5 under 9 country h4), WhatsApp CTAs, no credits", async () => {
-  const counts = { city: 13, beach: 14, ski: 18, couple: 12, family: 13, event: 6 };
+  const counts = { city: 11, beach: 12, ski: 18, couple: 10, family: 13, event: 6 }; // updated 2026-12-02 (client update): city 13 -> 11, beach 14 -> 12, couple 12 -> 10
   for (const tile of vacationTiles.tiles) {
     const content = await loadDialog(tile.dialog);
     const doc = body(content, tile.title);

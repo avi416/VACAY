@@ -24,22 +24,16 @@ export const cruiseTiles: { title: string; intro: string; tiles: Tile[] } = {
 
 const route = (id: string, title: string, text: string): Omit<Tile, "image"> => ({ id, title, text, href: contactHref("קרוז", title) });
 
-/** Cruise regions; each card opens /contact prefilled (type קרוז, the region as the topic). Photos: hires-media `routePhotos`. */
+/** Cruise regions; each card opens /contact prefilled (type קרוז, the region as the topic). Photos: hires-media `routePhotos`.
+ *  Client update 2026-12-02: her four routes and texts, verbatim (Hawaii is out); the text shows under the photo. */
 export const cruiseRoutes: { title: string; intro: string; tiles: Omit<Tile, "image">[] } = {
   title: "מסלולים",
-  // DRAFT copy, pending owner approval
   intro: "אזורי שייט שאפשר להתחיל מהם",
   tiles: [
-    // DRAFT copy, pending owner approval
-    route("mediterranean", "הים התיכון", "איטליה, ספרד וחופי צרפת"),
-    // DRAFT copy, pending owner approval
-    route("greek-islands", "איי יוון", "סנטוריני, מיקונוס, רודוס וכרתים"),
-    // DRAFT copy, pending owner approval
-    route("caribbean", "הקריביים", "הבהאמה, ג׳מייקה והאיים המזרחיים"),
-    // DRAFT copy, pending owner approval
-    route("southeast-asia", "דרום־מזרח אסיה", "סינגפור, תאילנד ווייטנאם"),
-    // DRAFT copy, pending owner approval
-    route("hawaii", "הוואי", "הפלגה בין איי הוואי"),
+    route("mediterranean", "הים התיכון", "שילוב עשיר של תרבות, ערי נמל היסטוריות, קולינריה, שמש וחופים באירופה — עם נמלי יציאה נוחים מאוד לטיסות מישראל וגיוון גדול בין יום ליום."),
+    route("greek-islands", "איי יוון", "קרוב, קליל ואהוב במיוחד על ישראלים — כחול עמוק, טברנות, חופים, עיירות לבנות ואיים מתחלפים בטיסות קצרות לנמל היציאה."),
+    route("caribbean", "הקריביים", "חופשת קיץ טרופית של חול לבן, מים בגווני טורקיז, חופים מפנקים ואווירה שמחה — מתאים במיוחד למי שמשלב חופשה רחוקה או טיול בארה\"ב."),
+    route("southeast-asia", "דרום־מזרח אסיה", "הרפתקה אקזוטית ומרתקת בין תרבויות צבעוניות, חופים טרופיים, שווקים, אוכל עשיר ונופים מגוונים — לחובבי חופשה רחוקה ושונה מהשגרה."),
   ],
 };
 
@@ -58,18 +52,18 @@ export const cruiseTips = {
   ] satisfies { title: string; text: string }[],
 };
 
-const combined =(city: string): Link => ({ label: city, href: contactHref("קרוז בשילוב טיול קיים", city) });
+/** Client update 2026-12-02 (verbatim): each city chip opens WhatsApp with this message; the city without its port in brackets. */
+export const abroadMessage = (city: string): string => `היי, נהיה ב${city.replace(/\s*\([^)]*\)/g, "").trim()} ונשמח לבדוק שילוב של קרוז בטיול`;
 
 export const alreadyAbroad = {
-  title: "כבר מטיילים בחו״ל?",
-  text: "אפשר לשלב הפלגה בתוך טיול קיים. ספרו לנו באיזו עיר תהיו ומתי, ונבדוק נמל יציאה ומסלול שמתאימים להמשך החופשה.",
-  chips: ["ברצלונה", "רומא", "מיאמי", "סינגפור", "ונקובר"].map(combined),
+  title: "כבר מתכננים טיול לחו\"ל?",
+  text: "אפשר לשלב הפלגה כחלק מהחופשה הקיימת — בלי להוסיף טיסות מיותרות. ספרו לנו באיזו עיר תהיו ומתי, ונאתר עבורכם נמל יציאה קרוב ומסלול שמתאים בדיוק להמשך הטיול.",
+  cities: ["ברצלונה", "רומא", "מיאמי", "סינגפור", "ונקובר", "אתונה (פיראוס)", "אורלנדו (פורט קנברל)", "סיאטל"],
 };
 
 export const futureCruises = {
   title: "הפלגות עתידיות · 2028–2029",
-  // DRAFT copy, pending owner approval
-  intro: "מסלולים שכבר פורסמו לשנים הקרובות",
+  intro: "מסלולים שכבר פורסמו לשנים הקרובות — הזדמנות לשריין מראש חדרים מבוקשים, סוויטות ומחירי השקה מוקדמים לאירועים מיוחדים, חגים או טיולים גדולים.",
   items: [
     {
       title: "2028 · מסביב לעולם",
@@ -89,20 +83,28 @@ export type CruiseLineLogo = { src: string; alt: string; width: number; height: 
 
 const logo = (alt: string, file: string, width: number, height: number): CruiseLineLogo => ({ src: `/images/cruise-lines/${file}`, alt, width, height });
 
-export const cruiseCompanies: { title: string; intro: string; links: (Link & { logo: CruiseLineLogo })[] } = {
+/** Client update 2026-12-02: her intro and a short description per line (verbatim), shown under the logo. */
+export const cruiseCompanies: { title: string; intro: string; links: (Link & { logo: CruiseLineLogo; description?: string })[] } = {
   title: "הכירו את חברות השייט",
-  // DRAFT copy, pending owner approval
-  intro: "קישורים לאתרים הרשמיים של חברות השייט המובילות",
+  intro: "התרשמתם מחברה או מסלול? דברו איתנו ונתאים לכם את ההפלגה, החדר והמחיר המשתלם ביותר",
   // Owner 2026-11-30: logos (trademarks, used only to identify the link to each line's own site; no credit line).
   links: [
-    { label: "Royal Caribbean", href: "https://www.royalcaribbean.com/", logo: logo("Royal Caribbean", "royal-caribbean.svg", 551, 150) },
-    { label: "MSC Cruises", href: "https://www.msccruises.com/", logo: logo("MSC Cruises", "msc.svg", 178, 64) },
-    { label: "Norwegian Cruise Line", href: "https://www.ncl.com/", logo: logo("Norwegian Cruise Line", "ncl.svg", 201, 32) },
-    { label: "Carnival", href: "https://www.carnival.com/", logo: logo("Carnival", "carnival.svg", 1634, 397) },
-    { label: "Disney Cruise Line", href: "https://disneycruise.disney.go.com/", logo: logo("Disney Cruise Line", "disney.svg", 316, 45) },
-    { label: "Celebrity Cruises", href: "https://www.celebritycruises.com/", logo: logo("Celebrity Cruises", "celebrity.webp", 600, 146) },
-    { label: "Princess Cruises", href: "https://www.princess.com/", logo: logo("Princess Cruises", "princess.webp", 514, 60) },
-    { label: "Holland America Line", href: "https://www.hollandamerica.com/", logo: logo("Holland America Line", "holland-america.svg", 550, 108) },
+    { label: "Royal Caribbean", href: "https://www.royalcaribbean.com/", logo: logo("Royal Caribbean", "royal-caribbean.svg", 551, 150),
+      description: "ענקית הקרוזים המשפחתיים והאקשן — אוניות ענק חדשניות (כולל Legend of the Seas), פארקי מים שוברי שיאים, מופעי ברודוויי ואטרקציות לכל גיל." },
+    { label: "MSC Cruises", href: "https://www.msccruises.com/", logo: logo("MSC Cruises", "msc.svg", 178, 64),
+      description: "חברת שייט אירופאית פופולרית המשלבת עיצוב מודרני, מחירים משתלמים, טיילות מרהיבות ומגוון רחב של מסלולים נוחים בים התיכון ובאירופה." },
+    { label: "Norwegian Cruise Line", href: "https://www.ncl.com/", logo: logo("Norwegian Cruise Line", "ncl.svg", 201, 32),
+      description: "אווירה קלילה, צעירה וגמישה בקונספט ה-Freestyle — בלי שעות ארוחה קבועות או קוד לבוש מחייב, עם אוניות חדשות ואטרקציות תוססות." },
+    { label: "Carnival", href: "https://www.carnival.com/", logo: logo("Carnival", "carnival.svg", 1634, 397),
+      description: "\"אוניות הכיף\" של עולם הקרוזים — אווירה שמחה, תוססת ובלתי פורמלית עם בידור, מסיבות סיפון והרבה אנרגיה, בעיקר באזור הקריביים וארה\"ב." },
+    { label: "Disney Cruise Line", href: "https://disneycruise.disney.go.com/", logo: logo("Disney Cruise Line", "disney.svg", 316, 45),
+      description: "חוויית שייט קסומה ברמה הגבוהה ביותר למשפחות — מפגשים עם דמויות דיסני, מופעים ברמת ברודוויי, מסעדות נושא ומועדוני ילדים מושקעים במיוחד." },
+    { label: "Celebrity Cruises", href: "https://www.celebritycruises.com/", logo: logo("Celebrity Cruises", "celebrity.webp", 600, 146),
+      description: "חוויית פרימיום יוקרתית ומעוצבת ברמה של מלון בוטיק 5 כוכבים — קולינריה משובחת, שירות מוקפד ואווירה רגועה המתאימה לזוגות ולאוהבי פינוק." },
+    { label: "Princess Cruises", href: "https://www.princess.com/", logo: logo("Princess Cruises", "princess.webp", 514, 60),
+      description: "שייט קלאסי, אלגנטי ונינוח עם דגש על מסלולים עשירים (כולל אלסקה והים התיכון), שירות איכותי ואווירה בוגרת ונעימה." },
+    { label: "Holland America Line", href: "https://www.hollandamerica.com/", logo: logo("Holland America Line", "holland-america.svg", 550, 108),
+      description: "אוניות בגודל בינוני עם אווירה קלאסית, רגועה ותרבותית, קולינריה מצוינת ומסלולי עומק מרתקים בצפון אירופה, אלסקה והעולם." },
   ],
 };
 

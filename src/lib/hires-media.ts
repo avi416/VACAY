@@ -44,7 +44,7 @@ export const cruiseStylePhotos: Record<string, ImageRef> = {
 
 /** Rule 4: the two home feature cards (owner-picked). Unsplash photo ids: photo-1573843981267-be1999ff37cd (owner: no longer a hero slide), photo-1780294181694-101764de9031. Kept out of the /legal list: no attribution due. */
 export const featurePhotos = {
-  vacay: { src: "/images/hero/home-maldives-villas.webp", width: 1920, height: 1440, alt: "בקתות מים על כלונסאות בלגונה טורקיזית באיים המלדיביים", credit: unsplash("photo-1573843981267-be1999ff37cd") },
+  vacay: { src: "/images/hero/home-maldives-villas.webp", width: 1920, height: 1440, alt: "בקתות מים על כלונסאות בלגונה טורקיזית", credit: unsplash("photo-1573843981267-be1999ff37cd") },
   cruises: { src: "/images/ships/world-cruise.webp", alt: "אוניית קרוזים לבנה מפליגה בים כחול פתוח", width: 1600, height: 1067, credit: unsplash("photo-1780294181694-101764de9031") },
 } satisfies Record<string, ImageRef>;
 
@@ -180,7 +180,6 @@ export const routePhotos: Record<string, ImageRef> = {
   "greek-islands": owner("route-greek-islands"),
   caribbean: owner("route-caribbean"),
   "southeast-asia": owner("route-southeast-asia"),
-  hawaii: owner("route-hawaii"),
 };
 assertLicensed(routePhotos);
 

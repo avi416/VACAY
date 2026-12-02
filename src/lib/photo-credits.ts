@@ -2,6 +2,7 @@
 // /legal#photo-credits). Built from the content records, so a new credited photo joins the list by itself.
 import type { Credit, ImageRef } from "@/content/shared";
 import { homeHero } from "@/content/home";
+import { heroJapanPhoto } from "@/content/vacations";
 import { dialog as beach } from "@/content/dialogs/vacation-beach";
 import { dialog as city } from "@/content/dialogs/vacation-city";
 import { dialog as couple } from "@/content/dialogs/vacation-couple";
@@ -26,6 +27,7 @@ function entry(image: ImageRef, label: string, lang?: "en"): PhotoCredit[] {
 export function photoCredits(): PhotoCredit[] {
   const all = [
     ...homeHero.slides.flatMap((slide) => entry(slide, slide.alt || HERO_LABEL)),
+    ...entry(heroJapanPhoto, heroJapanPhoto.alt),
     ...[city, beach, ski, couple, family, event].flatMap((dialog) => dialog.cards.flatMap((card) => entry(card.image, card.titleHe))),
     // updated 2026-12-01: countries stay credited - their files are served and the admin can show them again.
     ...[countries, regions, inspiration].flatMap((group) => Object.values(group).flatMap((place) => entry(place.image, place.title))),

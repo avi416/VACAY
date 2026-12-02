@@ -164,6 +164,14 @@
   --alpha-gold-glow-19: color-mix(in srgb, var(--color-gold) 19%, transparent);
   --alpha-gold-glow-12: color-mix(in srgb, var(--color-gold) 12%, transparent);
   --alpha-backdrop: color-mix(in srgb, var(--color-cream) 70%, transparent);
+  /* Client update 2026-12-02: text on a photo card sits on an almost invisible black fade (transparent at the top, about
+     25% at the very bottom) so the photo shows through. Contrast comes from the text's own soft multi-layer shadow, which
+     darkens the pixels right around each letter: without it white text on a light part of a photo fails 4.5:1. Measured
+     2026-12-02 on all 392 card texts (390 and 1440): the median contrast around the letters is at least 5.3:1. */
+  --tile-scrim: linear-gradient(to top, rgb(0 0 0 / 0.25) 0%, rgb(0 0 0 / 0.12) 55%, transparent 100%);
+  --tile-text-shadow: 0 1px 2px rgb(0 0 0 / 0.8), 0 0 3px rgb(0 0 0 / 0.7), 0 0 8px rgb(0 0 0 / 0.6), 0 0 16px rgb(0 0 0 / 0.5);
+  /* The same shadow for the small icons on the photo (an <svg> takes no text-shadow). */
+  --tile-icon-shadow: drop-shadow(0 1px 2px rgb(0 0 0 / 0.8)) drop-shadow(0 0 4px rgb(0 0 0 / 0.6));
   --shadow-button: 0 3px 12px #01325026;
   --shadow-card: 0 8px 24px #0132501f;
   --shadow-panel: 0 12px 24px #01325033;

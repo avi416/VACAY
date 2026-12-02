@@ -32,7 +32,10 @@ const listed = <T extends object>(items: readonly T[], idOf?: (item: T, index: n
   items.map((item, order) => ({ ...(idOf ? { id: idOf(item, order) } : {}), ...item, order, visible: true }) as T & { id: string; order: number; visible: boolean });
 
 const vacationDialogs: Record<string, typeof city> = { city, beach, ski, couple, family, event };
-const citySlug: Record<string, string> = { "ברצלונה": "barcelona", "רומא": "rome", "מיאמי": "miami", "סינגפור": "singapore", "ונקובר": "vancouver" };
+const citySlug: Record<string, string> = {
+  "ברצלונה": "barcelona", "רומא": "rome", "מיאמי": "miami", "סינגפור": "singapore", "ונקובר": "vancouver",
+  "אתונה (פיראוס)": "athens", "אורלנדו (פורט קנברל)": "orlando", "סיאטל": "seattle",
+};
 
 // The small in-code tile images are not carried where a hires mapping exists (E4-04b): the page shows the mapped
 // photo, and an image the owner sets on the item wins over it (withPhotos).
@@ -119,9 +122,9 @@ export const defaults: ContentMap = {
     routes: listed(cruiseRoutes.tiles.map(({ id, title, text }) => ({ id, title, text: required(text, `route ${id} text`), image: required(routePhotos[id], `route ${id}`), topic: title }))),
     tips: listed(cruiseTips.items, (_, i) => `tip-${i + 1}`),
     companies: listed(
-      cruiseCompanies.links.map(({ label, href, logo }) => ({ id: label.toLowerCase().replace(/ /g, "-"), name: label, url: href, ...(logo ? { logo } : {}) })),
+      cruiseCompanies.links.map(({ label, href, logo, description }) => ({ id: label.toLowerCase().replace(/ /g, "-"), name: label, url: href, ...(logo ? { logo } : {}), ...(description ? { description } : {}) })),
     ),
-    alreadyAbroad: { text: alreadyAbroad.text, cities: listed(alreadyAbroad.chips.map(({ label }) => ({ id: required(citySlug[label], label), name: label }))) },
+    alreadyAbroad: { text: alreadyAbroad.text, cities: listed(alreadyAbroad.cities.map((name) => ({ id: required(citySlug[name], name), name }))) },
     futureCruises: listed(futureCruises.items, (_, i) => `future-${i + 1}`),
   },
   places: listed([
