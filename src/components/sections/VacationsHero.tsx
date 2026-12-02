@@ -52,7 +52,8 @@ export function VacationsHero({
               <Image src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} sizes="100vw" loading="eager" fetchPriority="high" className={styles.photo} style={{ maxInlineSize: frameWidth([photo]) }} />
             </div>
           )}
-          <div className={home.copy}>
+          {/* Owner 2026-12-02: over the video there is no blue haze behind the heading; the text keeps a stronger shadow. */}
+          <div className={video ? `${home.copy} ${styles.plain}` : home.copy}>
             <h1 id={id} className={home.headline}>{title}</h1>
             {intro ? <p className={home.sub}>{intro}</p> : null}
           </div>

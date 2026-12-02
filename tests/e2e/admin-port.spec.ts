@@ -324,7 +324,7 @@ test("cruises hero video: the server refuses a file that is not a video or is to
   await expect(status).toHaveText(/^האתר מעודכן\. פורסם לאחרונה ב־\d/, { timeout: 30_000 });
 });
 
-test("cruises hero video on the site: plays silently in a loop over its poster, and the pause button works", async ({ page }) => {
+test("cruises hero video on the site: plays silently in a loop over its poster, and the pause button works", async ({ page }, testInfo) => {
   test.setTimeout(180_000);
   await page.goto("/cruises");
   const video = heroVideo(page);
@@ -343,6 +343,16 @@ test("cruises hero video on the site: plays silently in a loop over its poster, 
   const [photoBox, videoBox] = [(await posterImage.boundingBox())!, (await video.boundingBox())!];
   for (const key of ["x", "y", "width", "height"] as const) expect(Math.abs(photoBox[key] - videoBox[key])).toBeLessThan(1.5);
   expect(await video.evaluate((el) => getComputedStyle(el).objectFit)).toBe("cover");
+  // Owner 2026-12-02: on a wide screen the video fills the whole frame (it used to stop at the poster file's width,
+  // with empty bands beside it), and it has started by itself.
+  await page.setViewportSize({ width: 1905, height: 914 });
+  const fill = await video.evaluate((el) => {
+    const [own, stage] = [el.getBoundingClientRect(), el.parentElement!.parentElement!.getBoundingClientRect()];
+    return { video: Math.round(own.width), stage: Math.round(stage.width) };
+  });
+  expect(fill.video).toBe(fill.stage);
+  expect(fill.video).toBeGreaterThan(1800);
+  await page.setViewportSize(testInfo.project.use.viewport!);
   // A loop: still playing after more than its own length (2 seconds).
   await page.waitForTimeout(Math.ceil(first.duration * 1000) + 800);
   expect((await state()).playing).toBe(true);

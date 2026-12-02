@@ -62,8 +62,12 @@ test("every <Image> in the UI is capped at its natural width", () => {
     // .tilePhoto) fill a fixed 3:4 frame of at most ~15rem with object-fit: cover, so the frame, not the photo's width,
     // sets the size; a cap would leave the frame half-empty (dialog.test pins "never capped"). The crop is checked below.
     .filter(([tag]) => !(file === "src/components/sections/DialogItems.tsx" && /className=\{styles\.tilePhoto\}/.test(tag)))
+    // updated 2026-12-02 (owner): the hero video's poster fills the stage like the video over it (object-fit: cover):
+    // an uploaded poster is at most 1600px wide, and the cap left empty bands beside the video on a wide screen.
+    .filter(([tag]) => !(file === "src/components/sections/HeroVideo.tsx" && /className=\{styles\.photo\}/.test(tag)))
     .map(([tag]) => `${file}: ${tag.slice(0, 80)}`));
   assert.deepEqual(uncapped, []);
+  assert.match(read("src/components/sections/vacations-hero.module.css"), /\.photo \{[^}]*object-fit: cover;/, "the exempt poster really crops");
   assert.match(read("src/components/sections/dialog-cards.module.css"), /\.tilePhoto \{[^}]*object-fit: cover;/, "the exempt frame really crops");
   assert.match(read("src/components/ui/HeroSlider.tsx"), /style=\{\{ maxInlineSize: width \}\}/);
   // PageHero caps the frame at the shown width: the natural width, or the 2/1 crop min(w, h x 2) of M4 (never wider).
