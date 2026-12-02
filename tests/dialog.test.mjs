@@ -130,7 +130,7 @@ test("TC-E1-501 (jsdom): a dialog tile opens a dialog named by an h3 while its d
     assert.equal(loaded.tagName, "H3");
     assert.notEqual(loaded.textContent, "", "the loaded title names the dialog");
     // updated 2026-12-01 (E5b): the cards are photo-card buttons in ul > li; the details open on click.
-    assert.equal(dialog.querySelectorAll("ul > li > button[data-item]").length, 13);
+    assert.equal(dialog.querySelectorAll("ul > li > button[data-item]").length, 11); // updated 2026-12-02 (client update): the client's 11 cities
     // updated 2026-12-01 (E6 a11y, WCAG 2.5.3): a card's name is its visible title and text, in that order.
     const named = [...dialog.querySelectorAll("button[data-item]")].map((card) => {
       const parts = card.getAttribute("aria-labelledby").split(" ").map((id) => card.querySelector(`[id="${id}"]`));
@@ -395,7 +395,8 @@ test("sheet design: quiet bar, section-size dark heading, photo destination tile
   const cards = readFileSync("src/components/sections/dialog-cards.module.css", "utf8");
   assert.match(cards, /\.media \{[^}]*border: 1px solid var\(--color-edge\);[^}]*border-radius: var\(--radius-card\);/, "tile edge and corners");
   // updated 2026-12-01 (E5b): the white name and text sit on the fade of the grid's photo card (.tileBody).
-  assert.match(cards, /\.tileBody \{[^}]*position: absolute;[^}]*linear-gradient\(to top, color-mix\(in srgb, var\(--color-cream\) 70%[^}]*color: var\(--color-white\);/, "white name on the dark fade");
+  // updated 2026-12-02 (client update): the soft --tile-scrim instead of the deep-blue fade, and the text's own shadow.
+  assert.match(cards, /\.tileBody \{[^}]*position: absolute;[^}]*background: var\(--tile-scrim\);[^}]*color: var\(--color-white\);[^}]*text-shadow: var\(--tile-text-shadow\);/, "white name with its own shadow on the soft scrim");
 });
 
 /** E5b: render /vacations tiles, open one dialog and wait for its data. */

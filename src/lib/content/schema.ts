@@ -281,7 +281,7 @@ function collections(options: ValidateOptions): Record<ContentKey, Check> {
     cruiseExtras: obj({
       routes: arr(listItem({ title, text, image, topic: title }), 0),
       tips: arr(listItem({ title, text }), 0),
-      companies: arr(listItem({ name: title, url }, { logo }), 0),
+      companies: arr(listItem({ name: title, url }, { logo, description: text }), 0),
       alreadyAbroad: obj({ text, cities: arr(listItem({ name: title }), 0) }),
       futureCruises: arr(listItem({ title, text, link: obj({ label: title, href }) }), 0),
     }),
@@ -310,6 +310,9 @@ function pages(image: Check): Record<"homePage" | "vacationsPage" | "cruisesPage
       whyAction: title,
       faqTitle: title,
       benefits: visibleList(listItem({ icon, text }), BENEFITS_MAX),
+    }, {
+      // Client update 2026-12-02. Optional, so a document stored before it stays valid.
+      tripServices: obj({ title, tiles: visibleList(listItem({ title, type, topic: title }, { text, image, dialogTitle: title, dialogText: text })) }, { intro: text }),
     }),
     vacationsPage: obj({ hero, headings: headings(["categories", "israel", "regions", "inspiration", "testimonials"]), dialogNotice: text, cta }),
     cruisesPage: obj({

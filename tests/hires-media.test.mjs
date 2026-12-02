@@ -62,7 +62,8 @@ test("the mapping is the spec's (v2.3 IMG-HIRES rules 1–4)", () => {
     boutique: "cards/owner/inspiration-boutique.webp", nature: "cards/owner/inspiration-nature.webp", "city-night": "cards/owner/inspiration-city-night.webp",
     "cruise-city": "cards/owner/inspiration-cruise-city.webp", islands: "vacation/beach/beach-greece.webp", winter: "cards/owner/inspiration-winter.webp",
   });
-  assert.deepEqual(ids(hires.routePhotos), Object.fromEntries(["mediterranean", "greek-islands", "caribbean", "southeast-asia", "hawaii"].map((id) => [id, `cards/owner/route-${id}.webp`])));
+  // updated 2026-12-02 (client update): four routes, without Hawaii.
+  assert.deepEqual(ids(hires.routePhotos), Object.fromEntries(["mediterranean", "greek-islands", "caribbean", "southeast-asia"].map((id) => [id, `cards/owner/route-${id}.webp`])));
   // updated 2026-11-30: E4-04, withPhotos never throws; an unmapped tile keeps its own image, else the placeholder.
   assert.equal(hires.withPhotos([{ id: "nope", title: "x" }], {})[0].image, hires.placeholderPhoto);
 });

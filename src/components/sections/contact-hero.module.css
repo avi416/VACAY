@@ -36,7 +36,8 @@
 .root .cut :focus-visible { outline-color: var(--color-mist); }
 
 /* The details card is a home world card (home .world/.panel/.title/.action/.photo): the title, the phone and the pill sit
-   in the bottom ~30% on the deep-blue fade (>= 80%: white >= 7:1 on any photo). The list stays for screen readers only. */
+   in the bottom ~30%. Client update 2026-12-02: on the almost invisible --tile-scrim of the home cards, the white title,
+   phone and icons readable through their own soft shadow. The list stays for screen readers only. */
 /* Owner 2026-12-01: no white fade at the top of this card (the home world cards keep theirs); the bottom navy fade
    carries the text. Bottom-aligned: the title, the phone (icon + number), the WhatsApp pill, then the social icons. */
 .root .detail::after { content: none; }
@@ -47,8 +48,10 @@
 .root .detail a { position: relative; }
 .root .detail aside > a::after { content: ""; position: absolute; inset-block: min(0px, calc((1em * 1.4 - 44px) / 2)); inset-inline: 0; }
 .root .detail :focus-visible { outline: 2px solid var(--color-on-cream); outline-offset: 2px; }
-/* The social row: white icons on the navy fade, 44px circles (SocialLinks); 2px so the focus ring stays inside the clip. */
-.root .detail aside > ul:last-child { color: var(--color-on-cream); }
+/* The social row: white icons on the photo, 44px circles (SocialLinks); 2px so the focus ring stays inside the clip. */
+.root .detail aside > ul:last-child { color: var(--color-on-cream); filter: var(--tile-icon-shadow); }
+.root .detail a[href^="tel:"] { text-shadow: var(--tile-text-shadow); }
+.root .detail a[href^="tel:"] svg { filter: var(--tile-icon-shadow); }
 .root .detail aside > ul:last-child :focus-visible { outline-offset: -2px; }
 
 /* From 52em the stage keeps the home minimum and never outgrows it: the content is compact. Every form field stays; only

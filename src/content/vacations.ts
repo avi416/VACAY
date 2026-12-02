@@ -1,11 +1,17 @@
 // `/vacations` content, verbatim from the client demo (#vacations). Dialog data: `dialogs/vacation-*.ts`, `dialogs/countries.ts`.
-import { contactHref, images, quizLabel, type CtaContent, type DialogId, type PageHeroContent, type Tile } from "./shared";
+import { contactHref, images, quizLabel, type CtaContent, type DialogId, type ImageRef, type PageHeroContent, type Tile } from "./shared";
 
 export const vacationsHero: PageHeroContent = {
   title: "חופשות בארץ ובעולם",
   intro: "יעדים חלומיים וחוויות בלתי נשכחות",
   // Owner photo 2026-12-01 (decorative under the h1).
   image: { src: "/images/hero/vacations-owner.webp", alt: "", width: 1831, height: 859 },
+};
+
+/** The "יפן" card of the opening rotation. Client update 2026-12-02: Tokyo left the city dialog, this card still shows its photo. */
+export const heroJapanPhoto: ImageRef = {
+  src: "/images/vacation/city/japan.webp", alt: "יפן · טוקיו", width: 960, height: 686,
+  credit: { author: "Akonnchiroll", license: "CC0 1.0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/deed.en", sourceUrl: "https://commons.wikimedia.org/wiki/File:Sensoji_2023.jpg" },
 };
 
 export const vacationCategories = ["city", "beach", "ski", "couple", "family", "event"] as const;

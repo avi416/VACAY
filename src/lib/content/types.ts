@@ -70,8 +70,8 @@ export type ContentMap = {
     /** `topic`: the /contact topic the route card prefills. */
     routes: Item<{ title: string; text: string; image: ImageRef; topic: string }>[];
     tips: Item<{ title: string; text: string }>[];
-    /** No `logo` = the card shows the name. */
-    companies: Item<{ name: string; url: string; logo?: ImageRef }>[];
+    /** No `logo` = the card shows the name. `description` (client update 2026-12-02): a short text under the logo. */
+    companies: Item<{ name: string; url: string; logo?: ImageRef; description?: string }>[];
     alreadyAbroad: { text: string; cities: Item<{ name: string }>[] };
     /** `link.href`: https or an internal path. */
     futureCruises: Item<{ title: string; text: string; link: { label: string; href: string } }>[];

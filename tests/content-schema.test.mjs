@@ -26,10 +26,10 @@ test("the mapping covers every current item", () => {
   assert.equal(mapped.israelVacations.length, 6);
   assert.equal(mapped.home.hero.images.length, 6);
   assert.equal(mapped.home.faq.length, 6);
-  assert.equal(mapped.cruiseExtras.routes.length, 5);
+  assert.equal(mapped.cruiseExtras.routes.length, 4); // updated 2026-12-02 (client update): without Hawaii
   assert.equal(mapped.cruiseExtras.tips.length, 6);
   assert.equal(mapped.cruiseExtras.companies.length, 8);
-  assert.equal(mapped.cruiseExtras.alreadyAbroad.cities.length, 5);
+  assert.equal(mapped.cruiseExtras.alreadyAbroad.cities.length, 8); // updated 2026-12-02 (client update): +3 cities
   assert.equal(mapped.cruiseExtras.futureCruises.length, 2);
   assert.ok(!JSON.stringify(mapped).includes("data:"), "no data: URL in managed content");
   for (const list of [mapped.vacationCategories, mapped.israelVacations, mapped.cruiseCategories, mapped.places]) {

@@ -160,6 +160,27 @@ export function HomePagePanel() {
           )}
         />
       </Group>
+      <Group title="כל מה שצריך לחופשה" where="/#trip-services-title">
+        <HeadingFields path={[...HOME, "tripServices"]} />
+        <ListEditor
+          path={[...HOME, "tripServices", "tiles"]} heading="אריחי השירותים" noun="אריח" addLabel="הוספת אריח" minVisible={1} min={1}
+          title={(item) => str(item.title)}
+          make={() => ({ ...listed("trip"), title: "", type: contactTypes[0], topic: "" })}
+          fields={(p) => (
+            <>
+              <TextField path={[...p, "title"]} label="כותרת" />
+              <TextField path={[...p, "text"]} label="שורת הסבר" optional />
+              <TopicFields path={p} />
+              <ImageField path={[...p, "image"]} label="תמונה" optional />
+              <TextField
+                path={[...p, "dialogTitle"]} label="כותרת בחלון" optional
+                hint="כשיש גם כותרת וגם טקסט, לחיצה על האריח פותחת חלון איתם ועם הכפתור 'בקשו הצעה מותאמת'. כשהם ריקים, האריח מוביל ישר לטופס."
+              />
+              <TextField path={[...p, "dialogText"]} label="טקסט בחלון" multiline optional />
+            </>
+          )}
+        />
+      </Group>
       <Group title="תמונת 'מי אנחנו'" where="/#about">
         <ImageField path={[...HOME, "aboutImage"]} label="התמונה ליד הטקסט" />
       </Group>

@@ -3,7 +3,10 @@
 export type Credit = { author: string; license: string; licenseUrl?: string; sourceUrl?: string };
 export type ImageRef = { src: string; alt: string; width: number; height: number; credit?: Credit };
 
-export type DialogId = `vacation-${string}` | `country-${string}` | `cruise-${string}` | `region-${string}`;
+export type DialogId = `vacation-${string}` | `country-${string}` | `cruise-${string}` | `region-${string}` | `service-${string}`;
+
+/** A home service window (client update 2026-12-02): its own title and text; `href` is where its button leads (/contact prefilled). */
+export type ServiceDialog = { title: string; text: string; href: string };
 
 /** `href` xor `dialog`. */
 export type Tile = { id: string; title: string; text?: string; image: ImageRef; href?: string; dialog?: DialogId };
@@ -78,6 +81,7 @@ export const dialogCopy = {
   tripCta: "להצעה בוואטסאפ",
   shipCta: "להצעה לקרוז הזה בוואטסאפ",
   placeCta: "להצעה אישית בוואטסאפ",
+  serviceCta: "בקשו הצעה מותאמת",
   shipOfficial: "מידע רשמי מחברת השייט",
   photoLicense: "רישיון התמונה",
   seasonsTitle: "יעדים, עונות ונמלי יציאה",

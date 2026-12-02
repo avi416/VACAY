@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { ExternalLink, whatsappRequestHref } from "@/components/sections/TripCard";
 import { useWhatsapp } from "@/components/sections/WhatsappSettings";
@@ -18,6 +19,8 @@ type Props = {
   labelledBy: string;
   /** The dialog's name in the sticky bar (design-spec v2.2 M7). */
   name?: string;
+  /** The bottom bar's button, in place of the WhatsApp one: an internal link (the home service windows lead to /contact). */
+  action?: { label: string; href: string };
   children: ReactNode;
 };
 
@@ -40,7 +43,7 @@ function focusHeading(dialog: HTMLDialogElement, id: string): void {
  * fixed action bar. Adds backdrop click, scroll lock and focus return to the opener; the content stays mounted until
  * the exit transition ends.
  */
-export function TripDialog({ open, onClose, labelledBy, name, children }: Props) {
+export function TripDialog({ open, onClose, labelledBy, name, action, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const downTarget = useRef<EventTarget | null>(null);
   const wa = useWhatsapp();
@@ -122,7 +125,11 @@ export function TripDialog({ open, onClose, labelledBy, name, children }: Props)
           </button>
         </div>
       <div className={styles.body} data-dialog-scroll>{mounted ? children : null}</div>
-      {mounted && cta ? (
+      {mounted && action ? (
+        <div className={styles.cta}>
+          <Link href={action.href} className={buttonClass("primary", styles.ctaLink)}>{action.label}</Link>
+        </div>
+      ) : mounted && cta ? (
         <div className={styles.cta}>
           <ExternalLink href={cta.href} className={buttonClass("primary", styles.ctaLink)}>{cta.label}</ExternalLink>
         </div>

@@ -7,7 +7,7 @@ import { ChipList } from "@/components/ui/ChipList";
 import type { HeadingLevel, TileVariant } from "@/components/ui/TileCard";
 import { TripDialog } from "@/components/ui/TripDialog";
 import { DialogDataView, useDialogData } from "@/components/ui/useDialogData";
-import { dialogCopy, type CruiseDialog, type DialogId, type ImageRef, type PlaceDialog, type Tile, type TripCardData, type VacationDialog } from "@/content/shared";
+import { dialogCopy, type CruiseDialog, type DialogId, type ImageRef, type PlaceDialog, type ServiceDialog, type Tile, type TripCardData, type VacationDialog } from "@/content/shared";
 import type { DialogEntry, DialogGroup } from "@/lib/content/types";
 import { dialogFromHash, setDialogHash } from "@/lib/dialog-hash";
 import { lead } from "@/lib/styles";
@@ -30,7 +30,9 @@ export type DialogCopy = { vacationNotice?: string; seasonsTitle?: string; cruis
 export type DialogContent =
   | { kind: "vacation"; data: VacationDialog | ManagedDialogView }
   | { kind: "cruise"; data: CruiseDialog }
-  | { kind: "place"; data: PlaceDialog };
+  | { kind: "place"; data: PlaceDialog }
+  // Client update 2026-12-02: always inline (`contents`), never a lazy chunk.
+  | { kind: "service"; data: ServiceDialog };
 
 /** One chunk per vacation category (literal paths, so the bundler splits them). */
 export const vacationModules: Record<string, () => Promise<{ dialog: VacationDialog }>> = {
@@ -189,8 +191,19 @@ function PlaceBody({ dialog, label, titleId }: { dialog: PlaceDialog; label: str
   );
 }
 
+/** A home service window: its title and text. Its button ("בקשו הצעה מותאמת") is the dialog's bottom bar (DialogHost). */
+function ServiceBody({ dialog, titleId }: { dialog: ServiceDialog; titleId: string }) {
+  return (
+    <>
+      <h3 id={titleId} className={titleClass}>{dialog.title}</h3>
+      <p className="max-w-[65ch]">{dialog.text}</p>
+    </>
+  );
+}
+
 export function DialogBody({ content, label, titleId, copy }: { content: DialogContent; label: string; titleId: string; copy?: DialogCopy }): ReactNode {
   const lines = { ...dialogCopy, ...copy };
+  if (content.kind === "service") return <ServiceBody dialog={content.data} titleId={titleId} />;
   if (content.kind === "vacation") return <VacationBody dialog={content.data} titleId={titleId} notice={lines.vacationNotice} />;
   if (content.kind === "cruise") return <CruiseBody dialog={content.data} title={label} titleId={titleId} copy={lines} />;
   return <PlaceBody dialog={content.data} label={label} titleId={titleId} />;
@@ -207,8 +220,11 @@ function DialogHost({ opened, onClose, contents, copy }: { opened: Opened | null
   const shown = opened ?? last;
   // E4-04: a managed (edited) dialog body comes inline from the page; the others keep their lazy chunk.
   const state = useDialogData(shown?.id ?? null, (id) => (contents && Object.hasOwn(contents, id) ? Promise.resolve(contents[id]) : loadDialog(id)));
+  // A service window comes inline, so its button is known at once (no WhatsApp bar flashing first).
+  const inline = shown && contents && Object.hasOwn(contents, shown.id) ? contents[shown.id] : null;
+  const action = inline?.kind === "service" ? { label: dialogCopy.serviceCta, href: inline.data.href } : undefined;
   return (
-    <TripDialog open={opened !== null} onClose={onClose} labelledBy={titleId} name={shown?.label}>
+    <TripDialog open={opened !== null} onClose={onClose} labelledBy={titleId} name={shown?.label} action={action}>
       {shown ? (
         <div className={`grid gap-m ${cards.frame}`}>
           {state.status === "ready" ? null : <h3 id={titleId} className={titleClass}>{shown.label}</h3>}

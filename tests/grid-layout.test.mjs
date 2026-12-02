@@ -223,7 +223,7 @@ test("REV-2 / E6: TileGrid renders any count in every variant: none renders noth
   }
 });
 
-test("photo cubes: a white title (and text) sits on a >= 70% blue fade, with or without text", () => {
+test("photo cubes: a white title (and text) sits on the soft scrim with its own shadow, with or without text", () => {
   const { homeExplore } = load("src/content/home.ts");
   const { vacationTiles } = load("src/content/vacations.ts");
   const hires = load("src/lib/hires-media.ts");
@@ -244,19 +244,16 @@ test("photo cubes: a white title (and text) sits on a >= 70% blue fade, with or 
   const body = css.match(/\.overlay \.body \{([^}]*)\}/)[1];
   assert.match(body, /position: absolute;/);
   assert.match(body, /inset-block-end: 0;/);
-  // >= 70% deep blue under the white text (exact-match-delta §3, 5.29:1 over a white pixel), never white on a milky fade.
-  // updated 2026-12-01: owner - tile text scales with the card: the fade height is --tile-fade (cqi), the text starts where the solid 70% starts.
-  assert.match(body, /linear-gradient\(to top, color-mix\(in srgb, var\(--color-cream\) 70%, transparent\) 0, color-mix\(in srgb, var\(--color-cream\) 70%, transparent\) calc\(100% - var\(--tile-fade\)\), transparent 100%\)/);
+  // updated 2026-12-02 (client update): no deep-blue fade under the text any more (it hid the photos). The almost
+  // invisible --tile-scrim, and the white text carries its own soft shadow (tests/tile-scrim.test.mjs: the tokens).
+  assert.match(body, /background: var\(--tile-scrim\);/);
+  assert.match(body, /text-shadow: var\(--tile-text-shadow\);/);
+  assert.doesNotMatch(body, /var\(--color-cream\) 70%/, "no deep-blue fade under the text");
   assert.match(body, /padding: var\(--tile-fade\) /, "the text block starts below the transparent ramp");
   // updated 2026-12-01: owner - tile text scales with the card (a cqi font-size precedes the colour).
   assert.match(css, /\.overlay \.title \{[^}]*color: var\(--color-white\); \}/);
   assert.match(css, /\.overlay \.text \{[^}]*color: var\(--color-white\); \}/);
-  assert.match(globals, /--color-cream: #013250;/, "cream is the deep blue of the fade");
-  // 70% #013250 over white: the worst pixel under the text.
-  const lin = (c) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-  const mix = [0x01, 0x32, 0x50].map((c) => 0.7 * c + 0.3 * 255);
-  const L = 0.2126 * lin(mix[0]) + 0.7152 * lin(mix[1]) + 0.0722 * lin(mix[2]);
-  assert.ok(1.05 / (L + 0.05) >= 4.5, `white on the worst fade pixel: ${(1.05 / (L + 0.05)).toFixed(2)}`);
+  assert.match(css, /\.overlay \.arrow \{ filter: var\(--tile-icon-shadow\); \}/, "the arrow icon gets the same shadow");
   assert.match(css, /\.overlay \.photo \{ block-size: 100%; \}/, "the photo fills a 2 × 2 bento tile");
   assert.doesNotMatch(css, /backdrop-filter/);
 });

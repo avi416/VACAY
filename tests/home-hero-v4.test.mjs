@@ -48,7 +48,9 @@ test("built home: the cut holds exactly two world cards, each one link with a lo
   assert.match(rule(heroCss, ".panel"), /box-shadow:\s*inset 0 0 0 max\(1px, calc\(0\.1 \* var\(--u\)\)\) var\(--color-edge\)/, "owner: a thin turquoise frame");
   assert.match(rule(heroCss, ".photo"), /position:\s*absolute;[^}]*inset:\s*0;[^}]*object-fit:\s*cover/, "owner: the photo fills the card");
   assert.match(heroCss, /\.world::after \{\s*background: linear-gradient\(to bottom,\s*color-mix\(in srgb, var\(--color-ground\) 92%, transparent\) 0%,\s*color-mix\(in srgb, var\(--color-ground\) 85%/, "owner: the logo on top, on a light fade");
-  assert.match(rule(heroCss, ".world::before"), /var\(--color-cream\) 42%, transparent\) 26%/, "owner 2026-11-30: a lighter fade at the bottom");
+  // updated 2026-12-02 (client update): the almost invisible --tile-scrim over the bottom half, the title with its own shadow.
+  assert.match(rule(heroCss, ".world::before"), /inset-block-start:\s*50%;\s*background:\s*var\(--tile-scrim\)/, "client: a soft fade at the bottom only");
+  assert.match(rule(heroCss, ".world .title"), /text-shadow:\s*var\(--tile-text-shadow\)/);
   assert.match(rule(heroCss, ".logo"), /margin-block-end:\s*auto/);
   assert.doesNotMatch(rule(heroCss, ".logo"), /background/);
   assert.match(heroCss, /padding-block: var\(--hero-pad\) 0;/, "the cards reach the hero's bottom line");

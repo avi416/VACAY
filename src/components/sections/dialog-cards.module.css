@@ -49,7 +49,8 @@
     block-size: 100%;
     object-fit: cover;
   }
-  /* White title and one-line text on the tiles' deep-blue fade (>= 70% under the text: 5.29:1 over a white pixel). */
+  /* White title and one-line text on the photo. Client update 2026-12-02: the almost invisible --tile-scrim instead of
+     the deep-blue fade; the text's own soft shadow (--tile-text-shadow) keeps it readable on a light photo. */
   .tileBody {
     position: absolute;
     inset-inline: 0;
@@ -57,9 +58,11 @@
     display: grid;
     gap: var(--space-3xs);
     padding: var(--space-l) var(--space-s) var(--space-s);
-    background: linear-gradient(to top, color-mix(in srgb, var(--color-cream) 70%, transparent) 0, color-mix(in srgb, var(--color-cream) 70%, transparent) calc(100% - var(--space-l)), transparent 100%);
+    background: var(--tile-scrim);
     color: var(--color-white);
+    text-shadow: var(--tile-text-shadow);
   }
+  .tileArrow { filter: var(--tile-icon-shadow); }
   .tileHead {
     display: flex;
     align-items: center;

@@ -52,6 +52,8 @@
   scroll-padding-inline: var(--space-2xs);
 }
 .row > li { aspect-ratio: 3 / 4; scroll-snap-align: start; }
+/* Text under the photo (client update 2026-12-02): the photo keeps 3:4 inside the card (tile-card .figure), the card grows with its text. */
+.row.captioned > li { aspect-ratio: auto; }
 /* Owner: the corners of the hero world cards (.world: --hero-inner; below 52em that is --radius-card - --cube-pad). */
 .row > li > article { border-radius: var(--radius-inner); }
 @container tiles (min-width: 60rem) {

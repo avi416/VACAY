@@ -40,9 +40,10 @@ function collect(value, images = [], strings = []) {
 }
 const { images, strings } = collect(everything);
 
-test("vacation dialogs: 6 categories, 76 cards (13/14/18/12/13/6), ski grouped into 9 countries", () => {
-  assert.deepEqual(categories.map((c) => vacations[c].cards.length), [13, 14, 18, 12, 13, 6]);
-  assert.equal(categories.reduce((n, c) => n + vacations[c].cards.length, 0), 76);
+// updated 2026-12-02 (client update): the city dialog is the client's 11 destinations (London and Tokyo are out); Maldives and Bali left the beach and couples dialogs.
+test("vacation dialogs: 6 categories, 70 cards (11/12/18/10/13/6), ski grouped into 9 countries", () => {
+  assert.deepEqual(categories.map((c) => vacations[c].cards.length), [11, 12, 18, 10, 13, 6]);
+  assert.equal(categories.reduce((n, c) => n + vacations[c].cards.length, 0), 70);
   for (const c of categories) {
     assert.equal(vacations[c].id, `vacation-${c}`);
     assert.ok(vacations[c].title && vacations[c].intro && vacations[c].request, c);
@@ -97,13 +98,15 @@ test("every image under public/images/{hero,cards,countries,ships,vacation} is a
   const walk = (dir) => { for (const e of readdirSync(dir, { withFileTypes: true })) { if (e.isDirectory()) walk(join(dir, e.name)); else files.push(join(dir, e.name)); } };
   // E9-B: the cleanup can empty a whole folder (git keeps no empty folder), so a missing one counts as no files.
   for (const group of ["hero", "cards", "countries", "ships", "vacation"]) if (existsSync(join("public/images", group))) walk(join("public/images", group));
+  // updated 2026-12-02 (client update): +1, the new Paris photo (vacation/city/paris-sunset.webp).
+  // updated 2026-12-02 (client update): -1, the Hawaii route photo (cards/owner/route-hawaii.webp) left with its route.
   assert.equal(files.length, 190 - removedImages.filter((src) => /^\/images\/(hero|cards|countries|ships|vacation)\//.test(src)).length); // updated 2026-12-01: +6 owner trip-service tiles (cards/owner/service-*.webp); +6 right-place dialog photos (cards/rome, kyoto, capetown, fjord-norway, tokyo-night -portrait.webp, countries/florida-portrait.webp) replace wrong-place owner reuse; dialog photos: 5 countries/*.webp replaced by *-portrait.webp, 6 unreferenced cards/*.webp removed (regions use owner photos); owner photo set (+36 cards/owner/*.webp, +2 hero/*-owner.webp); +6 owner home-slide-1..6.webp (2026-11-30, the former slides stay for /contact and /vacations); +ships/world-cruise.webp (owner-picked world photo); cards/islands.webp removed: unreferenced (FIN-3); 5 owner-picked home-*.webp replace the 3 hero-v3 ones; unused hero-paris.webp deleted
   for (const file of files) { assert.match(file.replaceAll("\\", "/"), /^public\/images\/[a-z0-9/-]+\.webp$/); imageSize(file); }
 });
 
 test("every Wikimedia photo carries a credit with an author", () => {
   const wikimedia = [...categories.flatMap((c) => vacations[c].cards.map((card) => card.image)), ...ships.map((s) => s.image)];
-  assert.equal(wikimedia.length, 99);
+  assert.equal(wikimedia.length, 93); // updated 2026-12-02 (client update): 99 without London, Tokyo, and Maldives and Bali (twice)
   for (const img of wikimedia) {
     assert.ok(img.credit?.author, `${img.src}: credit.author`);
     assert.equal(typeof img.credit.license, "string");
@@ -121,12 +124,16 @@ test("every URL is https and no string carries HTML", () => {
 });
 
 test("cruise links and chips match the demo", () => {
-  const { alreadyAbroad, futureCruises, cruiseCompanies } = load("src/content/cruises.ts");
-  assert.deepEqual(alreadyAbroad.chips.map((c) => new URLSearchParams(c.href.split("?")[1]).get("topic")), ["ברצלונה", "רומא", "מיאמי", "סינגפור", "ונקובר"]);
-  assert.ok(alreadyAbroad.chips.every((c) => new URLSearchParams(c.href.split("?")[1]).get("type") === "קרוז בשילוב טיול קיים"));
+  const { abroadMessage, alreadyAbroad, futureCruises, cruiseCompanies } = load("src/content/cruises.ts");
+  // updated 2026-12-02 (client update): eight cities in her order; each opens WhatsApp with a message (the city without its port).
+  assert.deepEqual(alreadyAbroad.cities, ["ברצלונה", "רומא", "מיאמי", "סינגפור", "ונקובר", "אתונה (פיראוס)", "אורלנדו (פורט קנברל)", "סיאטל"]);
+  assert.equal(abroadMessage("ברצלונה"), "היי, נהיה בברצלונה ונשמח לבדוק שילוב של קרוז בטיול");
+  assert.equal(abroadMessage("אתונה (פיראוס)"), "היי, נהיה באתונה ונשמח לבדוק שילוב של קרוז בטיול");
+  assert.equal(abroadMessage("אורלנדו (פורט קנברל)"), "היי, נהיה באורלנדו ונשמח לבדוק שילוב של קרוז בטיול");
   assert.equal(futureCruises.items.length, 2);
   assert.ok(futureCruises.items.every((i) => i.link.href.startsWith("https://www.princess.com/news/")));
   assert.equal(cruiseCompanies.links.length, 8);
+  assert.ok(cruiseCompanies.links.every((line) => line.description && line.description.length > 80), "client update 2026-12-02: a description per line");
 });
 
 test("about page: map and panorama alt text", () => {

@@ -12,13 +12,15 @@ const load = createLoader({
   "next/link": { __esModule: true, default: ({ href, ...props }) => createElement("a", { ...props, href: String(href) }) },
 });
 const hires = load("src/lib/hires-media.ts");
-const { cruisesHero, cruiseTiles, cruiseRoutes, cruiseTips } = load("src/content/cruises.ts");
+const { alreadyAbroad, cruisesHero, cruiseTiles, cruiseRoutes, cruiseTips } = load("src/content/cruises.ts");
 const { ships } = load("src/content/dialogs/ships.ts");
 const HTML = ".next/server/app/cruises.html";
 const HERO_SHIPS = ["norwegian-bliss", "scarlet-lady", "celebrity-beyond", "viking-star", "celebrity-ascent", "explora-i"];
 
-test("routes: five tiles to /contact with type קרוז and the region as the topic", () => {
-  assert.equal(cruiseRoutes.tiles.length, 5);
+// updated 2026-12-02 (client update): her four routes in her order (Hawaii is out), each with her text.
+test("routes: four tiles to /contact with type קרוז and the region as the topic", () => {
+  assert.deepEqual(cruiseRoutes.tiles.map((tile) => tile.title), ["הים התיכון", "איי יוון", "הקריביים", "דרום־מזרח אסיה"]);
+  assert.ok(cruiseRoutes.tiles.every((tile) => tile.text.length > 100), "the client's descriptions");
   for (const tile of cruiseRoutes.tiles) {
     const url = new URL(tile.href, "https://x.test");
     assert.equal(url.pathname, "/contact");
@@ -40,12 +42,22 @@ test("every photo on /cruises appears once (hero, hero ships, styles, routes)", 
 test("built /cruises: section order, route links, tips list", { skip: !existsSync(HTML) && "run npm run build first" }, () => {
   const doc = new JSDOM(readFileSync(HTML, "utf8")).window.document;
   const h2s = [...doc.querySelectorAll("main h2")].map((h) => h.textContent.replace(/\s+/g, " ").trim());
-  const order = ["איזה קרוז מתאים לכם?", cruiseRoutes.title, "כבר מטיילים בחו״ל?", "הכירו את חברות השייט", cruiseTips.title];
+  // updated 2026-12-02 (client update): the section's new title comes from the content.
+  const order = ["איזה קרוז מתאים לכם?", cruiseRoutes.title, alreadyAbroad.title, "הכירו את חברות השייט", cruiseTips.title];
   assert.deepEqual(h2s.filter((t) => order.includes(t)), order);
-  assert.ok(h2s.findIndex((t) => t.startsWith("הפלגות עתידיות")) > h2s.indexOf("כבר מטיילים בחו״ל?"));
+  assert.ok(h2s.findIndex((t) => t.startsWith("הפלגות עתידיות")) > h2s.indexOf(alreadyAbroad.title));
   const section = (id) => doc.getElementById(id).closest("section");
   const routes = [...section("routes-title").querySelectorAll("a")];
   assert.deepEqual(routes.map((a) => a.getAttribute("href")), cruiseRoutes.tiles.map((t) => t.href));
+  // Client update 2026-12-02: the title is on the photo, the description under it on the white card (not on the photo).
+  const cards = [...section("routes-title").querySelectorAll("ul > li > article")];
+  assert.equal(cards.length, 4);
+  for (const [index, card] of cards.entries()) {
+    const figure = card.querySelector(":scope > [class*=figure]");
+    assert.ok(figure?.querySelector("img") && figure.querySelector("h3 > a"), "the photo and the title share the figure");
+    assert.equal(figure.querySelector("p"), null, "no description on the photo");
+    assert.equal(card.querySelector(":scope > p[class*=caption]")?.textContent, cruiseRoutes.tiles[index].text);
+  }
   const tips = [...section("tips-title").querySelectorAll("li h3")];
   assert.deepEqual(tips.map((h) => h.textContent), cruiseTips.items.map((i) => i.title));
 });
