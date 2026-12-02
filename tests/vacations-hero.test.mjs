@@ -26,14 +26,15 @@ test("built /vacations: the framed hero, the logo tab cut out, one h1 on the fix
   assert.ok(hero.querySelector("img[fetchpriority='high']"), "the fixed photo");
 });
 
-test("built /vacations: the cut holds one world card with 5+ destination photos, a link and a pause button", { skip: !built && "run npm run build first" }, () => {
+test("built /vacations: the cut holds one world card with 4+ destination photos, a link and a pause button", { skip: !built && "run npm run build first" }, () => {
   const hero = page().querySelector("section[data-framed-hero]");
   const cut = [...hero.querySelectorAll("div")].find((el) => /_cut\b/.test(el.className));
   assert.ok(cut, "the home cut");
   const card = cut.firstElementChild;
   assert.match(card.className, /_world\b/, "the home world-card look");
   const photos = [...card.querySelectorAll("img")];
-  assert.ok(photos.length >= 5, `${photos.length} destination photos`);
+  // updated 2026-12-02 (owner): four cards, after Bali and Japan left the opening rotation.
+  assert.ok(photos.length >= 4, `${photos.length} destination photos`);
   for (const img of photos) assert.ok(img.getAttribute("alt")?.trim(), `${img.getAttribute("src")}: a meaningful alt`);
   assert.equal(photos.filter((img) => img.getAttribute("aria-hidden") !== "true").length, 1, "one photo shown");
   // updated 2026-11-30: /destinations is a redirect now; the card leads to the trip form, as the /cruises card does.

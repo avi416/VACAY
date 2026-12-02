@@ -58,7 +58,7 @@ test("TC-E1-013 the AKD root config, scripts, docs and create-next-app leftovers
   const removed = [".firebaserc", "dependency-audit.json",
     "public/file.svg", "public/globe.svg", "public/next.svg", "public/vercel.svg", "public/window.svg", join("tests/fixtures/a", "kd-icons.json")];
   assert.deepEqual(removed.filter((file) => existsSync(file)), []);
-  const SCRIPTS_OK = new Set(["firebase-seed.mjs", "set-admin-claim.mjs", "migrate-to-firebase.mjs", "cleanup-local-content.mjs"]); // E9-B: + the Firebase-only cleanup // updated 2026-12-01: + the E9 migration (P-D8)
+  const SCRIPTS_OK = new Set(["firebase-seed.mjs", "set-admin-claim.mjs", "migrate-to-firebase.mjs", "cleanup-local-content.mjs", "apply-client-update-2026-12.mjs"]); // updated 2026-12-02: + the one-time client update script (update.md part 9) // E9-B: + the Firebase-only cleanup // updated 2026-12-01: + the E9 migration (P-D8)
   assert.deepEqual(existsSync("scripts") ? readdirSync("scripts").filter((file) => !SCRIPTS_OK.has(file)) : [], []);
   // updated 2026-11-30: E4 mandate adds the project docs; the old AKD docs stay banned (only these files may exist).
   const DOCS_OK = new Set(["architecture.md", "customer-guide-he.md", "deployment.md", "firebase-activation.md", "testing.md", "design-tokens.json", "firebase-sync.md"]); // updated 2026-12-01: + the published design tokens; + the E9 Firebase sync guide
