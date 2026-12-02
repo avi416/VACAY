@@ -7,6 +7,7 @@ import type { ImageRef } from "@/content/shared";
 import { ButtonArrow } from "@/components/ui/Button";
 import { stepSlide } from "@/components/ui/HeroSlider";
 import slider from "@/components/ui/hero-slider.module.css";
+import { isPhotoReady, usePageLoaded } from "@/components/ui/usePageLoaded";
 import home from "./home-hero.module.css";
 import styles from "./vacations-hero.module.css";
 
@@ -42,6 +43,8 @@ export function DestinationRotator({ destinations, href, actionLabel }: Props) {
   const [isHeld, setIsHeld] = useState({ hover: false, focus: false });
   const [isVisible, setIsVisible] = useState(true);
   const isReduced = useSyncExternalStore(subscribeMotion, motionReduced, () => true);
+  // As in HeroSlider: the photos behind the first one are not fetched before the page has loaded, and never with reduced motion.
+  const isDeferred = !usePageLoaded() || isReduced;
   const count = destinations.length;
   const isPlaying = count > 1 && !isReduced && !isPaused && !isHeld.hover && !isHeld.focus && isVisible;
 
@@ -74,7 +77,8 @@ export function DestinationRotator({ destinations, href, actionLabel }: Props) {
   useEffect(() => {
     if (!isPlaying) return;
     const id = setInterval(() => {
-      if (!document.hidden) setIndex((current) => stepSlide(current, 1, count));
+      // Wait one more turn when the next photo has not arrived yet: never fade to an empty card.
+      if (!document.hidden) setIndex((current) => (isPhotoReady(ref.current, stepSlide(current, 1, count)) ? stepSlide(current, 1, count) : current));
     }, ROTATE_INTERVAL_MS);
     return () => clearInterval(id);
   }, [isPlaying, count]);
@@ -95,6 +99,7 @@ export function DestinationRotator({ destinations, href, actionLabel }: Props) {
           loading={i === 0 ? "eager" : "lazy"}
           aria-hidden={i !== shown}
           data-active={i === shown}
+          data-deferred={isDeferred && i !== 0 ? "" : undefined}
           className={`${home.photo} ${slider.slide} ${styles.fade}`}
           style={{ maxInlineSize: destination.image.width }}
         />
