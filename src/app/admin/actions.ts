@@ -27,6 +27,7 @@ import { deleteDevImage, devImagesAvailable, saveDevImage } from "@/lib/images/d
 import { deleteStorageImage, saveStorageImage, storageImageName, storageImagesAvailable } from "@/lib/images/firebase-storage";
 import { inspectImage, MAX_IMAGE_BYTES } from "@/lib/images/inspect";
 import { warmPublishedImages } from "@/lib/images/warm";
+import { fastStartMp4 } from "@/lib/video/faststart";
 import { inspectVideo, MAX_VIDEO_CHUNKS, sniffVideo, VIDEO_CHUNK_BYTES, type VideoType } from "@/lib/video/inspect";
 import { deleteVideo as deleteStoredVideo, dropVideoPieces, readVideoPieces, saveVideo, saveVideoPiece, videoStoreAvailable, type VideoStore } from "@/lib/video/store";
 
@@ -258,7 +259,8 @@ export async function finishVideoUpload(uploadId: string, count: number): Promis
       if (!bytes) return fail("invalid", [{ path: "upload", message: "העלאה לא תקינה" }]); // a piece is missing
       const inspected = inspectVideo(bytes);
       if (!inspected.ok) return fail(inspected.error);
-      const file = await saveVideo(store, bytes, inspected.type);
+      // An MP4 whose index sits at its end starts a round trip later in the browser: the index is moved to the front.
+      const file = await saveVideo(store, inspected.type === "mp4" ? fastStartMp4(bytes) : bytes, inspected.type);
       return { ok: true, video: { file, type: inspected.type, width: inspected.width, height: inspected.height } };
     } finally {
       await dropVideoPieces(store, auth.uid, uploadId, count).catch(() => console.error("[admin] finishVideoUpload -: cleanup"));
