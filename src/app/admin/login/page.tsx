@@ -18,7 +18,7 @@ function isMock(): boolean {
 export default function LoginPage() {
   const mock = isMock();
   return (
-    <div className="grid min-h-dvh place-items-center bg-(--cube-surface) p-(--page-gutter)">
+    <main id="content" tabIndex={-1} className="grid min-h-dvh place-items-center bg-(--cube-surface) p-(--page-gutter)">
       <section aria-labelledby="login-title" className="flex w-full max-w-[28rem] flex-col gap-m rounded-card bg-white p-l text-center shadow-(--cube-shadow)">
         {/* eslint-disable-next-line @next/next/no-img-element -- a small fixed logo; the admin is not a public page */}
         <img src="/images/logo/logo-vacay-v2.png" width={465} height={112} alt="VACAY" className="mx-auto h-12 w-auto" />
@@ -28,6 +28,6 @@ export default function LoginPage() {
         </div>
         {mock ? <LoginForm /> : <GoogleSignIn />}
       </section>
-    </div>
+    </main>
   );
 }

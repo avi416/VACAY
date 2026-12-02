@@ -11,6 +11,7 @@ const ADMIN = "src/components/admin";
 const router = { push() {}, replace() {}, refresh() {}, back() {}, prefetch() {} };
 const load = createLoader({ "next/navigation": { useRouter: () => router, usePathname: () => "/admin" }, "server-only": {} });
 const { AdminScreen } = load(`${ADMIN}/AdminScreen.tsx`);
+const { AdminShell } = load(`${ADMIN}/AdminHeader.tsx`);
 const PagePanels = load(`${ADMIN}/PagePanels.tsx`);
 const { EditorContext } = load(`${ADMIN}/Fields.tsx`);
 const { stubActions } = load(`${ADMIN}/contract.ts`);
@@ -64,6 +65,7 @@ async function inBrowser(element, run) {
   const window = new JSDOM('<!doctype html><html lang="he" dir="rtl"><body><div id="root"></div></body></html>', { pretendToBeVisual: true }).window;
   window.HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };
   window.HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); this.dispatchEvent(new window.Event("close")); };
+  window.scrollTo = () => {}; // 2026-12-02: a new view scrolls to the top
   const globals = { window, document: window.document, navigator: window.navigator, HTMLElement: window.HTMLElement, IS_REACT_ACT_ENVIRONMENT: true, requestAnimationFrame: (cb) => setTimeout(cb, 0) };
   const saved = Object.fromEntries(Object.keys(globals).map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
@@ -84,18 +86,19 @@ async function inBrowser(element, run) {
 const buttons = (doc, text) => [...doc.querySelectorAll("button")].filter((button) => !button.closest("dialog") && button.textContent.startsWith(text));
 
 // updated 2026-12-01 (P-D7): the tabs became area tiles on a start screen; "חזרה למסך הראשי" goes back.
-const tile = (doc, label) => [...doc.querySelectorAll("li > button")].find((b) => b.querySelector("span span")?.textContent === label);
+// updated 2026-12-02 (the WordPress-like layout): the areas are links in the dashboard's "עריכה מהירה" and in the side menu.
+const tile = (doc, label) => [...doc.querySelectorAll('li > a[href^="#"]')].find((a) => a.querySelector("span span")?.textContent === label);
+const menu = (doc, label) => [...doc.querySelectorAll('nav[aria-label="ניווט ניהול"] a')].find((a) => a.textContent === label);
 
 test("each page key has its editor mounted in its area", async () => {
-  await inBrowser(createElement(AdminScreen, { initial: defaults, actions: stubActions }), async (window, act) => {
+  await inBrowser(createElement(AdminShell, { logout: async () => {} }, createElement(AdminScreen, { initial: defaults, actions: stubActions })), async (window, act) => {
     const doc = window.document;
     for (const [key, area] of Object.entries(TABS)) {
-      const button = tile(doc, area);
-      assert.ok(button, `a "${area}" tile`);
+      const button = menu(doc, area);
+      assert.ok(button, `a "${area}" menu link`);
       await act(async () => button.click());
       assert.equal(doc.querySelector("h1").textContent, area);
       assert.ok(doc.querySelector(`[name^="${key}."]`), `the ${key} editor is in the "${area}" area`);
-      await act(async () => buttons(doc, "חזרה למסך הראשי")[0].click());
     }
   });
 });
