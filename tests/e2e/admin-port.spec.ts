@@ -262,3 +262,160 @@ test("the \"פרסום\" box: a sticky box beside the fields on desktop, the fix
   expect(await noSideScroll(page)).toBe(true);
   await axe(page);
 });
+
+// ---- 2026-12: the cruises hero video ----
+// The admin dev server also serves the public pages from the same local content, so the published video is checked
+// on /cruises of this server. The fixtures are a few KB each (tests/fixtures/video, made with ffmpeg).
+const VIDEO_DESCRIPTION = "אוניית קרוזים מפליגה בים כחול";
+const heroVideo = (page: Page) => page.locator("section[data-framed-hero] video");
+const pauseVideo = (page: Page) => page.getByRole("button", { name: "השהיית הווידאו" });
+
+test("cruises hero video: the server refuses a file that is not a video or is too long; a real one uploads, saves and publishes", async ({ page }, testInfo) => {
+  test.setTimeout(300_000);
+  await login(page);
+  await page.goto("/admin#cruises");
+  await expect(page.getByRole("heading", { level: 1, name: "קרוזים" })).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "הפתיחה בראש העמוד" }).click();
+  const choice = page.getByRole("radiogroup", { name: "מה מוצג ברקע הפתיחה" });
+  await expect(choice.getByRole("radio", { name: "תמונה" })).toBeChecked();
+  await choice.getByRole("radio", { name: "וידאו" }).check();
+  const input = page.getByLabel("בחירת קובץ וידאו");
+
+  // Refused by the server from its bytes (the name and the MIME type say "video").
+  await input.setInputFiles({ name: "movie.mp4", mimeType: "video/mp4", buffer: Buffer.from("<!doctype html><script>alert(1)</script>") });
+  await expect(page.getByText("אי אפשר להשתמש בקובץ הזה. צריך סרטון מסוג MP4 או WebM.")).toBeVisible({ timeout: 60_000 });
+  await input.setInputFiles({ name: "photo.mp4", mimeType: "video/mp4", buffer: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]) });
+  await expect(page.getByText("אי אפשר להשתמש בקובץ הזה. צריך סרטון מסוג MP4 או WebM.")).toBeVisible({ timeout: 60_000 });
+  // 31 seconds: refused by the server from the file's own header.
+  await input.setInputFiles(path.resolve("tests/fixtures/video/long.mp4"));
+  await expect(page.getByText("הסרטון ארוך מדי. אפשר להעלות סרטון של עד 30 שניות.")).toBeVisible({ timeout: 60_000 });
+  // Over 15MB: stopped before anything is sent (the server's own limit is covered in tests/video-upload.test.mjs).
+  await input.setInputFiles({ name: "big.mp4", mimeType: "video/mp4", buffer: Buffer.alloc(15 * 1024 * 1024 + 1) });
+  await expect(page.getByText("הסרטון גדול מדי. אפשר להעלות סרטון של עד 15MB.")).toBeVisible();
+  await expect(page.locator('video[aria-label="תצוגה מקדימה של הווידאו"]')).toHaveCount(0);
+
+  await input.setInputFiles(path.resolve("tests/fixtures/video/ok.mp4"));
+  const preview = page.locator('video[aria-label="תצוגה מקדימה של הווידאו"]');
+  await expect(preview).toBeVisible({ timeout: 60_000 });
+  // The stored name is the content hash, never the uploaded name.
+  await expect(preview).toHaveAttribute("src", /^\/uploads-dev\/[a-f0-9]{12}\.mp4$/);
+
+  const status = page.locator(STATUS);
+  await page.getByRole("button", { name: "שמירה בלי לפרסם" }).click();
+  await expect(status).toHaveText("יש שינויים שמורים שעוד לא פורסמו באתר", { timeout: 30_000 });
+  // Publishing is blocked until the poster and the description exist.
+  await page.getByRole("button", { name: "פרסום באתר" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "פרסום באתר" }).click();
+  await expect(page.getByText("חסרה תמונת פוסטר לווידאו").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("חסר תיאור קצר של הווידאו").first()).toBeVisible();
+
+  const poster = page.getByRole("group", { name: /^תמונת פוסטר/ });
+  await poster.locator('input[type="file"]').setInputFiles(path.resolve("public/images/ships/world-cruise.webp"));
+  await expect(poster.locator("img")).toBeVisible({ timeout: 60_000 });
+  await expect(poster.getByText("תמונה דקורטיבית")).toHaveCount(0); // the video's description is the text alternative
+  await page.getByLabel("תיאור קצר של הווידאו (חובה לפרסום)").fill(VIDEO_DESCRIPTION);
+  if (SCREENS) await page.screenshot({ path: `${SCREENS}/port-video-field-${testInfo.project.use.viewport?.width ?? 0}.png`, fullPage: false });
+  await axe(page);
+
+  await page.getByRole("button", { name: "שמירה בלי לפרסם" }).click();
+  await expect(status).toHaveText("יש שינויים שמורים שעוד לא פורסמו באתר", { timeout: 30_000 });
+  await page.getByRole("button", { name: "פרסום באתר" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "פרסום באתר" }).click();
+  await expect(status).toHaveText(/^האתר מעודכן\. פורסם לאחרונה ב־\d/, { timeout: 30_000 });
+});
+
+test("cruises hero video on the site: plays silently in a loop over its poster, and the pause button works", async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto("/cruises");
+  const video = heroVideo(page);
+  await expect(video).toHaveCount(1, { timeout: 60_000 });
+  const state = () => video.evaluate((el: HTMLVideoElement) => ({
+    playing: !el.paused && !el.ended && el.currentTime > 0, loop: el.loop, muted: el.muted, controls: el.controls, inline: el.playsInline,
+    preload: el.getAttribute("preload"), poster: el.getAttribute("poster") ?? "", hidden: el.getAttribute("aria-hidden"), ready: el.dataset.ready, duration: el.duration,
+  }));
+  await expect.poll(async () => (await state()).playing, { timeout: 30_000 }).toBe(true);
+  const first = await state();
+  expect(first).toMatchObject({ loop: true, muted: true, controls: false, inline: true, preload: "metadata", hidden: "true", ready: "true" });
+  expect(first.poster).not.toBe("");
+  // The description is the poster photo's text alternative; the photo keeps the hero's crop (the same box as the video).
+  const posterImage = page.locator("section[data-framed-hero] img").first();
+  await expect(posterImage).toHaveAttribute("alt", VIDEO_DESCRIPTION);
+  const [photoBox, videoBox] = [(await posterImage.boundingBox())!, (await video.boundingBox())!];
+  for (const key of ["x", "y", "width", "height"] as const) expect(Math.abs(photoBox[key] - videoBox[key])).toBeLessThan(1.5);
+  expect(await video.evaluate((el) => getComputedStyle(el).objectFit)).toBe("cover");
+  // A loop: still playing after more than its own length (2 seconds).
+  await page.waitForTimeout(Math.ceil(first.duration * 1000) + 800);
+  expect((await state()).playing).toBe(true);
+
+  const button = pauseVideo(page);
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  const box = (await button.boundingBox())!;
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  expect(await video.evaluate((el: HTMLVideoElement) => el.paused)).toBe(true);
+  const stopped = await video.evaluate((el: HTMLVideoElement) => el.currentTime);
+  await page.waitForTimeout(600);
+  expect(await video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBe(stopped);
+  // By keyboard, too.
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(async () => (await state()).playing).toBe(true);
+  // The heading stays on the photo as before.
+  await expect(page.getByRole("heading", { level: 1, name: "עולם הקרוזים" })).toBeVisible();
+  await axe(page);
+});
+
+test("cruises hero video: only the poster with reduced motion, with Save-Data, and when the file fails to load", async ({ browser }, testInfo) => {
+  test.setTimeout(180_000);
+  const { baseURL, viewport } = testInfo.project.use;
+  const posterOnly = async (page: Page) => {
+    await page.goto("/cruises");
+    await expect(page.locator("section[data-framed-hero] img").first()).toHaveAttribute("alt", VIDEO_DESCRIPTION);
+    await page.waitForTimeout(1500);
+    await expect(heroVideo(page)).toHaveCount(0);
+    await expect(pauseVideo(page)).toHaveCount(0);
+    const shown = await page.locator("section[data-framed-hero] img").first().evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0);
+    expect(shown, "the poster photo is shown").toBe(true);
+  };
+
+  const reduced = await browser.newContext({ baseURL, viewport, reducedMotion: "reduce" });
+  const requests: string[] = [];
+  const reducedPage = await reduced.newPage();
+  reducedPage.on("request", (request) => { if (/\.(mp4|webm)(\?|$)/.test(request.url())) requests.push(request.url()); });
+  await posterOnly(reducedPage);
+  expect(requests, "the video is never fetched").toEqual([]);
+  await reduced.close();
+
+  const saving = await browser.newContext({ baseURL, viewport });
+  await saving.addInitScript(() => Object.defineProperty(navigator, "connection", { configurable: true, value: { saveData: true } }));
+  await posterOnly(await saving.newPage());
+  await saving.close();
+
+  const failing = await browser.newContext({ baseURL, viewport });
+  const failingPage = await failing.newPage();
+  await failingPage.route(/\/uploads-dev\/[a-f0-9]{12}\.mp4/, (route) => route.abort());
+  await posterOnly(failingPage);
+  await failing.close();
+});
+
+test("cruises hero video: back to the photo from the admin, and the site shows the photo again", async ({ page }) => {
+  test.setTimeout(240_000);
+  await login(page);
+  await page.goto("/admin#cruises");
+  await expect(page.getByRole("heading", { level: 1, name: "קרוזים" })).toBeVisible({ timeout: 60_000 });
+  await page.getByRole("button", { name: "הפתיחה בראש העמוד" }).click();
+  await page.getByRole("radiogroup", { name: "מה מוצג ברקע הפתיחה" }).getByRole("radio", { name: "תמונה" }).check();
+  const status = page.locator(STATUS);
+  await page.getByRole("button", { name: "שמירה בלי לפרסם" }).click();
+  await expect(status).toHaveText("יש שינויים שמורים שעוד לא פורסמו באתר", { timeout: 30_000 });
+  await page.getByRole("button", { name: "פרסום באתר" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "פרסום באתר" }).click();
+  await expect(status).toHaveText(/^האתר מעודכן\. פורסם לאחרונה ב־\d/, { timeout: 30_000 });
+  await page.goto("/cruises");
+  await expect(page.locator('section[data-framed-hero] img[src*="cruises-owner"]')).toHaveCount(1, { timeout: 60_000 });
+  await page.waitForTimeout(1000);
+  await expect(heroVideo(page)).toHaveCount(0);
+  await expect(pauseVideo(page)).toHaveCount(0);
+});

@@ -25,6 +25,10 @@ export type HeroCard = Item<{ name: string; image: ImageRef }>;
 type FeatureCard = { title: string; action: string; image: ImageRef };
 type PageHero = { title: string; intro: string; image: ImageRef; cards: HeroCard[]; action: string };
 
+/** Cruises hero video (2026-12). `file`, not `src`: an object with a `src` is an image everywhere (alt rule, warm-up, the
+ *  images screen). `poster` and `description` are required on publish (schema missingHeroVideo). */
+export type HeroVideo = { file: string; type: "mp4" | "webm"; width: number; height: number; poster?: ImageRef; description?: string };
+
 export type HomePage = {
   /** H3: logo + href stay in code. */
   features: { vacay: FeatureCard; cruises: FeatureCard };
@@ -51,7 +55,8 @@ export type VacationsPage = {
 };
 
 export type CruisesPage = {
-  hero: PageHero;
+  /** `media` absent or "image": the photo, as before. "video": `video` plays over its poster. */
+  hero: PageHero & { media?: "image" | "video"; video?: HeroVideo };
   headings: Record<"styles" | "routes" | "alreadyAbroad" | "future" | "companies" | "tips", Heading>;
   seasonsTitle: string;
   cruiseHelp: string;

@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, type LucideIcon, Plus, Trash2 } from "lucide-react"
 import type { ContentMap } from "@/lib/content/types";
 import { buttonClass } from "@/components/ui/Button";
 import { cn } from "@/lib/styles";
-import type { UploadedImage } from "./contract";
+import type { UploadedImage, UploadedVideo } from "./contract";
 import { getAt, issuePath, type Path } from "./model";
 
 export const fieldClass =
@@ -44,7 +44,9 @@ export type Editor = {
   issues: Map<string, string[]>;
   confirm: (options: ConfirmOptions) => Promise<ConfirmResult>;
   upload: (file: File) => Promise<{ image: UploadedImage; preview: string } | { error: string }>;
-  /** Drops a photo uploaded in this visit (nothing saved points at it yet). */
+  /** Sends a hero video in pieces; `onProgress` gets 0..1. The server decides what is accepted. */
+  uploadVideo: (file: File, onProgress?: (done: number) => void) => Promise<{ video: UploadedVideo } | { error: string }>;
+  /** Drops a photo (or a video) uploaded in this visit (nothing saved points at it yet). */
   discardUpload: (src: string) => void;
   previews: Map<string, string>;
 };

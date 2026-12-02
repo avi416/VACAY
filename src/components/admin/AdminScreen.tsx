@@ -12,6 +12,7 @@ import { ExternalLink } from "lucide-react";
 import { buttonClass } from "@/components/ui/Button";
 import { site } from "@/content/site";
 import type { ContentIssue, ValidateOptions } from "@/lib/content/schema";
+import { MAX_VIDEO_BYTES, VIDEO_CHUNK_BYTES } from "@/lib/video/inspect";
 import { CONTENT_KEYS, type ContentKey, type ContentMap } from "@/lib/content/types";
 import { cn } from "@/lib/styles";
 import { adminActions } from "./actions";
@@ -77,6 +78,15 @@ function summarize(issues: Map<string, string[]>, data: ContentMap): SummaryRow[
 /** `publishedAt`: ISO time of the latest publish of any key, or null when the site still shows the starting content. */
 /** `publishTimes`: ISO time of the latest publish of each key that has one (the dashboard's "פעילות אחרונה"). */
 /** `initialView`: the view on load without the shell (the UI tests open an area directly; on the site the shell's hash decides). */
+/** The video wording of the upload failures; any other code keeps ERROR_TEXT. */
+const VIDEO_ERROR_TEXT: Partial<Record<ActionError, string>> = {
+  type: "אי אפשר להשתמש בקובץ הזה. צריך סרטון מסוג MP4 או WebM.",
+  size: "הסרטון גדול מדי. אפשר להעלות סרטון של עד 15MB.",
+  dimensions: "הסרטון רחב מדי. אפשר להעלות סרטון של עד 1920 על 1080 פיקסלים.",
+  not_available: "העלאת וידאו עדיין לא זמינה.",
+};
+const IS_VIDEO = /\.(mp4|webm)(\?|$)/;
+
 type Props = {
   initial: ContentMap; unpublished?: readonly ContentKey[]; versions?: Partial<Record<ContentKey, number>>; actions?: AdminActions;
   validate?: ValidateOptions; recovered?: readonly ContentKey[]; publishedAt?: string | null; initialView?: View;
@@ -183,12 +193,33 @@ export function AdminScreen({
     }
   }, [actions, previews, uploads]);
 
+  // A hero video goes up in pieces (the host limits one request); the server joins, checks and stores it.
+  const uploadVideo = useCallback<Editor["uploadVideo"]>(async (file, onProgress) => {
+    const text = (code: ActionError) => VIDEO_ERROR_TEXT[code] ?? ERROR_TEXT[code];
+    if (file.size > MAX_VIDEO_BYTES) return { error: text("size") };
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const count = Math.max(1, Math.ceil(file.size / VIDEO_CHUNK_BYTES));
+    try {
+      for (let index = 0; index < count; index += 1) {
+        const sent = await actions.uploadVideoPiece(id, index, file.slice(index * VIDEO_CHUNK_BYTES, (index + 1) * VIDEO_CHUNK_BYTES));
+        if (!sent.ok) return { error: text(sent.error) };
+        onProgress?.((index + 1) / (count + 1));
+      }
+      const result = await actions.finishVideoUpload(id, count);
+      if (!result.ok) return { error: text(result.error) };
+      uploads.add(result.video.file);
+      return { video: result.video };
+    } catch {
+      return { error: ERROR_TEXT.network };
+    }
+  }, [actions, uploads]);
+
   // Only a photo uploaded in this visit and never saved is deleted (save() drops saved ones from `uploads`):
   // a saved draft or the published version may still show any other photo.
   const discardUpload = useCallback((src: string) => {
     if (!uploads.delete(src)) return;
     previews.delete(src);
-    void actions.deleteImage(src);
+    void (IS_VIDEO.test(src) ? actions.deleteVideo(src) : actions.deleteImage(src));
   }, [actions, previews, uploads]);
 
   const issueRows = (key: ContentKey, list: ContentIssue[] = []) =>
@@ -333,7 +364,7 @@ export function AdminScreen({
     return { tone: "ok", text: "שוחזר לטיוטה. כדי שזה יופיע באתר צריך לפרסם" };
   }
 
-  const editor: Editor = { data, set, issues, confirm, upload, discardUpload, previews };
+  const editor: Editor = { data, set, issues, confirm, upload, uploadVideo, discardUpload, previews };
   const area = AREAS.find((item) => item.id === view);
   const { Panel, Pages } = PANELS[area?.id ?? "home"];
   const recent = (Object.entries(publishTimes) as [ContentKey, string][])

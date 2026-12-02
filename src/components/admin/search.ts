@@ -17,7 +17,8 @@ export type SearchResult = { tab: SearchTab; key: ContentKey; path: (string | nu
 export const MIN_QUERY = 2;
 const LABEL_MAX = 90;
 // Strings no field edits: ids, file paths, enum values and photo credits.
-const SKIP = new Set(["id", "src", "kind", "icon", "type", "author", "license", "licenseUrl", "sourceUrl"]);
+// `file` and `media`: the hero video address and the image/video choice (cruises page).
+const SKIP = new Set(["id", "src", "kind", "icon", "type", "author", "license", "licenseUrl", "sourceUrl", "file", "media"]);
 
 /** Niqqud and cantillation dropped, every quote/geresh/gershayim one mark, whitespace collapsed, Latin lowercased. */
 export function normalize(text: string): string {

@@ -22,7 +22,7 @@ const WORDS: Record<string, string | null> = {
   image: "תמונה", alt: "תיאור התמונה", src: "קובץ התמונה", dialog: "החלון", logo: "לוגו", hero: "הפתיחה",
   title: "כותרת", titleHe: "שם", titleEn: "שם באנגלית", summary: "תיאור קצר", more: "עוד על החוויה", sources: "מקורות",
   href: "קישור", label: "שם", intro: "פתיחה", text: "טקסט", note: "הערה", extra: "שורה נוספת", name: "שם", question: "שאלה",
-  answer: "תשובה", description: "תיאור", company: "חברה", phone: "טלפון", whatsapp: "וואטסאפ", ships: "אוניות",
+  answer: "תשובה", description: "תיאור", video: "וידאו", poster: "תמונת פוסטר", file: "קובץ", media: "סוג הפתיחה", company: "חברה", phone: "טלפון", whatsapp: "וואטסאפ", ships: "אוניות",
   groups: null, entries: null, items: null, cards: null, slides: null, photos: null,
 };
 const NAME_KEYS = ["titleHe", "title", "label", "name", "question"];

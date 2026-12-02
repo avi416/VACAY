@@ -40,6 +40,9 @@ export const cruiseStylePhotos: Record<string, ImageRef> = {
   luxury: owner("cruise-luxury"),
   couple: owner("cruise-couple"),
   quiet: owner("cruise-quiet"),
+  // 2026-12: until the owner sends her two photos (3:4, 900x1200), cruise photos the site already shows; decorative.
+  organized: { src: "/images/ships/world-cruise.webp", alt: "", width: 1600, height: 1067, credit: unsplash("photo-1780294181694-101764de9031") },
+  kosher: owner("inspiration-cruise-city"),
 };
 
 /** Rule 4: the two home feature cards (owner-picked). Unsplash photo ids: photo-1573843981267-be1999ff37cd (owner: no longer a hero slide), photo-1780294181694-101764de9031. Kept out of the /legal list: no attribution due. */

@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { ICONS } from "@/lib/content/schema";
 import { contactTypes } from "@/content/shared";
 import { ImageField } from "./ImageField";
+import { HeroMediaField } from "./VideoField";
 import { ListEditor } from "./ListEditor";
 import { Row } from "./Row";
 import { SelectField, TextField } from "./Fields";
@@ -72,13 +73,15 @@ function TopicFields({ path }: { path: Path }) {
   );
 }
 
-function HeroFields({ path, where, cardNoun }: { path: Path; where: string; cardNoun: string }) {
+/** `video`: the opening may show a looping video instead of the photo (the cruises page). */
+function HeroFields({ path, where, cardNoun, video }: { path: Path; where: string; cardNoun: string; video?: boolean }) {
   return (
     <Group title="הפתיחה בראש העמוד" where={where}>
       <TextField path={[...path, "title"]} label="כותרת ראשית" />
       <TextField path={[...path, "intro"]} label="משפט פתיחה" multiline />
       <TextField path={[...path, "action"]} label="טקסט הכפתור" />
       <ImageField path={[...path, "image"]} label="תמונת הרקע" />
+      {video && <HeroMediaField path={path} />}
       <ListEditor
         path={[...path, "cards"]} heading="הכרטיסים המתחלפים" noun={cardNoun} addLabel={`הוספת ${cardNoun}`} minVisible={1} min={1} max={8}
         title={(item) => str(item.name)}
@@ -240,7 +243,7 @@ const CRUISE_HEADINGS = [
 export function CruisesPagePanel() {
   return (
     <>
-      <HeroFields path={[...CRUISES, "hero"]} where="/cruises" cardNoun="אונייה" />
+      <HeroFields path={[...CRUISES, "hero"]} where="/cruises" cardNoun="אונייה" video />
       <HeadingsGroup path={[...CRUISES, "headings"]} page="/cruises" rows={CRUISE_HEADINGS} />
       <Group title="טקסטים בחלונות הקרוז" where="/cruises#styles-title">
         <TextField path={[...CRUISES, "seasonsTitle"]} label="כותרת היעדים והעונות" />

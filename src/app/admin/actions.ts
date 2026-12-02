@@ -27,10 +27,12 @@ import { deleteDevImage, devImagesAvailable, saveDevImage } from "@/lib/images/d
 import { deleteStorageImage, saveStorageImage, storageImageName, storageImagesAvailable } from "@/lib/images/firebase-storage";
 import { inspectImage, MAX_IMAGE_BYTES } from "@/lib/images/inspect";
 import { warmPublishedImages } from "@/lib/images/warm";
+import { inspectVideo, MAX_VIDEO_CHUNKS, sniffVideo, VIDEO_CHUNK_BYTES, type VideoType } from "@/lib/video/inspect";
+import { deleteVideo as deleteStoredVideo, dropVideoPieces, readVideoPieces, saveVideo, saveVideoPiece, videoStoreAvailable, type VideoStore } from "@/lib/video/store";
 
 export type ActionError =
   | "unauthorized" | "invalid" | "conflict" | "read_only" | "unavailable" | "rate_limited" | "forbidden_origin" | "no_draft"
-  | "type" | "size" | "dimensions" | "not_available" | "network" | "not_found";
+  | "type" | "size" | "dimensions" | "duration" | "not_available" | "network" | "not_found";
 export type Failure = { ok: false; error: ActionError; issues?: ContentIssue[] };
 export type Result<T extends object = object> = ({ ok: true } & T) | Failure;
 export type UploadedImage = { src: string; width: number; height: number };
@@ -166,6 +168,9 @@ export async function restoreVersion(key: ContentKey, version: number, baseVersi
   });
 }
 
+/** Not exported as a value: a "use server" file may export async functions only. */
+type UploadedVideo = { file: string; type: VideoType; width: number; height: number };
+
 /** `default` provider -> read_only; no image store (Firebase not configured, local in production) -> not_available. */
 function imageStoreError(): Failure | null {
   const provider = getRepository().name;
@@ -201,6 +206,74 @@ export async function deleteImage(path: string): Promise<Result> {
     if (!valid) return fail("invalid", [{ path: "path", message: "נתיב תמונה לא תקין" }]);
     await (storage ? deleteStorageImage : deleteDevImage)(path);
     return { ok: true };
+  });
+}
+
+/** The video store of the provider, or the failure (`default` -> read_only; not configured, or local in production -> not_available). */
+function videoStore(): VideoStore | Failure {
+  const provider = getRepository().name;
+  if (provider === "default") return fail("read_only");
+  return videoStoreAvailable(provider) ? provider : fail("not_available");
+}
+
+const UPLOAD_ID = /^[a-f0-9]{32}$/;
+const isPieceCount = (count: unknown): count is number => Number.isInteger(count) && (count as number) >= 1 && (count as number) <= MAX_VIDEO_CHUNKS;
+
+/**
+ * One piece of a hero video (the host limits a request body, so the browser sends VIDEO_CHUNK_BYTES at a time). Kept in
+ * a private temporary place under the admin's own id; nothing is public until finishVideoUpload has inspected the whole.
+ * The first piece must already start as an MP4 or a WebM, so anything else is refused before more is sent.
+ */
+export async function uploadVideoPiece(uploadId: string, index: number, piece: Blob): Promise<Result> {
+  try {
+    const auth = await authorize();
+    if ("ok" in auth) return auth;
+    if (!takeWrite(auth.uid)) return fail("rate_limited");
+    const store = videoStore();
+    if (typeof store !== "string") return store;
+    if (typeof uploadId !== "string" || !UPLOAD_ID.test(uploadId) || !isPieceCount(index + 1)) return fail("invalid", [{ path: "upload", message: "העלאה לא תקינה" }]);
+    if (!(piece instanceof Blob) || piece.size < 1) return fail("type");
+    if (piece.size > VIDEO_CHUNK_BYTES) return fail("size");
+    const bytes = new Uint8Array(await piece.arrayBuffer());
+    if (index === 0 && !sniffVideo(bytes)) return fail("type");
+    await saveVideoPiece(store, auth.uid, uploadId, index, bytes);
+    return { ok: true };
+  } catch (error) {
+    return failFrom("uploadVideoPiece", "-", error);
+  }
+}
+
+/** Joins the pieces, inspects the whole (MP4 H.264 or WebM by its bytes, 15MB, 30 seconds, 1920x1080) and stores it
+ *  under its content hash. The pieces are removed whatever the outcome. */
+export async function finishVideoUpload(uploadId: string, count: number): Promise<Result<{ video: UploadedVideo }>> {
+  try {
+    const auth = await authorize();
+    if ("ok" in auth) return auth;
+    if (!takeWrite(auth.uid)) return fail("rate_limited");
+    const store = videoStore();
+    if (typeof store !== "string") return store;
+    if (typeof uploadId !== "string" || !UPLOAD_ID.test(uploadId) || !isPieceCount(count)) return fail("invalid", [{ path: "upload", message: "העלאה לא תקינה" }]);
+    try {
+      const bytes = await readVideoPieces(store, auth.uid, uploadId, count);
+      if (!bytes) return fail("invalid", [{ path: "upload", message: "העלאה לא תקינה" }]); // a piece is missing
+      const inspected = inspectVideo(bytes);
+      if (!inspected.ok) return fail(inspected.error);
+      const file = await saveVideo(store, bytes, inspected.type);
+      return { ok: true, video: { file, type: inspected.type, width: inspected.width, height: inspected.height } };
+    } finally {
+      await dropVideoPieces(store, auth.uid, uploadId, count).catch(() => console.error("[admin] finishVideoUpload -: cleanup"));
+    }
+  } catch (error) {
+    return failFrom("finishVideoUpload", "-", error);
+  }
+}
+
+/** Deletes a stored hero video by its address. Does not check whether content still refers to it. */
+export async function deleteVideo(path: string): Promise<Result> {
+  return guarded("deleteVideo", "-", async () => {
+    const store = videoStore();
+    if (typeof store !== "string") return store;
+    return (await deleteStoredVideo(store, path)) ? { ok: true } : fail("invalid", [{ path: "path", message: "נתיב וידאו לא תקין" }]);
   });
 }
 

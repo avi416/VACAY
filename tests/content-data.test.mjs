@@ -53,10 +53,14 @@ test("vacation dialogs: 6 categories, 70 cards (11/12/18/10/13/6), ski grouped i
   assert.ok(vacations.ski.cards.every((card) => card.group));
 });
 
-test("cruise dialogs: 6 styles with 3-4 ships each, 23 ships in total", () => {
-  const styles = Object.values(cruiseDialogs);
+// updated 2026-12 (client request): + two text-only windows (organized, kosher): an intro, no ships and no seasons.
+test("cruise dialogs: 6 styles with 3-4 ships each, 23 ships in total; 2 text-only windows", () => {
+  const all = Object.values(cruiseDialogs);
+  assert.equal(all.length, 8);
+  const styles = all.filter((s) => s.ships.length > 0);
   assert.equal(styles.length, 6);
   assert.ok(styles.every((s) => s.ships.length >= 3 && s.ships.length <= 4 && s.intro && s.seasons));
+  assert.deepEqual(all.filter((s) => s.ships.length === 0).map((s) => [s.id, s.seasons, s.intro.length > 40]), [["cruise-organized", "", true], ["cruise-kosher", "", true]]);
   assert.equal(styles.reduce((n, s) => n + s.ships.length, 0), 23);
   assert.equal(ships.length, 23);
   assert.equal(new Set(ships.map((s) => s.id)).size, 23);

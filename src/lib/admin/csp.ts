@@ -22,7 +22,8 @@ export function siteCsp(production = process.env.NODE_ENV === "production"): str
     "font-src 'self'",
     `img-src 'self' data:${storageImgSrc()}`,
     `connect-src 'self'${production ? "" : " ws: wss:"}`,
-    "media-src 'self'", "manifest-src 'self'", "worker-src 'self'",
+    // The hero video (cruises page) is served from the same bucket path as the uploaded images, and from nowhere else.
+    `media-src 'self'${storageImgSrc()}`, "manifest-src 'self'", "worker-src 'self'",
     "frame-src 'none'",
     "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
     ...(production ? ["upgrade-insecure-requests"] : []),

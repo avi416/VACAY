@@ -31,11 +31,14 @@ const head = "mb-xl flex flex-col items-center gap-s text-center";
 export default async function CruisesPage() {
   const [styleItems, extras, page, settings] = await Promise.all([getPublished("cruiseCategories"), getPublished("cruiseExtras"), getPublished("cruisesPage"), getPublished("settings")]);
   const { hero, headings, cta } = page;
+  // The video shows only when it is complete (file, poster, description); otherwise the photo, as before.
+  const video = hero.media === "video" && hero.video?.poster && hero.video.description?.trim()
+    ? { file: hero.video.file, poster: hero.video.poster, description: hero.video.description } : undefined;
   const intro = (key: keyof typeof headings) => (headings[key].intro ? <p className="text-small text-subtle">{headings[key].intro}</p> : null);
   const routes = extras.routes.map(({ id, title, text, image, topic }) => ({ id, title, text, image, href: contactHref("קרוז", topic) }));
   return (
     <>
-      <VacationsHero id="cruises-title" title={hero.title} intro={hero.intro} photo={hero.image} cards={hero.cards} href={cruisesCta.action.href} actionLabel={hero.action} />
+      <VacationsHero id="cruises-title" title={hero.title} intro={hero.intro} photo={hero.image} video={video} cards={hero.cards} href={cruisesCta.action.href} actionLabel={hero.action} />
       {/* E6 review H2: a list the owner emptied (all hidden or deleted) hides its whole section, heading included. */}
       {styleItems.length > 0 && <section aria-labelledby="styles-title" className={section}>
         <div className={head}>

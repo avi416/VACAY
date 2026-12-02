@@ -67,4 +67,18 @@ export const cruiseDialogs: Record<string, CruiseDialog> = {
     seasons: "לריביירה בדקו יציאות מברצלונה בקיץ או בעונות המעבר, ולקריביים בדקו את מיאמי בחורף. לחופשה ביפן חפשו הפלגה המשתלבת בשהייה בטוקיו ובדקו את נמל היציאה המדויק.",
     ships: range(19, 23),
   },
+  // Client request 2026-12: text-only windows. PROPOSED copy, pending the owner's approval; no ships and no seasons
+  // until she gives them (nothing is invented).
+  organized: {
+    id: "cruise-organized",
+    intro: "הפלגה בקבוצה מאורגנת: מסלול, טיסות, העברות וליווי מסודרים מראש, כדי שתוכלו פשוט ליהנות מהדרך.",
+    seasons: "",
+    ships: [],
+  },
+  kosher: {
+    id: "cruise-kosher",
+    intro: "הפלגות עם אוכל כשר ומסגרת שמתאימה לשומרי כשרות ושבת. ספרו לנו מה חשוב לכם ונתאים את ההפלגה.",
+    seasons: "",
+    ships: [],
+  },
 };

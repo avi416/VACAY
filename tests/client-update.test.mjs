@@ -59,7 +59,8 @@ test("cruise styles: the client's intro opens each style's window; the short lin
   assert.equal(cruiseDialogs.friends.intro, "אווירה תוססת, בריכות, מסיבות סיפון, ברים, מופעים וקזינו, עם המון אטרקציות משותפות ביום ופינוקים בערב — בלי צורך לתכנן כל נסיעה וכל ארוחה לבד.");
   for (const id of ["friends", "nature", "kids", "luxury", "couple", "quiet"]) assert.ok(cruiseDialogs[id].intro.length > 100, id);
   assert.match(cruiseDialogs.kids.intro, /Legend of the Seas/);
-  assert.deepEqual(cruiseTiles.tiles.map((tile) => tile.text.length < 40), [true, true, true, true, true, true], "the tile keeps its short line");
+  // updated 2026-12 (organized and kosher cruises): eight styles.
+  assert.deepEqual(cruiseTiles.tiles.map((tile) => tile.text.length < 40), [true, true, true, true, true, true, true, true], "the tile keeps its short line");
 });
 
 test("cruises page: the client's headings and intros; no 'DRAFT copy' note is left on her texts", () => {
