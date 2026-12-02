@@ -64,10 +64,9 @@ test("vacationsPage defaults equal the static /vacations content", () => {
   assert.equal(hero.action, vacations.vacationsCta.action.label);
   // updated 2026-12-01 (E6 U-E1): VacationsHero.tsx takes the cards as props now; the six picks it had are pinned here.
   const dialogs = { city, beach, ski };
-  const picks = [["city", "japan"], ["beach", "beach-mexico"], ["ski", "madonna"], ["beach", "beach-bahamas"], ["city", "austria"]]; // updated 2026-12-02 (client update): without Bali
-  // updated 2026-12-02 (client update): Tokyo left the city dialog, so the "יפן" card has its own photo reference.
+  const picks = [["beach", "beach-mexico"], ["ski", "madonna"], ["beach", "beach-bahamas"], ["city", "austria"]]; // updated 2026-12-02 (client update): without Bali
+  // updated 2026-12-02 (client update): owner 2026-12-02: the "יפן" card is out too (Tokyo left the city dialog).
   assert.deepEqual(bare(hero.cards), picks.map(([d, id]) => {
-    if (id === "japan") return { name: "יפן", image: vacations.heroJapanPhoto };
     const card = dialogs[d].cards.find((item) => item.id === id);
     return { name: card.titleHe.split(" · ")[0], image: card.image };
   }));
