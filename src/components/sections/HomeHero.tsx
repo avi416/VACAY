@@ -53,7 +53,7 @@ export function HomeHero({ hero, features }: { hero: ContentMap["home"]["hero"];
                       <span className={styles.title}>{world.title}</span>
                       <span className={styles.action}>{world.action}<ButtonArrow /></span>
                     </span>
-                    <Image src={world.image.src} alt="" width={world.image.width} height={world.image.height} sizes="320px" className={styles.photo} style={{ maxInlineSize: world.image.width }} />
+                    <Image src={world.image.src} alt="" width={world.image.width} height={world.image.height} sizes="(min-width: 52em) 320px, 50vw" className={styles.photo} style={{ maxInlineSize: world.image.width }} />
                   </Link>
                 </li>
               ))}

@@ -67,6 +67,10 @@ async function mountRotator() {
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
     IntersectionObserver: class { constructor(callback) { this.callback = callback; } observe() { this.callback([{ isIntersecting: true }]); } disconnect() {} },
   });
+  // updated 2026-12 (first-visit performance): the card steps only to a photo that has loaded; jsdom loads none, so the
+  // photos report themselves loaded here (the waiting itself is covered below and in tests/e2e).
+  Object.defineProperty(dom.window.HTMLImageElement.prototype, "complete", { configurable: true, get() { return this.dataset.pending === undefined; } });
+  Object.defineProperty(dom.window.HTMLImageElement.prototype, "naturalWidth", { configurable: true, get() { return 800; } });
   const keys = ["window", "document", "IS_REACT_ACT_ENVIRONMENT", "MutationObserver", "IntersectionObserver"];
   const saved = Object.fromEntries(keys.map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   Object.assign(globalThis, { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true,
@@ -126,4 +130,22 @@ test("rotation (fake timers): the index steps every 3s (name and photo together)
     await card.tick(15000);
     assert.equal(card.title(), "יפן", "held on hover");
   } finally { await card.close(); mock.timers.reset(); }
+});
+
+// 2026-12 (first-visit performance): the next photo has not arrived yet -> the card waits a turn, then steps.
+test("rotation waits for the next photo: no step to a photo that has not loaded", async () => {
+  mock.timers.enable({ apis: ["setInterval"] });
+  const card = await mountRotator();
+  try {
+    const next = card.doc.querySelectorAll("img")[1];
+    next.dataset.pending = "";
+    await card.tick();
+    assert.equal(card.title(), "יפן", "still the first photo");
+    delete next.dataset.pending;
+    await card.tick();
+    assert.equal(card.title(), "מקסיקו");
+  } finally {
+    await card.close();
+    mock.timers.reset();
+  }
 });

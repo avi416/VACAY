@@ -1,11 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { ImageRef } from "@/content/shared";
 import styles from "./hero-slider.module.css";
 
 import { frameWidth } from "./hero-crop";
+import { isPhotoReady, usePageLoaded } from "./usePageLoaded";
 
 export { frameHeight, frameWidth } from "./hero-crop";
 /** Time between two automatic slide changes (owner, hero-v3 iteration 2). */
@@ -57,13 +58,18 @@ export function HeroSlider({ slides, label = "תמונות השראה", dockClas
   const [index, setIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const isReduced = useSyncExternalStore(subscribeMotion, motionReduced, () => true);
+  const frame = useRef<HTMLDivElement>(null);
+  // The slides behind the first one are kept out of the page (display: none, so the browser does not fetch them) until
+  // the page has loaded; with reduced motion they are never shown, so they are never fetched.
+  const isDeferred = !usePageLoaded() || isReduced;
   const count = slides.length;
   const isPlaying = count > 1 && !isReduced && !isPaused;
 
   useEffect(() => {
     if (!isPlaying) return;
     const id = setInterval(() => {
-      if (!document.hidden) setIndex((current) => stepSlide(current, 1, count));
+      // Wait one more turn when the next photo has not arrived yet: never fade to an empty frame.
+      if (!document.hidden) setIndex((current) => (isPhotoReady(frame.current, stepSlide(current, 1, count)) ? stepSlide(current, 1, count) : current));
     }, SLIDE_INTERVAL_MS);
     return () => clearInterval(id);
   }, [isPlaying, count]);
@@ -86,9 +92,9 @@ export function HeroSlider({ slides, label = "תמונות השראה", dockClas
   return (
     <>
       <section className={styles.slider} style={{ maxInlineSize: width }} aria-roledescription="קרוסלה" aria-label={label}>
-        <div className={styles.frame}>
+        <div ref={frame} className={styles.frame}>
           {slides.map((slide, i) => (
-            <div key={slide.src} className={styles.slide} data-active={i === shown} aria-hidden={i !== shown}>
+            <div key={slide.src} className={styles.slide} data-active={i === shown} data-deferred={isDeferred && i !== 0 ? "" : undefined} aria-hidden={i !== shown}>
               <Image
                 src={slide.src}
                 alt={slide.alt}

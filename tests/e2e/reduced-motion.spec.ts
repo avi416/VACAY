@@ -36,6 +36,9 @@ test.describe("reduced motion", () => {
       await page.goto("/");
       await expect(pauseButton(page)).toBeVisible();
       expect(await activeIndex(page)).toBe(0);
+      // updated 2026-12 (first-visit performance): the slider steps only to a photo that has arrived, and the hidden
+      // photos are fetched after the page has loaded; so the clock runs once the second photo is there.
+      await expect.poll(() => slides(page).nth(1).evaluate((node) => node.querySelector("img")?.complete === true), { timeout: 20_000 }).toBe(true);
       await page.clock.runFor(7000);
       await expect.poll(() => activeIndex(page)).toBe(1);
     });

@@ -27,6 +27,10 @@
     transition: opacity var(--duration-state) var(--ease-in);
   }
 
+  /* First-visit performance: a slide that waits for the page to load takes no box, so its lazy photo is not fetched
+     and the photo on screen gets the whole connection (usePageLoaded). */
+  .slide[data-deferred] { display: none; }
+
   .slide[data-active="true"] {
     opacity: 1;
     transition-timing-function: var(--ease-out);
