@@ -175,6 +175,18 @@
   --shadow-button: 0 3px 12px #01325026;
   --shadow-card: 0 8px 24px #0132501f;
   --shadow-panel: 0 12px 24px #01325033;
+  /* The admin shell (2026-12-02, the WordPress-like layout): a dark side menu, a thin top bar and boxed widgets. */
+  --admin-side-surface: var(--color-mist);
+  --admin-side-text: var(--color-white); /* 13.3:1 on the surface */
+  --admin-side-hover: color-mix(in srgb, var(--color-white) 10%, transparent);
+  --admin-side-active: color-mix(in srgb, var(--color-white) 18%, transparent);
+  --admin-side-accent: var(--color-gold); /* the active item's stripe: a line, never text */
+  --admin-widget-head: var(--color-gray-50);
+  --admin-line: color-mix(in srgb, var(--color-edge) 40%, transparent);
+  --admin-topbar-block: 3.5rem; /* holds a 44px target */
+  --admin-rail-inline: calc(44px + 2 * var(--space-2xs)); /* the side menu as icons only */
+  --admin-aside-inline: 22rem; /* the "פרסום" column next to the fields */
+  --duration-drawer: 200ms;
   --duration-micro: 200ms;
   --duration-state: 300ms;
   --duration-max: 400ms;

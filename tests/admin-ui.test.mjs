@@ -13,7 +13,7 @@ const ADMIN = "src/components/admin";
 const router = { push() {}, replace() {}, refresh() {}, back() {}, prefetch() {} };
 const load = createLoader({ "next/navigation": { useRouter: () => router, usePathname: () => "/admin" }, "server-only": {} });
 const { AdminScreen } = load(`${ADMIN}/AdminScreen.tsx`);
-const { AdminFrame, AdminHeader } = load(`${ADMIN}/AdminHeader.tsx`);
+const { AdminShell } = load(`${ADMIN}/AdminHeader.tsx`);
 const { LoginForm } = load(`${ADMIN}/LoginForm.tsx`);
 const { EditorContext, TextField } = load(`${ADMIN}/Fields.tsx`);
 const Panels = { ...load(`${ADMIN}/Panels.tsx`), ...load(`${ADMIN}/ImagesPanel.tsx`) };
@@ -27,7 +27,8 @@ const inEditor = (element, issues) => createElement(EditorContext, { value: edit
 const panelDocs = () => ["HomePanel", "VacationsPanel", "CruisesPanel", "ImagesPanel", "BusinessPanel"]
   .map((name) => [name, dom(renderToStaticMarkup(inEditor(createElement(Panels[name]))))]);
 // updated 2026-11-30: the header (with the <h1>) moved out of AdminScreen into the static shell (E4-13a).
-const screen = (initialView = "home") => dom(renderToStaticMarkup(createElement(AdminFrame, null, createElement(AdminHeader), createElement(AdminScreen, { initial: defaults, unpublished: ["home"], initialView }))));
+// updated 2026-12-02: the header became the shell (top bar, side menu, <main>), which also holds the view.
+const screen = (initialView = "home") => dom(renderToStaticMarkup(createElement(AdminShell, { initialView, logout: async () => {} }, createElement(AdminScreen, { initial: defaults, unpublished: ["home"] }))));
 const login = () => dom(renderToStaticMarkup(createElement(LoginForm)));
 
 test("the screen has exactly one <h1>, and the login form adds none", () => {
@@ -184,6 +185,17 @@ test("the built /admin shell has the header and a real logout form outside <Susp
   const logout = [...header.querySelectorAll("form button")].find((button) => button.textContent === "יציאה");
   assert.equal(logout?.type, "submit");
   assert.match(logout.className, /\bmin-h-11\b/, "a 44px target");
+  // updated 2026-12-02 (the WordPress-like layout): the side menu and <main> are in the prerendered shell too.
+  const nav = doc.querySelector('div[data-collapsed] > nav[aria-label="ניווט ניהול"]');
+  assert.deepEqual([...nav.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]), [
+    ["לוח בקרה", "#dashboard"], ["עמוד הבית", "#home"], ["חופשות בארץ ובעולם", "#vacations"], ["קרוזים", "#cruises"], ["צור קשר", "#contact"],
+    ["תמונות", "#images"], ["פרטי העסק", "#business"], ["גרסאות קודמות", "#history"]]);
+  for (const a of nav.querySelectorAll("a")) assert.equal(a.getAttribute("aria-label"), a.textContent, "the name survives the icons-only menu");
+  assert.deepEqual([...nav.querySelectorAll('[aria-current="page"]')].map((a) => a.textContent), ["לוח בקרה"]);
+  assert.equal(nav.closest("main"), null, "the menu is not inside <main>");
+  assert.equal(doc.querySelectorAll("main").length, 1);
+  assert.ok(doc.querySelector('button[aria-label="תפריט"][aria-controls]'), "the phone menu button");
+  assert.ok([...doc.querySelectorAll("button")].some((button) => button.getAttribute("aria-label") === "כיווץ תפריט"));
 });
 
 // E4-R1 (EM HIGH 2): the prerendered login has no public chrome (the admin host now redirects, so the browser path is /admin/login too).

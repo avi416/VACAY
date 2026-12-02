@@ -13,7 +13,7 @@ import { faqTitle } from "@/content/faq";
 import { homeExplore, homeFeatures, homeServices, homeWhy } from "@/content/home";
 import { benefits, contactTypes, dialogCopy, services, type ContactType, type ContentIcon, type ImageRef, type VacationDialog } from "@/content/shared";
 import { testimonialsSection } from "@/content/testimonials";
-import { heroJapanPhoto, israelVacations, vacationRegions, vacationsCta, vacationsHero, vacationTiles } from "@/content/vacations";
+import { israelVacations, vacationRegions, vacationsCta, vacationsHero, vacationTiles } from "@/content/vacations";
 import { aboutPhoto, featurePhotos, heroPhoto } from "@/lib/hires-media";
 import type { Item } from "./types";
 
@@ -131,7 +131,7 @@ export const pageDefaults: PagesMap = {
       title: vacationsHero.title,
       intro: vacationsHero.intro,
       image: vacationsHero.image,
-      cards: ordered([{ id: "japan", name: "יפן", image: heroJapanPhoto, order: 0, visible: true }, pick(beach, "beach-mexico"), pick(ski, "madonna"), pick(beach, "beach-bahamas"), pick(city, "austria")]),
+      cards: ordered([pick(beach, "beach-mexico"), pick(ski, "madonna"), pick(beach, "beach-bahamas"), pick(city, "austria")]),
       action: vacationsCta.action.label,
     },
     headings: {
