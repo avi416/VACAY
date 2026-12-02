@@ -26,6 +26,11 @@
   transition: opacity var(--duration-max) var(--ease-out);
 }
 .video[data-ready="true"] { opacity: 1; }
+/* Owner 2026-12-02: nothing is drawn over the video. The soft deep-blue ellipse behind the heading (home-hero .bright
+   .copy::before) showed on it as a blue haze, so it is off here, and the white text gets the tiles' stronger shadow
+   instead (--tile-text-shadow). Doubled class: wins over the home rules whatever order the modules load in. */
+.root .plain.plain::before { background: none; }
+.root .plain.plain > * { text-shadow: var(--tile-text-shadow); }
 
 /* The rotating card's link covers the whole card; its title and pill sit low on the deep-blue fade. */
 .link {

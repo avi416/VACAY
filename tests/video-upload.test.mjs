@@ -241,6 +241,11 @@ test("the site markup: a silent looping video without browser controls, and a pa
   assert.match(source, /<button type="button"[^>]*aria-label="השהיית הווידאו" aria-pressed=\{isPaused\}/);
   assert.match(source, /onError=\{\(\) => setIsFailed\(true\)\}/);
   assert.match(source, /saveData === true/);
+  // Owner 2026-12-02: no blue haze over the video; the heading keeps a stronger shadow instead.
+  const css = readFileSync("src/components/sections/vacations-hero.module.css", "utf8");
+  assert.match(css, /\.root \.plain\.plain::before \{ background: none; \}/);
+  assert.match(css, /\.root \.plain\.plain > \* \{ text-shadow: var\(--tile-text-shadow\); \}/);
+  assert.match(readFileSync("src/components/sections/VacationsHero.tsx", "utf8"), /video \? `\$\{home\.copy\} \$\{styles\.plain\}` : home\.copy/);
   // Owner 2026-12-02: the video and its poster fill the stage at any width (no cap from the poster file's own width).
   assert.doesNotMatch(source, /maxInlineSize|frameWidth/);
   assert.match(source, /prefers-reduced-motion: reduce/);
